@@ -8,7 +8,8 @@ For documentation on lattice elements in general see [here](#c:lat.ele).
 (s:magnets)=
 ## Magnets and RF Cavities
 
-The following element kinds involve applied electromagnetic fields in vacuum.
+The following element kinds involve external electromagnetic fields,
+along with the field-free `Drift`.
 
 - [ACKicker](#s:ackicker)
 - [Bend](#s:bend)
@@ -129,7 +130,8 @@ Multipole fields in addition to any fields specific to the element kind:
 (s:output.groups)=
 ### Output parameter groups
 
-Parameters computed by a program and not set by the user:
+Parameters computed by a program and not set by the user. The exception is a
+[`BeginningEle`](#s:beginningele) element where these groups are inputs that set initial values:
 - [**ParticleP**](#s:particle.params): **Output Parameters.** Particle coordinates.
 - [**ReferenceP**](#s:ref.params): **Output Parameters.** Reference parameters.
 - [**TwissP**](#s:twiss.params): **Output Parameters.** Twiss, coupling, and dispersion parameters.
@@ -421,6 +423,14 @@ Element parameter groups associated with this element kind are:
 A `Girder` element is a support structure that orients the elements that are attached to it in space. 
 This element can be used to simulate any rigid support structure.
  
+Element parameter groups associated with this element kind are:
+- Coordinate set parameters: [`CoordinateSetP`](#s:coordinate.set.params). Sets coordinates used with `BodyShiftP`.
+- Body shift parameters: [`BodyShiftP`](#s:bodyshift.params). Orientation of element.
+- Floor parameters: [`FloorP`](#s:floor.params). Floor position and orientation without any `BodyShiftP` or supporting `Girder` alignment shifts.
+- Girder parameters: [`GirderP`](#s:girder.params). List of supported elements.
+- Meta parameters: [`MetaP`](#s:meta.params).
+- Shifted floor parameters: [`ShiftedFloorP`](#s:shifted.floor.params). Floor position and orientation with `BodyShiftP` and/or supporting `Girder` alignment shifts included.
+
 `Girder` elements live outside of the expanded lattice tree. In a PALS file, the girder elements
 are specified in a `girders` node underneath the `PALS` node. Example:
 ```{code} yaml
@@ -436,7 +446,11 @@ In this example, a girder called `support1` supports lattice elements `Q1` and `
 elements in between plus an element called `sy7`.
 
 A `Girder` can support other `Girder` elements, which can in turn support other `Girder` elements, etc.
-The one restriction is that a circular chain of support is forbidden.
+A circular chain of support is forbidden. A `Girder` can only support elements that have a
+`BodyShiftP` parameter group. It is an error to name an element without a `BodyShiftP` group
+directly. If a range such as `Q1:Q5`, or a name with wildcards, matches elements that do not
+have a `BodyShiftP` group, this is not an error and those elements are dropped from the
+girder's `supported` list.
 
 How a `Girder` moves supported elements is as follows: 
 The "nominal" orientation of a `Girder` is determined by the settings of the `CoordinateSetP`
@@ -447,13 +461,24 @@ as documented in [](#s:girder.mis).
 
 Note: `Girder` elements do not have a `length` nor an `s_position`.
 
-Element parameter groups associated with this element kind are:
-- Coordinate set parameters: [`CoordinateSetP`](#s:coordinate.set.params). Sets coordinates used with `BodyShiftP`.
-- Body shift parameters: [`BodyShiftP`](#s:bodyshift.params). Orientation of element.
-- Floor parameters: [`FloorP`](#s:floor.params). Floor position and orientation without any `BodyShiftP` or supporting `Girder` alignment shifts.
-- Girder parameters: [`GirderP`](#s:girder.params). List of supported elements.
-- Meta parameters: [`MetaP`](#s:meta.params).
-- Shifted floor parameters: [`ShiftedFloorP`](#s:shifted.floor.params). Floor position and orientation with `BodyShiftP` and/or supporting `Girder` alignment shifts included.
+After lattice expansion, a PALS compliant parser will construct for each `Girder` a `supported` 
+output parameter listing the lattice elements and
+`Girder`s it directly supports. Each lattice element is listed using
+`{branch-name}>>{element-name}` with a value equal to the index of the element in the branch,
+as in [`ForkFromP`](#s:fork.from.params). The lattice elements come first, in lattice order,
+followed by the supported `Girder`s by name. Example:
+```{code} yaml
+support1:
+  kind: Girder
+  GirderP:
+    elements: Q1:Q5,sy7,support2
+  supported:
+    - ring>>Q1: 12
+    - ring>>D3: 13
+    - ring>>Q5: 14
+    - ring>>sy7: 31
+    - support2
+```
 
 %---------------------------------------------------------------------------------------------------
 (s:instrument)=
@@ -586,27 +611,6 @@ oct01w:
 ```
 
 %---------------------------------------------------------------------------------------------------
-(s:placeholder)=
-### Placeholder Element
-
-Placeholder element used for bookkeeping when constructing the expanded lattice.
-This element has zero length and does nothing.
-This element can be used as a [`base_item`](#s:placement) element for [superpositions](#s:superposition). 
-Additionally, this element can be used, for example, to denote an invalid element in the internal
-structures defined by a program.
-
-`Placeholder` elements present in a PALS file will, as a part of lattice expansion, be removed.
-That is, `Placeholder` elements will never be present in the final expanded lattice and
-tracking through a `Placeholder` will never be needed. 
-The exception is that a `Placeholder` will be placed at the end of all branches to hold
-the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`.
-
-The `Placeholder` element does not have any associated parameter groups.
-For other purposes, for example, to mark reference points, [Marker](#s:marker) elements may be used.
-
-
-%---------------------------------------------------------------------------------------------------
 (s:patch)=
 ### Patch Element
 
@@ -624,8 +628,30 @@ Element parameter groups associated with this element kind are:
 - Patch parameters: [`PatchP`](#s:patch.params). Exit coordinates with respect to entrance coordinates.
 - [**Output parameter groups**](#s:output.groups): [`ParticleP`](#s:particle.params), [`ReferenceP`](#s:ref.params), [`TwissP`](#s:twiss.params).
 
-Important: By convention, the energy shift is applied after a particle reaches the exit face.
-This matters due to the dependence of the reference velocity on the reference energy.
+Note: For `Patch` elements there are no  `BodyShiftP` and/or `Girder` shifts so `ShiftedFloorP` will
+have the same parameter values as `FloorP`.
+
+%---------------------------------------------------------------------------------------------------
+(s:placeholder)=
+### Placeholder Element
+
+Placeholder element used for bookkeeping when constructing the expanded lattice.
+This element has zero length and does nothing.
+This element can be used as a [`base_item`](#s:placement) element for [superpositions](#s:superposition). 
+Additionally, this element can be used, for example, to denote an invalid element in the internal
+structures defined by a program.
+
+`Placeholder` elements present in a PALS file will, as a part of lattice expansion, be removed.
+That is, `Placeholder` elements will never be present in the final expanded lattice and
+tracking through a `Placeholder` will never be needed. 
+The exception is that a PALS compliant parser will place a `Placeholder` element at the end of all 
+branches to hold the final floor position and reference parameters (energy, species, etc.).
+This element will be called `branch_end`.
+
+Except for `branch_end`, the `Placeholder` element does not have any associated parameter groups.
+The `branch_end` element has [`FloorP`](#s:floor.params) and [`ReferenceP`](#s:ref.params)
+groups to hold the final floor position and reference parameters.
+For other purposes, for example, to mark reference points, [Marker](#s:marker) elements may be used.
 
 
 %---------------------------------------------------------------------------------------------------
@@ -770,7 +796,8 @@ Element parameter groups associated with this element kind are:
 - [**Body parameter groups**](#s:body.groups): [`ApertureP`](#s:aperture.params), [`BodyShiftP`](#s:bodyshift.params).
 - [**Output parameter groups**](#s:output.groups): [`ParticleP`](#s:particle.params), [`ReferenceP`](#s:ref.params), [`TwissP`](#s:twiss.params).
 
-Additionally, the `UnionEle` element has an `elements` subnode.
+Additionally, the `UnionEle` element has an `elements` subnode. This is a list of contained elements.
+The order of the list is not important but may give a hint as to how elements are aligned longitudinally.
 
 For each element contained in the `UnionEle`, the nominal position of the contained element is
 such that the center of the contained element is at the center of the `UnionEle` with the
@@ -781,23 +808,27 @@ Any contained element can be shifted from the nominal position by setting the co
 
 Example:
 ```{code} yaml
+Sa:
+  kind: Solenoid  
+  length: 1.3
+    ...
+
+Ra:
+  kind: RFCavity
+  BodyShiftP:       # Orient the RFCavity
+    y_rot: 0.012
+    ...
+
 MMM:
   kind: UnionEle
   length: 2.1
   BodyShiftP:           # The UnionEle itself can be oriented.
     ...
   elements:
-    Sa:
-      kind: Solenoid    # Contained elements can be named.
-      length: 1.3
-      BodyShiftP:       # Orient the Solenoid
-        x_offset: 0.03
-        ...
-    Ra:
-      kind: RFCavity
-      BodyShiftP:       # Orient the RFCavity
-        y_rot: 0.012
-        ...
+    - Sa:
+        BodyShiftP:       # Orient the Solenoid
+          x_offset: 0.03
+    - Ra
 ```
 
 Note: `UnionEle` shares the feature of describing elements that overlap physically, 
