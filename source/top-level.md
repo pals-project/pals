@@ -58,7 +58,7 @@ PALS:
     - ...  # lattice elements, beamlines, lattices, parameter set commands, etc.
 ```
 Information may appear in a PALS file outside of the `PALS` node but this information is considered
-to be outside of the PALS standard and will be ignored by a PALS parser.
+to be outside of PALS and will be ignored by a PALS parser.
 
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
@@ -105,6 +105,7 @@ If the `set` command had appeared in the `facility` node, and not in the `post_e
 when the set command is executed, the set would be applied to the value of `Kn1L` in the definition
 of `q1`. In this case, the result would be that all three of the `q1` elements in the expanded lattice would
 have the same value of `Kn1L`.
+To make the random errors reproducible, a [`random_seed`](#s:random.seed) statement can be used.
 
 The set of node types that can be used under the `post_expansion` node is the same as the
 `facility` node except for [`Lattice`](#s:lattice.construct) definitions and [`use`](#s:use) statements.
@@ -278,6 +279,18 @@ Any combination of circular loads and includes (e.g., A loads B which includes A
 Files are to be only loaded once and must be loaded at the first opportunity. 
 For example, if A loads B and then C, and if B and C both load D, then when B is loaded into A,
 D will be loaded, and when C is loaded into A, D will not be loaded again. 
+Two `load` entries refer to the same file if their paths resolve to the same absolute path.
+Files at different paths are different files, even if their contents are identical.
+
+  Since a file's contents are placed where it is first loaded, a later `load` of the same file
+  has no effect, even where its position in that file's `load` list would have placed it elsewhere.
+  In the above example, D is placed with B, ahead of the contents of C. This holds even if C has
+  `load: [SELF, D]`, which on its own would put D after the contents of C. Since `set` commands and
+  definitions depend on order, a file may therefore give different results when loaded by another
+  file than when it is used on its own.
+
+  The load-once rule does not apply to [`include`](#s:includefiles). An `include` inserts the
+  contents of a file verbatim each time it appears, so a file that is included twice is inserted twice.
 - As with `include`, a file path in a `load` list is interpreted relative to the location of the
 file that contains the `load` node (and not the location of the file including or loading the file
 that contains the `load` node).
