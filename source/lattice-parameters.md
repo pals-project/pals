@@ -1,7 +1,10 @@
+(c:lattice.params)=
 # Lattice parameters
 
-Lattice parameters are parameters that are not associated with any lattice element but with the
-lattice as a whole. This section standardizes the names and meanings of such.
+Lattice parameters are parameters that are not associated with any lattice element but with a
+lattice branch, such as the tunes of a ring, or with the lattice as a whole.
+This section standardizes the names and meanings of such.
+An [`adjustments`](#s:adjust) target can name the branch of a lattice parameter.
 
 The suffixes `_a`, `_b`, and `_c` refer to the three normal modes of oscillation. 
 Without coupling, the `a`-mode represents horizontal motion and the `b`-mode
@@ -11,6 +14,9 @@ See [TwissP](#s:twiss.params) for more on the normal mode decomposition.
 
 Derivatives with respect to momentum are taken with respect to phase space
 {math}`p_z` (See [`phase_space_coordinates`](#s:phase.space)).
+Since {math}`p_z` is either {math}`\Delta E/P_0 c` or {math}`\Delta P/P_0` depending upon the
+`phase_space_coordinates` setting, the values of these derivatives,
+such as the chromaticities and the momentum compaction, depend upon that setting.
 
 - `chromaticity_a`, `chromaticity_b` [rad/2pi]
 

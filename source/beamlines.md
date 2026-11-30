@@ -78,7 +78,7 @@ For example, a `MagneticMultipoleP` component to define multipoles.
 
 Example:
 ```{code} yaml
-- thingB:
+- thingB:              # This defines thingB
     kind: Sextupole
     length: 0.73
     ...
@@ -89,9 +89,9 @@ Example:
     length: 37.8
     zero_point: thingC
     line:
-      - thingB:               # This item refers to the name of an element or BeamLine defined elsewhere.
+      - thingB:               # This instance of thingB is not the definition of thingB.
           length: 0.45        # This instance of thingB can have differing parameter values.
-      - thingZ:               
+      - thingZ:               # This defines thingZ and uses it in the beamline
           inherit: thingB     # thingZ inherits parameters from thingB
       - Q1a:                  # Define an element in place called Q1a
           kind: Quadrupole
@@ -104,11 +104,15 @@ Example:
 ```
 There are four items in the `line`. The second item is an element `thingZ` which inherits the 
 properties of `thingB`. To avoid confusion, if the `inherit` value is just an 
-[unqualified](#s:qualified.names) element name, 
-what is inherited is the definition outside of any beam line. 
+[unqualified](#s:qualified.names) element name, the parameters are inherited from
+the definition of the element. 
 Thus in the above example, since the inherit string is the unqualified element name `thingB`,
-`thingZ` will inherit from the definition of `thingB` that happens before `inj_line` is defined
-and will, for example, have a length of 0.73 meters. To inherit from the `thingB` which is 
+`thingZ` will inherit from the definition of `thingB` a length of 0.73 meters. 
+Since this line item defines `thingZ`, it inherits immediately when `inj_line` is defined.
+By contrast, a line item like the first `thingB`, which uses but does not define an element,
+gets the parameters of the element when the branch is [expanded](#s:branch.expand)
+(see [](#s:names)).
+To inherit from the `thingB` which is 
 the first element in the line, a qualified name would have to be used. For this `inj_line>>thingB`
 would work if `thingB` only appeared once in the line. In any case, `inj_line>>thingB#1` 
 (first `thingB` in the line) or `inj_line>>1` (first item in the line) will always work even when
@@ -175,6 +179,10 @@ Also sublines must be defined externally and not in place.
 For any line item, a `repeat` count component can be used to represent multiple copies
 of the item. Example:
 ```{code} yaml
+- short_line:
+    kind: BeamLine
+    line: [A, B, C]
+
 - full_line:
     kind: BeamLine
     line:
@@ -182,16 +190,7 @@ of the item. Example:
           repeat: 3
 ```
 In this case, `short_line` is repeated three times when the BeamLine is expanded to form a lattice
-branch. For example, if `short_line` is a beamline defined by:
-```{code} yaml
-- short_line:
-    kind: BeamLine
-    line:
-      - A
-      - B
-      - C
-```
-then the expanded `full_line` will look like:
+branch. The expanded `full_line` will look like:
 ```{code} yaml
 A, B, C, A, B, C, A, B, C
 ```
@@ -202,12 +201,24 @@ look like:
 ```{code} yaml
 C, B, A, C, B, A, C, B, A
 ```
-
 Notice that reverse order does not mean true [direction reversal](#s:direction). 
 For elements that have longitudinal symmetry, this does not matter. 
 However, for example, for a `Bend` element that is in a line with reversed order,
 the edge angle `e1` will still represent the edge of the upstream side and `e2` will represent the edge 
 at the downstream side.
+
+When a line item with a `repeat` count has parameter values of its own,
+these values apply to every copy. Example:
+```{code} yaml
+- my_line:
+    kind: BeamLine
+    line:
+      - q1:
+          kind: Quadrupole
+          repeat: 3
+          length: 0.8
+```
+When `my_line` is expanded, there are three elements named `q1`, each with a length of 0.8.
 
 %---------------------------------------------------------------------------------------------------
 (s:direction)=
