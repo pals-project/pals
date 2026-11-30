@@ -112,7 +112,8 @@ When branch expansion happens, the second `S2` will inherit the length of the fi
 
 Once the branches are expanded, an element name without a `{lattice-name}` or
 a `{branch-or-beamline-name}` will match to elements in the expanded lattice but will not match
-to any elements outside of the expanded lattice.
+to any elements outside of the expanded lattice. The exceptions are [`Girder`](#s:girder) and
+[`Controllers`](#s:controller), which exist outside of the expanded lattice.
 
 %---------------------------------------------------------------------------------------------------
 (s:basic.matching)=
