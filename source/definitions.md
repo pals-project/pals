@@ -47,11 +47,11 @@ However, lattice elements may overlap which will naturally complicate tracking.
 ## Lattices
 
 A `lattice` is the root structure holding the information about a
-``machine``. A machine may be as simple as a line of elements (like the elements of a Linac) or
+"machine". A machine may be as simple as a line of elements (like the elements of a Linac) or
 as complicated as an entire accelerator complex with multiple storage rings, Linacs, transfer
 lines, etc.
 
-Essentially a `lattice` has an array of `branches` with each branch describing part of the
+Essentially a `lattice` has a set of `branches` with each branch describing part of the
 machine. Branches can be interconnected to form a unified whole.
 Branches can be interconnected using `Fork` elements. 
 This is used to simulate forking beamlines such as a connection to a transfer line, dump line, or an
@@ -106,7 +106,7 @@ The advantage of designating a parameter as an enum is that the parameter value 
 (s:extensions)=
 ## Extensions
 
-An Extension is data added to a PALS file that is not part of the PALS standard.
+An Extension is data added to a PALS file that is not part of PALS.
 For example, information specific to a particular machine or simulation program that has no analogue with other
 machines can be put in as an extension. A list of documented extensions is in the 
 [Extension](#c:extension) section.

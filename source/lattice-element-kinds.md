@@ -8,7 +8,8 @@ For documentation on lattice elements in general see [here](#c:lat.ele).
 (s:magnets)=
 ## Magnets and RF Cavities
 
-The following element kinds involve applied electromagnetic fields in vacuum.
+The following element kinds involve external electromagnetic fields,
+along with the field-free `Drift`.
 
 - [ACKicker](#s:ackicker)
 - [Bend](#s:bend)
@@ -129,7 +130,8 @@ Multipole fields in addition to any fields specific to the element kind:
 (s:output.groups)=
 ### Output parameter groups
 
-Parameters computed by a program and not set by the user:
+Parameters computed by a program and not set by the user. The exception is a
+[`BeginningEle`](#s:beginningele) element where these groups are inputs that set initial values:
 - [**ParticleP**](#s:particle.params): **Output Parameters.** Particle coordinates.
 - [**ReferenceP**](#s:ref.params): **Output Parameters.** Reference parameters.
 - [**TwissP**](#s:twiss.params): **Output Parameters.** Twiss, coupling, and dispersion parameters.
@@ -586,27 +588,6 @@ oct01w:
 ```
 
 %---------------------------------------------------------------------------------------------------
-(s:placeholder)=
-### Placeholder Element
-
-Placeholder element used for bookkeeping when constructing the expanded lattice.
-This element has zero length and does nothing.
-This element can be used as a [`base_item`](#s:placement) element for [superpositions](#s:superposition). 
-Additionally, this element can be used, for example, to denote an invalid element in the internal
-structures defined by a program.
-
-`Placeholder` elements present in a PALS file will, as a part of lattice expansion, be removed.
-That is, `Placeholder` elements will never be present in the final expanded lattice and
-tracking through a `Placeholder` will never be needed. 
-The exception is that a `Placeholder` will be placed at the end of all branches to hold
-the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`.
-
-The `Placeholder` element does not have any associated parameter groups.
-For other purposes, for example, to mark reference points, [Marker](#s:marker) elements may be used.
-
-
-%---------------------------------------------------------------------------------------------------
 (s:patch)=
 ### Patch Element
 
@@ -624,8 +605,30 @@ Element parameter groups associated with this element kind are:
 - Patch parameters: [`PatchP`](#s:patch.params). Exit coordinates with respect to entrance coordinates.
 - [**Output parameter groups**](#s:output.groups): [`ParticleP`](#s:particle.params), [`ReferenceP`](#s:ref.params), [`TwissP`](#s:twiss.params).
 
-Important: By convention, the energy shift is applied after a particle reaches the exit face.
-This matters due to the dependence of the reference velocity on the reference energy.
+Note: For `Patch` elements there are no  `BodyShiftP` and/or `Girder` shifts so `ShiftedFloorP` will
+have the same parameter values as `FloorP`.
+
+%---------------------------------------------------------------------------------------------------
+(s:placeholder)=
+### Placeholder Element
+
+Placeholder element used for bookkeeping when constructing the expanded lattice.
+This element has zero length and does nothing.
+This element can be used as a [`base_item`](#s:placement) element for [superpositions](#s:superposition). 
+Additionally, this element can be used, for example, to denote an invalid element in the internal
+structures defined by a program.
+
+`Placeholder` elements present in a PALS file will, as a part of lattice expansion, be removed.
+That is, `Placeholder` elements will never be present in the final expanded lattice and
+tracking through a `Placeholder` will never be needed. 
+The exception is that a PALS compliant parser will place a `Placeholder` element at the end of all 
+branches to hold the final floor position and reference parameters (energy, species, etc.).
+This element will be called `branch_end`.
+
+Except for `branch_end`, the `Placeholder` element does not have any associated parameter groups.
+The `branch_end` element has [`FloorP`](#s:floor.params) and [`ReferenceP`](#s:ref.params)
+groups to hold the final floor position and reference parameters.
+For other purposes, for example, to mark reference points, [Marker](#s:marker) elements may be used.
 
 
 %---------------------------------------------------------------------------------------------------
@@ -770,7 +773,8 @@ Element parameter groups associated with this element kind are:
 - [**Body parameter groups**](#s:body.groups): [`ApertureP`](#s:aperture.params), [`BodyShiftP`](#s:bodyshift.params).
 - [**Output parameter groups**](#s:output.groups): [`ParticleP`](#s:particle.params), [`ReferenceP`](#s:ref.params), [`TwissP`](#s:twiss.params).
 
-Additionally, the `UnionEle` element has an `elements` subnode.
+Additionally, the `UnionEle` element has an `elements` subnode. This is a list of contained elements.
+The order of the list is not important but may give a hint as to how elements are aligned longitudinally.
 
 For each element contained in the `UnionEle`, the nominal position of the contained element is
 such that the center of the contained element is at the center of the `UnionEle` with the
@@ -781,23 +785,27 @@ Any contained element can be shifted from the nominal position by setting the co
 
 Example:
 ```{code} yaml
+Sa:
+  kind: Solenoid  
+  length: 1.3
+    ...
+
+Ra:
+  kind: RFCavity
+  BodyShiftP:       # Orient the RFCavity
+    y_rot: 0.012
+    ...
+
 MMM:
   kind: UnionEle
   length: 2.1
   BodyShiftP:           # The UnionEle itself can be oriented.
     ...
   elements:
-    Sa:
-      kind: Solenoid    # Contained elements can be named.
-      length: 1.3
-      BodyShiftP:       # Orient the Solenoid
-        x_offset: 0.03
-        ...
-    Ra:
-      kind: RFCavity
-      BodyShiftP:       # Orient the RFCavity
-        y_rot: 0.012
-        ...
+    - Sa:
+        BodyShiftP:       # Orient the Solenoid
+          x_offset: 0.03
+    - Ra
 ```
 
 Note: `UnionEle` shares the feature of describing elements that overlap physically, 

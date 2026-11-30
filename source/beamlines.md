@@ -17,13 +17,13 @@ Each element of a `BeamLine` is either a lattice element or another `BeamLine`.
 
 The components of a BeamLine are:
 ```{code} yaml
-name        # [string] Name of the BeamLine.
-multipass   # [logical] Multipass line or not. Default is false.
-length      # [m] Length of the BeamLine.
-line        # [list] List of elements.
-zero_point  # [string] Name of a line item used as a reference point when
+name:       # [string] Name of the BeamLine.
+multipass:  # [logical] Multipass line or not. Default is false.
+length:     # [m] Length of the BeamLine.
+line:       # [list] List of elements.
+zero_point: # [string] Name of a line item used as a reference point when
             #  the BeamLine is used as a subline.
-periodic    # [logical] Are orbit and Twiss parameters periodic? Default is false.
+periodic:   # [logical] Are orbit and Twiss parameters periodic? Default is false.
 ```
 
 The `name` component is a string that can be used to reference the `BeamLine`.
@@ -67,18 +67,18 @@ BeamLine.
 
 A line item can have components
 ```{code} yaml
-repeat          # [integer] Repetition count. Default is 1.
-direction       # [switch] +1 or -1. Longitudinal orientation. Default is +1.
-placement       # [struct] Shifts element or subline longitudinally.
-inherit         # [string] of lattice element or subline defined outside the line
-kind            # [enum] Type of element.
+repeat:         # [integer] Repetition count. Default is 1.
+direction:      # [switch] +1 or -1. Longitudinal orientation. Default is +1.
+placement:      # [struct] Shifts element or subline longitudinally.
+inherit:        # [string] of lattice element or subline defined outside the line
+kind:           # [enum] Type of element.
 ```
 A line item which is an element can also have components that define the properties of the element. 
 For example, a `MagneticMultipoleP` component to define multipoles.
 
 Example:
 ```{code} yaml
-- thingB:
+- thingB:              # This defines thingB
     kind: Sextupole
     length: 0.73
     ...
@@ -89,9 +89,9 @@ Example:
     length: 37.8
     zero_point: thingC
     line:
-      - thingB:               # This item refers to the name of an element or BeamLine defined elsewhere.
+      - thingB:               # This instance of thingB is not the definition of thingB.
           length: 0.45        # This instance of thingB can have differing parameter values.
-      - thingZ:               
+      - thingZ:               # This defines thingZ and uses it in the beamline
           inherit: thingB     # thingZ inherits parameters from thingB
       - Q1a:                  # Define an element in place called Q1a
           kind: Quadrupole
@@ -104,11 +104,15 @@ Example:
 ```
 There are four items in the `line`. The second item is an element `thingZ` which inherits the 
 properties of `thingB`. To avoid confusion, if the `inherit` value is just an 
-[unqualified](#s:qualified.names) element name, 
-what is inherited is the definition outside of any beam line. 
+[unqualified](#s:qualified.names) element name, the parameters are inherited from
+the definition of the element. 
 Thus in the above example, since the inherit string is the unqualified element name `thingB`,
-`thingZ` will inherit from the definition of `thingB` that happens before `inj_line` is defined
-and will, for example, have a length of 0.73 meters. To inherit from the `thingB` which is 
+`thingZ` will inherit from the definition of `thingB` a length of 0.73 meters. 
+Since this line item defines `thingZ`, it inherits immediately when `inj_line` is defined.
+By contrast, a line item like the first `thingB`, which uses but does not define an element,
+gets the parameters of the element when the branch is [expanded](#s:branch.expand)
+(see [](#s:names)).
+To inherit from the `thingB` which is 
 the first element in the line, a qualified name would have to be used. For this `inj_line>>thingB`
 would work if `thingB` only appeared once in the line. In any case, `inj_line>>thingB#1` 
 (first `thingB` in the line) or `inj_line>>1` (first item in the line) will always work even when
@@ -175,6 +179,10 @@ Also sublines must be defined externally and not in place.
 For any line item, a `repeat` count component can be used to represent multiple copies
 of the item. Example:
 ```{code} yaml
+- short_line:
+    kind: BeamLine
+    line: [A, B, C]
+
 - full_line:
     kind: BeamLine
     line:
@@ -182,16 +190,7 @@ of the item. Example:
           repeat: 3
 ```
 In this case, `short_line` is repeated three times when the BeamLine is expanded to form a lattice
-branch. For example, if `short_line` is a beamline defined by:
-```{code} yaml
-- short_line:
-    kind: BeamLine
-    line:
-      - A
-      - B
-      - C
-```
-then the expanded `full_line` will look like:
+branch. The expanded `full_line` will look like:
 ```{code} yaml
 A, B, C, A, B, C, A, B, C
 ```
@@ -202,12 +201,24 @@ look like:
 ```{code} yaml
 C, B, A, C, B, A, C, B, A
 ```
-
 Notice that reverse order does not mean true [direction reversal](#s:direction). 
 For elements that have longitudinal symmetry, this does not matter. 
 However, for example, for a `Bend` element that is in a line with reversed order,
 the edge angle `e1` will still represent the edge of the upstream side and `e2` will represent the edge 
 at the downstream side.
+
+When a line item with a `repeat` count has parameter values of its own,
+these values apply to every copy. Example:
+```{code} yaml
+- my_line:
+    kind: BeamLine
+    line:
+      - q1:
+          kind: Quadrupole
+          repeat: 3
+          length: 0.8
+```
+When `my_line` is expanded, there are three elements named `q1`, each with a length of 0.8.
 
 %---------------------------------------------------------------------------------------------------
 (s:direction)=
@@ -266,10 +277,10 @@ is positioned with respect to a `"base"` line item.
 
 The components of `placement` are:
 ```{code} yaml
-offset       # Optional Real [m]. Longitudinal offset of the line item. Default is zero.
-to_point     # Optional switch. Line item offset end point. Default is ENTRANCE_END.
-base_item    # Optional string. Line item containing the `from_point`.  
-from_point   # Optional switch. Base line item offset beginning point. Default is EXIT_END.
+offset:      # Optional Real [m]. Longitudinal offset of the line item. Default is zero.
+to_point:    # Optional switch. Line item offset end point. Default is ENTRANCE_END.
+base_item:   # Optional string. Line item containing the `from_point`.  
+from_point:  # Optional switch. Base line item offset beginning point. Default is EXIT_END.
 ```
 If the `base_item` is not specified, the default is the previous element or the beginning 
 of the `line` if there is no previous element.
@@ -315,7 +326,7 @@ must be computable. That is, situations where there is infinite recursion are fo
 In a section of a line where the lattice elements are not reversed, a positive `offset` moves
 the element being placed downstream. If there is reversal, a positive `offset` moves
 the element being placed upstream. That is, placement will not affect the relative distances
-of items if a line is reversed. In the above example, if `ABC_line` expands to:
+of items if a line is reversed. For example, if a `BeamLine` named `ABC_line` expands to:
 ```{code} yaml
 thingA, thingB, thingC
 ```

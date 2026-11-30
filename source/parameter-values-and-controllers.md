@@ -51,21 +51,31 @@ Constants defined by PALS:
 ```{code} yaml
 pi                        # [-] Pi
 twopi                     # [-] 2*pi
-c_light                   # [m/sec] Speed of light
-h_planck                  # [eV*sec] Planck's constant
-hbar                      # [eV*sec] Reduced Planck's constant
+c_light                   # [m/s] Speed of light
+h_planck                  # [eV*s] Planck's constant
+hbar                      # [eV*s] Reduced Planck's constant
 k_boltzmann               # [eV/K] Boltzmann's constant
 r_electron                # [m] Classical electron radius
 r_proton                  # [m] Classical proton radius
-e_charge                  # [Coul] Elementary charge
-mu_0                      # [eV*sec^2/m] Vacuum permeability
-epsilon_0                 # [1/eV*m] Permittivity of free space
+e_charge                  # [Coul] Elementary charge.
+mu_0                      # [eV*s^2/m] Vacuum permeability
+epsilon_0                 # [1/(eV*m)] Permittivity of free space
 classical_radius_factor   # [m*eV] Classical Radius Factor: e^2/(4 pi epsilon_0)
 fine_structure            # [-] Fine structure constant
-n_avogadro                # [-] Avogadro's constant
+n_avogadro                # [1/mol] Avogadro's constant
+degrees                   # [rad] Conversion factor from degrees to radians: pi/180
+amu                       # [eV/c^2] Atomic mass unit
 ```
 The `classical_radius_factor` is a useful number when converting a formula that involves the classical
 electron or proton radius to a formula for something other than an electron or proton.
+
+The units of `mu_0` and `epsilon_0` are PALS units where charge is in units of the elementary
+charge. For example, the `[1/(eV*m)]` of `epsilon_0` is short for `[e^2/(eV*m)]`.
+
+The `e_charge` constant converts from PALS charge units (unitary elementary charge) to Coulombs.
+Since energy is in eV, `e_charge` is also the number of Joules in one eV.
+The `degrees` constant converts an angle in degrees to radians. For example, `angle: 15*degrees`.
+The `amu` constant can be used to specify masses of ions. For example, `208*amu`.
 
 Other constants and variables may be defined using `constant` or `variable` as the `kind`.
 The parameters associated with a constant or variable are:
@@ -252,8 +262,8 @@ element-by-element.
 
 The `set` command is used for setting parameters. The components of `set` are:
 ```{code} yaml
-parameter               # [string] Parameter(s) to vary.
-value                   # [expression] Value to set.
+parameter:              # [string] Parameter(s) to vary.
+value:                  # [expression] Value to set.
 absolute_error: 0       # Absolute error.       
 relative_error: 0       # [-] Relative error.
 ```
@@ -271,7 +281,7 @@ Example:
 
 - set:
     parameter: B1.*>BendP.e1
-    value: 2*PARAMETER + atan(SELF.BendP.g_ref)
+    value: 2*PARAMETER + atan(SELF>BendP.g_ref)
 ```
 In this example, the `BendP.e1` parameter of all elements whose name begins with `B1` is modified.
 This includes element `B1a`. Notice that when a set of parameters is being changed, as in this example,
@@ -346,10 +356,10 @@ facility:
           expression: ...   
         ...
 ```
-In this example, a controller called `ps27` has two variables used to control parameters called
-`cur1` and `cur2`. Initial values can be set for variables. The default value of a variable is zero.
+In this example, a controller called `ps27` has two variables, named
+`cur1` and `cur2`, used to control parameters. Initial values can be set for variables. The default value of a variable is zero.
 The parameters controlled are set by the `controls` component. Each entry has a 
-`parameter` component giving the [regular expression](#s:parameter.matching) to 
+`parameter` component giving the [name match string](#s:parameter.matching) to 
 match parameters to and an `expression` component that gives the arithmetic expression
 used in setting the parameters matched to. 
 In the above example, the first `controls` entry will match to the `Ks2L` 
@@ -491,6 +501,7 @@ Each `optimize` block has the syntax:
           ...
       - target:
           parameter: <target-parameter>     # Data Parameter(s) to optimize
+          branch: <branch-name>             # [name] Optional branch of the target parameter.
           value: <value>                    # Optimum value
           weight: <weight>                  # [-] Optional datum weight. Default is 1.
       - target:
@@ -505,6 +516,12 @@ where {math}`\delta D_i` is the difference between datum value and the target va
 is the difference between the variable's value and its initial value before any optimization, and
 the {math}`w_i` and {math}`w_j` are the data and variable weights respectively which default to one
 and zero respectively.
+
+Some [lattice parameters](#c:lattice.params), such as tunes and chromaticities, belong to a
+branch of the lattice rather than to the lattice as a whole, and a lattice can have more than one
+such branch, for example two rings. The optional `branch` component of a `target` names the
+branch that the target parameter belongs to. It is needed only when the target parameter
+could belong to more than one branch.
 
 Example:
 ```{code} yaml

@@ -1,7 +1,10 @@
+(c:lattice.params)=
 # Lattice parameters
 
-Lattice parameters are parameters that are not associated with any lattice element but with the
-lattice as a whole. This section standardizes the names and meanings of such.
+Lattice parameters are parameters that are not associated with any lattice element but with a
+lattice branch, such as the tunes of a ring, or with the lattice as a whole.
+This section standardizes the names and meanings of such.
+An [`adjustments`](#s:adjust) target can name the branch of a lattice parameter.
 
 The suffixes `_a`, `_b`, and `_c` refer to the three normal modes of oscillation. 
 Without coupling, the `a`-mode represents horizontal motion and the `b`-mode
@@ -11,6 +14,9 @@ See [TwissP](#s:twiss.params) for more on the normal mode decomposition.
 
 Derivatives with respect to momentum are taken with respect to phase space
 {math}`p_z` (See [`phase_space_coordinates`](#s:phase.space)).
+Since {math}`p_z` is either {math}`\Delta E/P_0 c` or {math}`\Delta P/P_0` depending upon the
+`phase_space_coordinates` setting, the values of these derivatives,
+such as the chromaticities and the momentum compaction, depend upon that setting.
 
 - `chromaticity_a`, `chromaticity_b` [rad/2pi]
 
@@ -94,11 +100,11 @@ Derivatives with respect to momentum are taken with respect to phase space
 
   The closed orbit spin tune {math}`\nu_0`. This is the angle by which a spin on the periodic
   orbit rotates about the closed orbit invariant spin direction {math}`{\bf n}_0` over one pass.
-  If {math}`(q_1, q_x, q_y, q_z)` is the [spin quaternion](#s:spin) for one pass along the periodic
+  If {math}`(S_{q1}, S_{qx}, S_{qy}, S_{qz})` is the [spin quaternion](#s:spin) for one pass along the periodic
   orbit, then
   ```{math}
-    \nu_0 = \frac{1}{\pi} \, \text{atan2} \left( |(q_x, q_y, q_z)|, \, |q_1| \right), \qquad
-    {\bf n}_0 = \frac{\text{sign}(q_1)}{|(q_x, q_y, q_z)|} \, (q_x, q_y, q_z)
+    \nu_0 = \frac{1}{\pi} \, \text{atan2} \left( |(S_{qx}, S_{qy}, S_{qz})|, \, |S_{q1}| \right), \qquad
+    {\bf n}_0 = \frac{\text{sign}(S_{q1})}{|(S_{qx}, S_{qy}, S_{qz})|} \, (S_{qx}, S_{qy}, S_{qz})
   ```
   The spin tune is ambiguous in two ways. Adding any integer gives an equally
   valid tune, and replacing {math}`{\bf n}_0` with {math}`-{\bf n}_0` changes the sign of the tune.

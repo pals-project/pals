@@ -10,7 +10,7 @@ The root of the PALS schema is given by a `PALS` node. Possible subnodes are:
 PALS:
   adjustments:              # [list] Lattice parameter adjustments after lattice expansion.
   authors:                  # [list] Authors associated with this file.
-  extension_labels:         # [dict] Optional extensions to PALS that the standard shall ignore.
+  extension_labels:         # [dict] Optional declaration of extension names, prefixes, and suffixes.
   facility:                 # [list] lattice elements, beamlines, lattices, parameter set commands, etc.
   girders:                  # [dict] Girder elements.
   include:                  # [string] Optional literal insert of a file
@@ -58,7 +58,7 @@ PALS:
     - ...  # lattice elements, beamlines, lattices, parameter set commands, etc.
 ```
 Information may appear in a PALS file outside of the `PALS` node but this information is considered
-to be outside of the PALS standard and will be ignored by a PALS parser.
+to be outside of PALS and will be ignored by a PALS parser.
 
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
@@ -107,7 +107,7 @@ of `q1`. In this case, the result would be that all three of the `q1` elements i
 have the same value of `Kn1L`.
 
 The set of node types that can be used under the `post_expansion` node is the same as the
-`facility` node except for `lattice` and `use` nodes.
+`facility` node except for [`Lattice`](#s:lattice.construct) definitions and [`use`](#s:use) statements.
 
 
 %---------------------------------------------------------------------------------------------------
@@ -153,7 +153,7 @@ standard. For example, an included file may be an
 [OpenPMD](https://github.com/openPMD/openPMD-standard) compliant file coded in 
 [HDF5](https://www.hdfgroup.org/solutions/hdf5/). 
 
-The recommended suffixes for PALS files is discussed in the [File Formats](#c:impl.fileformats) section.
+The recommended suffixes for PALS files are discussed in the [File Formats](#c:impl.fileformats) section.
 Other file endings indicate non-PALS data.
 
 An include statement can appear at any level of the information tree but must be within the `PALS` root node.
@@ -245,7 +245,7 @@ is last on the `load` list.
 - Contents from the joiner and loaded files are combined `PALS` subnode by `PALS` subnode. 
 - For the `version` subnode of `PALS`, if the version strings are not the same, the combined version
 will be a comma delimited list of the different versions with duplicates discarded. It is an
-error for the versions to be incompatible. That is, if the major version is different.
+error for the versions to be incompatible, that is, if the major versions are different.
 For example, version `1.4.2` is incompatible with `2.0.1`.
 - For other scalar `PALS` nodes (e.g., [`phase_space_coordinates`](#s:phase.space)) the values
 must be the same.
@@ -278,6 +278,18 @@ Any combination of circular loads and includes (e.g., A loads B which includes A
 Files are to be only loaded once and must be loaded at the first opportunity. 
 For example, if A loads B and then C, and if B and C both load D, then when B is loaded into A,
 D will be loaded, and when C is loaded into A, D will not be loaded again. 
+Two `load` entries refer to the same file if their paths resolve to the same absolute path.
+Files at different paths are different files, even if their contents are identical.
+
+  Since a file's contents are placed where it is first loaded, a later `load` of the same file
+  has no effect, even where its position in that file's `load` list would have placed it elsewhere.
+  In the above example, D is placed with B, ahead of the contents of C. This holds even if C has
+  `load: [SELF, D]`, which on its own would put D after the contents of C. Since `set` commands and
+  definitions depend on order, a file may therefore give different results when loaded by another
+  file than when it is used on its own.
+
+  The load-once rule does not apply to [`include`](#s:includefiles). An `include` inserts the
+  contents of a file verbatim each time it appears, so a file that is included twice is inserted twice.
 - As with `include`, a file path in a `load` list is interpreted relative to the location of the
 file that contains the `load` node (and not the location of the file including or loading the file
 that contains the `load` node).
