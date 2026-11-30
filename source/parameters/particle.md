@@ -26,26 +26,27 @@ ParticleP:                    # <> denotes average over distribution
   spin_x:        0            # <Sx> Spin x-component
   spin_y:        0            # <Sy> Spin y-component
   spin_z:        0            # <Sz> Spin z-component
-  sigma_xx:      null         # <x^2>
-  sigma_xpx:     null         # <x*px> 
-  sigma_xy:      null         # <x*y> 
-  sigma_xpy:     null         # <x*py> 
-  sigma_xz:      null         # <x*z> 
-  sigma_xpz:     null         # <x*pz> 
-  sigma_pxpx:    null         # <px^2>
-  sigma_pxy:     null         # <px*y> 
-  sigma_pxpy:    null         # <px*py> 
-  sigma_pxz:     null         # <px*z> 
-  sigma_pxpz:    null         # <px*pz> 
-  sigma_yy:      null         # <y^2>
-  sigma_ypy:     null         # <y*py>
-  sigma_yz:      null         # <y*z>
-  sigma_ypz:     null         # <y*pz>
-  sigma_pypy:    null         # <py^2>
-  sigma_pyz:     null         # <py*z>
-  sigma_pypz:    null         # <py*pz>
-  sigma_zz:      null         # <z^2>
-  sigma_zpz:     null         # <z*pz>
-  sigma_pzpz:    null         # <pz^2>
+  sigma_xx:      null         # <Δx^2>
+  sigma_xpx:     null         # <Δx*Δpx> 
+  sigma_xy:      null         # <Δx*Δy> 
+  sigma_xpy:     null         # <Δx*Δpy> 
+  sigma_xz:      null         # <Δx*Δz> 
+  sigma_xpz:     null         # <Δx*Δpz> 
+  sigma_pxpx:    null         # <Δpx^2>
+  sigma_pxy:     null         # <Δpx*Δy> 
+  sigma_pxpy:    null         # <Δpx*Δpy> 
+  sigma_pxz:     null         # <Δpx*Δz> 
+  sigma_pxpz:    null         # <Δpx*Δpz> 
+  sigma_yy:      null         # <Δy^2>
+  sigma_ypy:     null         # <Δy*Δpy>
+  sigma_yz:      null         # <Δy*Δz>
+  sigma_ypz:     null         # <Δy*Δpz>
+  sigma_pypy:    null         # <Δpy^2>
+  sigma_pyz:     null         # <Δpy*Δz>
+  sigma_pypz:    null         # <Δpy*Δpz>
+  sigma_zz:      null         # <Δz^2>
+  sigma_zpz:     null         # <Δz*Δpz>
+  sigma_pzpz:    null         # <Δpz^2>
 ```
+where {math}`\Delta x = x - \langle x \rangle` is the deviation from the average, and similarly for {math}`\Delta p_x`, {math}`\Delta y`, etc.
 When describing a single particle, the `sigma` parameters are not relevant. 
