@@ -25,6 +25,7 @@ left behind.
 | `sets/` | `set` and the compact `sets` form: pattern-matched targets, `PARAMETER` and `SELF` in value expressions, and a set on a later-repeated definition. |
 | `names/` | Name matching: kind (`::`) and MetaP (`alias::`) prefixes, unions (`,`), ranges (`:`) including a wrap-around range intersected (`&`) with a kind, branch qualifiers (`>>`), element indices, and what an unqualified name matches before branch expansion. |
 | `adjustments/` | Post-expansion `adjustments`: an `optimize` block that varies quadrupole strengths to match the fractional tunes of a ring. |
+| `groups/` | Parameter groups: named groups and group-level `inherit`, `BodyShiftP` misalignments, and `MetaP`. |
 | `loading/` | Families of files combined with `load`: SELF placement (explicit and implicit), nested and diamond-shaped load graphs, relative path resolution, merging of dictionary-valued root keys, version agreement, and `load` combined with `include`. |
 
 ## Validation
