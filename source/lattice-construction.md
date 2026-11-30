@@ -15,13 +15,14 @@ Example:
 - my_lattice:
     kind: Lattice
     branches:
-      - this_line    # this_line is the root beamline for the branch.
-      - that_line:
+      - line1    # line1 is the root beamline for the branch.
+      - line2:
           inherit: that_ring    # Inherit from that_ring BeamLine
           periodic: true
 ```
-In this example, `this_line` and `that_line` are the names of the root beamlines
-for the two `Branches` that will be created when the lattice is [expanded](#s:expansion.intro).
+In this example, two `Branches` named `line1` and `line2` will be created when the lattice
+is [expanded](#s:expansion.intro). The root beamline of `line1` is the `BeamLine` named `line1`
+and the root beamline of `line2` is the `BeamLine` named `that_ring`.
 Branches created due to `Fork` elements also have root `BeamLines`. `Branches` specified
 in the `Lattice` structure are called `root branches` of the `lattice`. Non-root branches
 are those branches created due to `Fork` elements.
@@ -63,6 +64,9 @@ must be an element that can be pointed to by a `Fork` element (see [](#s:forking
 After a branch is expanded, a PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
 This element will be called `branch_end`.
+
+During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
+their `multipass_index` (see [](#c:multipass)).
 
 In any region of a `Branch` where the elements are not directionally reversed,
 a PALS-compliant parser will order the elements in the branch list such that
@@ -134,7 +138,8 @@ Both are evaluated. Controllers are ignored here.
   yet known. Therefore `Bs1` is unknown when the `set` command is processed and this is an error. 
   Notice that if `Ks1` had not been set, `Bs1` would default to zero and there would be no error.
 
-* The root `BeamLines` of the root lattice branches are [expanded](#s:branch.expand). 
+* The root `BeamLines` of the root lattice branches are [expanded](#s:branch.expand).
+Line items that use, but do not define, an element get the parameters from the element definition at this point. 
 
 * If `Fork` elements are present that fork to new beamlines, new branches are created for these
 new beamlines and branch expansion is performed on these new lines. 
@@ -148,6 +153,10 @@ and this process is repeated until there are no new branches to be created.
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
 has been set), floor positions, and s-positions.
 
+* Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
+[matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
+elements under the `girders` node.
+
 * Using the `post_expansion` list, node-by-node from the list beginning, 
 evaluate any expressions and execute any `set` commands. Controllers are ignored here.
 
@@ -160,7 +169,7 @@ Notes:
 - All branches must have unique names. However, different branches may use the same root `BeamLine`.
 - As detailed in [](#s:forking), some `Fork` elements may connect to an existing branch.
 These `Fork` elements will not trigger new branch creation. 
-- The PALS standard does not mandate how branches should be stored in memory after expansion.
+- PALS does not mandate how branches should be stored in memory after expansion.
 For example, branches could be stored using an array or a tree. 
 In any case, the root branches must be marked as such.
 
@@ -258,6 +267,9 @@ is the last lattice. This default can be overridden by a `use` statement. Exampl
 
 - use: lat1
 ```
+If there are multiple `use` statements, the last one sets the default.
+In any case, the parser may let the user choose the lattice to instantiate,
+and the user's choice overrides the default.
 
 
 
