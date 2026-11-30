@@ -8,10 +8,10 @@ element to account for the extra transit time due to particle oscillations.
 The components of this group are:
 ```{code} yaml
 ReferenceChangeP:
-  dtime_ref: null      # [sec] Reference time adjustment
+  dtime_ref: null      # [s] Reference time adjustment
   dE_ref: null         # [eV] Reference energy adjustment.
   dpc_ref: null        # [eV] Reference momentum adjustment.
-  time_ref: null       # [sec] Set reference time.
+  time_ref: null       # [s] Set reference time.
   E_tot_ref: null      # [eV] Set reference energy.
   pc_ref: null         # [eV] Set reference momentum.
   species_ref: null    # [species] Set reference species.
@@ -25,5 +25,5 @@ The `dtime_ref` parameter in the above is meant as a correction to take into acc
 for particle motion that is not straight or acceleration that is not linear in energy. For example,
 in a wiggler, `dtime_ref` can be used to correct for the oscillatory nature of the
 particle trajectories.
-Since the PALS standard does not define how tracking is to be done, `dtime_ref` and `dE_ref`
+Since PALS does not define how tracking is to be done, `dtime_ref` and `dE_ref`
 must be calculated by the user.
