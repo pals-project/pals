@@ -26,27 +26,27 @@ ParticleP:                    # <> denotes average over distribution
   spin_x:        0            # <Sx> Spin x-component
   spin_y:        0            # <Sy> Spin y-component
   spin_z:        0            # <Sz> Spin z-component
-  sigma_xx:      null         # <dx^2>
-  sigma_xpx:     null         # <dx*dpx> 
-  sigma_xy:      null         # <dx*dy> 
-  sigma_xpy:     null         # <dx*dpy> 
-  sigma_xz:      null         # <dx*dz> 
-  sigma_xpz:     null         # <dx*dpz> 
-  sigma_pxpx:    null         # <dpx^2>
-  sigma_pxy:     null         # <dpx*dy> 
-  sigma_pxpy:    null         # <dpx*dpy> 
-  sigma_pxz:     null         # <dpx*dz> 
-  sigma_pxpz:    null         # <dpx*dpz> 
-  sigma_yy:      null         # <dy^2>
-  sigma_ypy:     null         # <dy*dpy>
-  sigma_yz:      null         # <dy*dz>
-  sigma_ypz:     null         # <dy*dpz>
-  sigma_pypy:    null         # <dpy^2>
-  sigma_pyz:     null         # <dpy*dz>
-  sigma_pypz:    null         # <dpy*dpz>
-  sigma_zz:      null         # <dz^2>
-  sigma_zpz:     null         # <dz*dpz>
-  sigma_pzpz:    null         # <dpz^2>
+  sigma_xx:      null         # <Δx^2>
+  sigma_xpx:     null         # <Δx*Δpx> 
+  sigma_xy:      null         # <Δx*Δy> 
+  sigma_xpy:     null         # <Δx*Δpy> 
+  sigma_xz:      null         # <Δx*Δz> 
+  sigma_xpz:     null         # <Δx*Δpz> 
+  sigma_pxpx:    null         # <Δpx^2>
+  sigma_pxy:     null         # <Δpx*Δy> 
+  sigma_pxpy:    null         # <Δpx*Δpy> 
+  sigma_pxz:     null         # <Δpx*Δz> 
+  sigma_pxpz:    null         # <Δpx*Δpz> 
+  sigma_yy:      null         # <Δy^2>
+  sigma_ypy:     null         # <Δy*Δpy>
+  sigma_yz:      null         # <Δy*Δz>
+  sigma_ypz:     null         # <Δy*Δpz>
+  sigma_pypy:    null         # <Δpy^2>
+  sigma_pyz:     null         # <Δpy*Δz>
+  sigma_pypz:    null         # <Δpy*Δpz>
+  sigma_zz:      null         # <Δz^2>
+  sigma_zpz:     null         # <Δz*Δpz>
+  sigma_pzpz:    null         # <Δpz^2>
 ```
-where `dx = x - <x>` is the deviation from the average, etc.
+where {math}`\Delta x = x - \langle x \rangle` is the deviation from the average, and similarly for {math}`\Delta p_x`, {math}`\Delta y`, etc.
 When describing a single particle, the `sigma` parameters are not relevant. 
