@@ -162,7 +162,8 @@ Notes:
 - Nothing in the `facility` list may reference constructs in the `post_expansion` list.
 - Controllers and [variables](#s:constants) that are defined with deferred expressions 
   in the `facility` list may appear in any order in this list. Similarly for controllers
-  and variables in the `post_expansion` list.
+  and variables in the `post_expansion` list. An immediate expression that names one of them
+  must still come after its definition (see [](#s:expressions)).
 
 %---------------------------------------------------------------------------------------------------
 (s:forking)=

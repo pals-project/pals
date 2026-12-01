@@ -233,6 +233,18 @@ Similarly, while a constant may not be defined with a deferred expression, the e
 defining a constant may use a variable that is defined with a deferred expression.
 The constant's value is then fixed by the value that variable has when the constant is evaluated.
 
+The names in an immediate expression are matched when the expression is evaluated during the
+in-order walk of the `facility` list (see [](#s:lattice.expand)). A constant, variable, or element
+parameter that an immediate expression names must be defined earlier in the walk, where items of a
+`constants` or `variables` list are taken in list order. A forward reference is an error, even if
+the construct named is itself defined with a deferred expression. Example:
+```{code} yaml
+- variables:
+    - var_a: 2 * var_b              # Error! var_b is defined later.
+    - var_b: 0.3
+```
+The same holds within the `post_expansion` list.
+
 The names in a deferred expression are matched each time the expression is evaluated. So an
 element name matches the element definition before branch expansion and the elements of the
 expanded lattice after (see [](#s:element.matching)).
