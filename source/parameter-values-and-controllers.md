@@ -401,10 +401,6 @@ controllers but may not (because it does not make sense) be controlled by both `
 A given lattice parameter may not be assigned a delayed evaluation expression and be controlled 
 by a controller.
 
-It is an error for a [`set`](#s:set) to target a parameter that is controlled by an `ABSOLUTE`
-controller, or a parameter that is interdependent with it. A `set` of a parameter controlled by
-`RELATIVE` controllers is allowed.
-
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=
 ## Adjustments
