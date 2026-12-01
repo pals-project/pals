@@ -249,6 +249,9 @@ The names in a deferred expression are matched each time the expression is evalu
 element name matches the element definition before branch expansion and the elements of the
 expanded lattice after (see [](#s:element.matching)).
 
+Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
+`Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
+
 %---------------------------------------------------------------------------------------------------
 (s:io.params)=
 ## User Settable (Input) and Dependent (Output) Parameters
