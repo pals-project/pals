@@ -184,6 +184,13 @@ Rules for using errors:
 - When a parameter group is [inherited](#s:inherit.params), the `ErrorP` subgroup is inherited as well.
 - `ErrorP` can only be used as a subgroup. It cannot be defined outside of a parameter group.
 
+The elements of a [multipass](#c:multipass) physical element set represent the same physical element and
+therefore share errors. Setting an error in one element of the set sets it in all of them.
+For field strengths, what is shared is the error in the physical field, such as the error for `Bn1`.
+Errors for normalized strengths, such as `Kn1`, are computed from the shared field error and the reference
+momentum of each element, so they will differ from pass to pass when the reference energy differs.
+If a `set` matches more than one element of a physical element set, the last error set is the one used.
+
 Errors can be varied using [`set`](#s:set) commands and [controllers](#s:controller) in the same way as
 other parameters. Example:
 ```{code} yaml
