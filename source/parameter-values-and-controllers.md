@@ -77,7 +77,7 @@ Since energy is in eV, `e_charge` is also the number of Joules in one eV.
 The `degrees` constant converts an angle in degrees to radians. For example, `angle: 15*degrees`.
 The `amu` constant can be used to specify masses of ions. For example, `208*amu`.
 
-Other constants and variables may be defined using `constant` or `variable` as the `kind`.
+Other constants and variables may be defined using `Constant` or `Variable` as the `kind`.
 The parameters associated with a constant or variable are:
 ```{code} yaml
   absolute_error: 0       # Absolute error.       
@@ -93,11 +93,11 @@ Example:
 PALS:
   facility:
     - my_const:
-        kind: constant
+        kind: Constant
         value: 1.45 * c_light
         relative_error: 0.02
     - my_var:
-        kind: variable
+        kind: Variable
         value: 37
     ...
 ```
