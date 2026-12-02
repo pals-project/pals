@@ -285,8 +285,9 @@ facility:
 ```
 In this example, a controller called `ps27` has two variables, named
 `cur1` and `cur2`, used to control parameters. The `variables` component is a list in the same
-form as the compact [`variables` list](#s:constants): each item is a key/value pair of a variable
-name and its initial value. Initial values can be set for variables. The default value of a variable is zero.
+form as the compact [`variables` list](#s:constants): each item is a single-key map whose key is a
+variable name and whose value is its initial value. 
+Initial values can be set for variables. The default value of a variable is zero.
 The parameters controlled are set by the `controls` component. Each entry has a 
 `parameter` component giving the [name match string](#s:parameter.matching) to 
 match parameters to and an `expression` component that gives the arithmetic expression
@@ -295,6 +296,7 @@ In the above example, the first `controls` entry will match to the `Ks2L`
 component of all elements whose name begins with `Qa`, and the associated expression
 is `0.075*sin(cur1) + 0.3*cur2`.
 
+All variable names in the `variables` list must be unique.
 Initial values for controller variables may be equations. These equations and the equations
 used for `expression`s are not allowed
 to contain lattice parameters nor variables as this could greatly complicate the problem of 
