@@ -174,7 +174,8 @@ The total field of an element at a given point and time is the sum of:
    [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
    [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params).
 
-A field source never removes a field that the element's other parameter groups give. In
+Except for a `MULTIPOLE_PROFILE` source, described below, a field source never removes a field
+that the element's other parameter groups give. In
 particular, a parameter named by the `master_parameter` component of a field source scales that
 source as in Eq. [](#fieldmaster) and otherwise contributes exactly as it would if the source
 were not present. Whether the field of a parameter that is also represented by a field source
@@ -182,12 +183,14 @@ should be counted is a question for the lattice designer, who answers it by what
 file, in the same way as for the normalized and length integrated multipole components of
 [`MagneticMultipoleP`](#s:mag.mult.params).
 
-A `MULTIPOLE_PROFILE` source is an exception to the above since it does not contribute a field
-of its own. Instead it modulates the field of the parameters it applies to. The field of each
-such parameter is the longitudinally uniform, hard edge field of the second item above
-multiplied by the profile function of the source. A parameter that is named by the `applies_to`
-component of a `MULTIPOLE_PROFILE` source therefore contributes its profiled field in place of,
-and not in addition to, its hard edge field.
+A [`MULTIPOLE_PROFILE`](#s:field.profile) source has no field of its own. It instead modulates
+the field of the parameters it applies to: the field of each such parameter is the
+longitudinally uniform, hard edge field of the second item above multiplied by the profile
+function {math}`g(z)` of the source. A parameter named by the `applies_to` component of a
+`MULTIPOLE_PROFILE` source therefore contributes {math}`g(z)` times its hard edge field in place
+of, and not in addition to, that field. This is a property of what the representation means and
+not a choice about superposition. Counting such a parameter twice would give
+{math}`1 + g(z)` times its field, which is not a field that any element has.
 
 If the element's `is_on` parameter is `false`, all of the fields of the element are zero
 irrespective of the settings of the individual field sources.
