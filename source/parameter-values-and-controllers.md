@@ -377,9 +377,9 @@ facility:
       MetaP:
         description: Model Mitsubishi 800KL
       variables:
-        cur1: 0.023
-        cur2: 1e8 / c_light
-        ...
+        - cur1: 0.023
+        - cur2: 1e8 / c_light
+        - ...
       controls:
         - parameter: Qa.*>MagneticMultipoleP.Ks2L  # Parameter control specification.
           expression: 0.075*sin(cur1) + 0.3*cur2
@@ -388,7 +388,10 @@ facility:
         ...
 ```
 In this example, a controller called `ps27` has two variables, named
-`cur1` and `cur2`, used to control parameters. Initial values can be set for variables. The default value of a variable is zero.
+`cur1` and `cur2`, used to control parameters. The `variables` component is a list in the same
+form as the compact [`variables` list](#s:constants): each item is a single-key map whose key is a
+variable name and whose value is its initial value. 
+If the value is omitted (e.g. `- cur3:`), the initial value defaults to zero.
 The parameters controlled are set by the `controls` component. Each entry has a 
 `parameter` component giving the [name match string](#s:parameter.matching) to 
 match parameters to and an `expression` component that gives the arithmetic expression
@@ -397,6 +400,7 @@ In the above example, the first `controls` entry will match to the `Ks2L`
 component of all elements whose name begins with `Qa`, and the associated expression
 is `0.075*sin(cur1) + 0.3*cur2`.
 
+All variable names in the `variables` list must be unique.
 Initial values for controller variables may be equations. These equations and the equations
 used for `expression`s are not allowed
 to contain lattice parameters nor variables as this could greatly complicate the problem of 
@@ -435,7 +439,7 @@ facility:
       kind: Controller
       control_type: RELATIVE
       variables:
-        command: 0.4
+        - command: 0.4
       controls:
         - parameter: S1>MagneticMultipoleP.Kn2L
           expression: 5.62 * command + 0.02 * command^2
@@ -469,7 +473,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.023
+        - cur: 0.023
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.075*sin(cur)
@@ -479,7 +483,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.044
+        - cur: 0.044
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.123*cur
