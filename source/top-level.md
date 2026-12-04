@@ -82,8 +82,7 @@ version is missing.
 
 The `version_lowest` node is set when files with different versions are combined
 using [`load`](#s:load). It only records where the parts of the file came from, and a parser
-may ignore it. Since `load` cannot combine files with different major versions, a parser that
-implements the file's `version` can read all of the file.
+may ignore it.
 
 %---------------------------------------------------------------------------------------------------
 (s:facility)=
@@ -272,8 +271,6 @@ versions. For example, combining files with versions `1.2.0`, `1.4.1`, and `1.3.
 `version_lowest` is not set. If a combined file has a `version_lowest`, that version is
 included when finding the lowest. A file with no `version`, or with `version: null`, is left
 out when finding the highest and lowest. If no file has a version, the combined file has none.
-It is an error for the versions to be incompatible, that is, if the major versions are
-different. For example, version `1.4.2` is incompatible with `2.0.1`.
 - For other scalar `PALS` nodes (e.g., [`phase_space_coordinates`](#s:phase.space)) the values
 must be the same.
 - For list type subnodes, the combined list retains the order set by the `load` list and the order
