@@ -26,7 +26,8 @@ magnet represented by a measured field along with a separately powered correctio
 
 The `representation` component selects how a given source is represented. The possible settings are:
 ```{code} yaml
-GRID              # Field tabulated on a grid of points.
+GRID                # Field tabulated on a grid of points.
+MULTIPOLE_PROFILE   # Longitudinal profile applied to the multipole parameters of the element.
 ```
 
 ```{note}
@@ -173,13 +174,23 @@ The total field of an element at a given point and time is the sum of:
    [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
    [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params).
 
-A field source never removes a field that the element's other parameter groups give. In
+Except for a `MULTIPOLE_PROFILE` source, described below, a field source never removes a field
+that the element's other parameter groups give. In
 particular, a parameter named by the `master_parameter` component of a field source scales that
 source as in Eq. [](#fieldmaster) and otherwise contributes exactly as it would if the source
 were not present. Whether the field of a parameter that is also represented by a field source
 should be counted is a question for the lattice designer, who answers it by what is put in the
 file, in the same way as for the normalized and length integrated multipole components of
 [`MagneticMultipoleP`](#s:mag.mult.params).
+
+A [`MULTIPOLE_PROFILE`](#s:field.profile) source has no field of its own. It instead modulates
+the field of the parameters it applies to: the field of each such parameter is the
+longitudinally uniform, hard edge field of the second item above multiplied by the profile
+function {math}`g(z)` of the source. A parameter named by the `applies_to` component of a
+`MULTIPOLE_PROFILE` source therefore contributes {math}`g(z)` times its hard edge field in place
+of, and not in addition to, that field. This is a property of what the representation means and
+not a choice about superposition. Counting such a parameter twice would give
+{math}`1 + g(z)` times its field, which is not a field that any element has.
 
 If the element's `is_on` parameter is `false`, all of the fields of the element are zero
 irrespective of the settings of the individual field sources.
@@ -260,6 +271,172 @@ The values on the grid are the field at the grid points and are not averages ove
 How the field is evaluated away from the grid points is not part of this standard. Interpolation
 is an algorithmic choice and a program specific setting for it belongs in
 [`TrackingP`](#s:tracking.params).
+
+%---------------------------------------------------------------------------------------------------
+(s:field.profile)=
+### MULTIPOLE_PROFILE: Longitudinal Profile of the Multipole Parameters
+
+With `representation` set to `MULTIPOLE_PROFILE`, the field is the field of the element's
+multipole and solenoid parameters multiplied by a **profile function** {math}`g(z)` of the
+longitudinal position. This is the least expensive way to represent an element whose field is not
+longitudinally uniform and it is the natural way to represent the field at the ends of an element,
+that is the "fringe field".
+
+Writing {math}`{\bf F}_{hard}` for the longitudinally uniform, hard edge field of the parameters
+that the source applies to, the field of the source is
+```{math}
+:label: fieldprofile
+{\bf F}(x, y, z) = g(z) \, {\bf F}_{hard}(x, y)
+```
+The components of a `MULTIPOLE_PROFILE` source, in addition to the
+[components common to all field sources](#s:field.common), are:
+```{code} yaml
+profile: null         # [enum] Profile function. Must be set.
+applies_to: null      # [list] Element parameters the profile applies to. Null means all of them.
+entrance: null        # [struct] Profile at the entrance end.
+exit: null            # [struct] Profile at the exit end.
+z: null               # [m] Longitudinal positions. Used with `profile` set to `TABLE`.
+g: null               # [-] Profile values. Used with `profile` set to `TABLE`.
+```
+
+```{note}
+Eq. [](#fieldprofile) does not satisfy Maxwell's equations. A multipole coefficient that varies
+with {math}`z` implies longitudinal field components that Eq. [](#fieldprofile) does not include.
+A `MULTIPOLE_PROFILE` source therefore specifies the longitudinal variation of the transverse
+multipole coefficients only, and a simulation program may add the longitudinal components that
+Maxwell's equations imply. Where the neglected components matter, use the
+[`GENERALIZED_GRADIENT`](#s:field.future) representation instead.
+```
+
+The `master_parameter` component must not be set for a `MULTIPOLE_PROFILE` source since such a
+source has no field of its own to scale. See the [Field Superposition](#s:field.superposition)
+section.
+%
+- **applies_to**
+
+  The `applies_to` component is a list of the element parameters that the profile applies to,
+named as in the [`master_parameter`](#s:field.common) component. Example:
+  ```{code} yaml
+  applies_to: [MagneticMultipoleP.Kn1, SolenoidP.Bsol]
+  ```
+The default, `null`, means that the profile applies to all of the field parameters of the
+element, that is to all components of the element's
+[`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params), and
+[`SolenoidP`](#s:solenoid.params) groups.
+
+  An element may have more than one `MULTIPOLE_PROFILE` source so that different multipole orders
+can be given different profiles. This is commonly needed since the multipole components of a
+magnet do not all fall off over the same distance. It is an error for two sources to apply to the
+same parameter.
+%
+- **profile**
+
+  The `profile` component selects the profile function. Possible settings are:
+  ```{code} yaml
+  HARD_EDGE   # Unity within the element and zero outside. The default behavior without a FieldP group.
+  ENGE        # Enge function at each end.
+  TANH        # Hyperbolic tangent at each end.
+  POLYNOMIAL  # Polynomial in z at each end.
+  TABLE       # Tabulated as a function of z.
+  ```
+
+  With the `ENGE`, `TANH`, and `POLYNOMIAL` settings, the profile is the product of a function
+that rises at the entrance end and a function that falls at the exit end:
+  ```{math}
+  :label: fieldprofends
+  g(z) = g_{ent}(z - z_{ent}) \cdot g_{exit}(z_{exit} - z)
+  ```
+where {math}`z_{ent}` and {math}`z_{exit}` are the longitudinal positions of the entrance and exit
+edges of the field, measured from the origin of the field source, and each of the two functions
+goes to unity for a large positive argument and to zero for a large negative argument.
+The `entrance` and `exit` components give the parameters of the two functions:
+  ```{code} yaml
+  entrance:
+    z_edge: 0       # [m] Position of the entrance edge from the field origin.
+    C: [0, 8.3]     # Coefficients of the entrance function.
+  exit:
+    z_edge: 0.6     # [m] Position of the exit edge from the field origin.
+    C: [0, 8.3]     # Coefficients of the exit function.
+  ```
+If `entrance` or `exit` is not given, the corresponding end is hard edged, that is the function
+for that end is unity inside the element and zero outside. The default `z_edge` values are the
+longitudinal positions of the element's entrance and exit faces.
+%
+- **ENGE profile**
+
+  With `profile` set to `ENGE`, the function at an end is
+  ```{math}
+  :label: fieldenge
+  g_{end}(s) = \frac{1}{1 + \exp[P(-s)]}, \qquad
+  P(s) = C_0 + C_1 \, s + C_2 \, s^2 + \ldots
+  ```
+with the {math}`C_n` given by the `C` component. This is the same Enge function that is used to
+characterize the fringe field of a [`Bend`](#s:bend.params), and in the case where all
+coefficients except {math}`C_0` and {math}`C_1` are zero, {math}`C_1` is related to the
+[`edge1_int`](#s:bend.params) and `edge2_int` field integrals of `BendP` by
+  ```{math}
+  C_1 = \frac{1}{2 \cdot \text{edge\_int}}
+  ```
+The {math}`C_0` coefficient shifts the effective position of the edge and is therefore redundant
+with `z_edge`. The units of {math}`C_n` are `[1/m^n]`.
+%
+- **TANH profile**
+
+  With `profile` set to `TANH`, the function at an end is
+  ```{math}
+  :label: fieldtanh
+  g_{end}(s) = \frac{1}{2} \left[ 1 + \tanh \! \left( \frac{s}{C_0} \right) \right]
+  ```
+where {math}`C_0`, in units of `[m]`, is the distance over which the field rises and is given as
+the single coefficient of the `C` component.
+%
+- **POLYNOMIAL profile**
+
+  With `profile` set to `POLYNOMIAL`, the function at an end is
+  ```{math}
+  :label: fieldpoly
+  g_{end}(s) = \begin{cases}
+    0 & s < 0 \\
+    C_0 + C_1 \, s + C_2 \, s^2 + \ldots & 0 \le s \le C_{len} \\
+    1 & s > C_{len}
+  \end{cases}
+  ```
+where the length {math}`C_{len}` of the transition region is given by an additional `C_len`
+component of the `entrance` and `exit` structures. The coefficients are not checked for
+continuity at the ends of the transition region. A polynomial profile is used where the field
+is to be represented over a finite interval with a series whose derivatives are all finite,
+which is a requirement of some tracking algorithms.
+%
+- **TABLE profile**
+
+  With `profile` set to `TABLE`, the profile is given by the `z` and `g` components, which are
+lists of equal length giving the profile value at a set of longitudinal positions measured from
+the origin of the field source. The positions must be in increasing order and need not be equally
+spaced. The profile is zero outside the range of `z`. The `entrance` and `exit` components are not
+used. How the profile is evaluated between the tabulated positions is not part of this standard.
+
+Example of a quadrupole with an Enge fringe at both ends:
+```{code} yaml
+q01w:
+  kind: Quadrupole
+  length: 0.6
+  MagneticMultipoleP:
+    Kn1: 0.37
+  FieldP:
+    fields:
+      - representation: MULTIPOLE_PROFILE
+        profile: ENGE
+        anchor: ENTRANCE
+        entrance:
+          z_edge: 0
+          C: [0, 8.3]
+        exit:
+          z_edge: 0.6
+          C: [0, 8.3]
+```
+Here the field of the quadrupole rises over roughly `1/8.3` meters at each end and the hard edge
+field of `Kn1` is not used. Since the `anchor` is `ENTRANCE`, the `z_edge` values are measured
+from the entrance face of the element.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.openpmd)=
@@ -373,7 +550,6 @@ expensive to use and it does not by itself satisfy Maxwell's equations away from
 The following settings of `representation` are under discussion and are expected to be added:
 
 ```{code} yaml
-MULTIPOLE_PROFILE     # Longitudinal profile applied to the multipole parameters of the element.
 GENERALIZED_GRADIENT  # Multipole coefficients as functions of the longitudinal position.
 CYLINDRICAL_HARMONIC  # Expansion in cylindrical harmonic modes.
 ```
