@@ -11,7 +11,7 @@ WireP:
   positions: null   # [list] Wire offsets in meters used during a scan.
   start_offset: 0   # [m] Wire offset at the start of the scan.
   end_offset: 0     # [m] Wire offset at the end of the scan.
-  width: 0          # [m] Wire width (diameter).
+  wire_diameter: 0  # [m] Diameter of the wire.
 ```
 
 ```{figure} figures/wire.svg
