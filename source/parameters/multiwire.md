@@ -11,7 +11,7 @@ MultiWireP:
   n_wires_y: 0        # [integer] Number of wires that measure the vertical profile.
   wire_spacing_x: 0   # [m] Spacing between the wires that measure the horizontal profile.
   wire_spacing_y: 0   # [m] Spacing between the wires that measure the vertical profile.
-  width: 0            # [m] Wire width (diameter).
+  wire_diameter: 0    # [m] Diameter of each wire.
   mirror_x: false     # [logical] Is the horizontal wire ordering reversed?
   mirror_y: false     # [logical] Is the vertical wire ordering reversed?
 ```
@@ -25,6 +25,7 @@ measures only one profile has zero wires in the other set. A harp whose wires ar
 transverse plane can be described using the `z_rot` parameter of
 [`BodyShiftP`](#s:bodyshift.params).
 
+Wires are numbered starting from one within each set.
 If `mirror_x` is `false`, the index of the horizontal profile wires increases in the {math}`+x`
 direction. If `mirror_x` is `true`, the index increases in the {math}`-x` direction. `mirror_y`
 does the same for the vertical profile wires and the {math}`y`-axis. These parameters let a
