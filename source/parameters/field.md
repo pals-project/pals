@@ -26,7 +26,8 @@ magnet represented by a measured field along with a separately powered correctio
 
 The `representation` component selects how a given source is represented. The possible settings are:
 ```{code} yaml
-GRID              # Field tabulated on a grid of points.
+GRID                  # Field tabulated on a grid of points.
+CYLINDRICAL_HARMONIC  # Expansion in cylindrical harmonic modes.
 ```
 
 ```{note}
@@ -262,6 +263,177 @@ is an algorithmic choice and a program specific setting for it belongs in
 [`TrackingP`](#s:tracking.params).
 
 %---------------------------------------------------------------------------------------------------
+(s:field.cylindrical)=
+### CYLINDRICAL_HARMONIC: Expansion in Cylindrical Harmonic Modes
+
+With `representation` set to `CYLINDRICAL_HARMONIC`, the field is given as a sum of modes, each
+mode being a solution of Maxwell's equations in a source free region that is regular on the
+reference curve. This is the natural representation of an RF cavity, whose field is commonly
+computed as a set of modes in the first place, and it is also an efficient representation of a
+periodic magnetic field such as that of a [`Wiggler`](#s:wiggler).
+
+Like the [`GRID`](#s:field.grid) representation this representation can describe a general field,
+and unlike it the field satisfies Maxwell's equations everywhere and the data is small.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.cylindrical.expansion)=
+#### The Expansion
+
+Write {math}`\omega` for the angular frequency of the field, which is {math}`2 \pi` times
+`harmonic` times the [`RFP`](#s:rf.params) `frequency` of the element, with
+{math}`\omega = 0` for a static field. Any field in a source free region can be written as the sum
+of two families of modes, each family derived from a scalar function that satisfies the Helmholtz
+equation
+```{math}
+:label: cylhelm
+\nabla^2 \psi + \frac{\omega^2}{c^2} \, \psi = 0
+```
+The two families are:
+```{math}
+:label: cylfamilies
+\begin{align}
+\text{E family:} \quad
+  \widehat{\bf E} &= \nabla \! \left( \frac{\partial \psi}{\partial z} \right)
+    + \frac{\omega^2}{c^2} \, \psi \, {\bf \hat z}, &
+  \widehat{\bf B} &= \frac{i \, \omega}{c^2} \, \nabla \psi \times {\bf \hat z} \\
+\text{B family:} \quad
+  \widehat{\bf B} &= \nabla \! \left( \frac{\partial \chi}{\partial z} \right)
+    + \frac{\omega^2}{c^2} \, \chi \, {\bf \hat z}, &
+  \widehat{\bf E} &= -i \, \omega \, \nabla \chi \times {\bf \hat z}
+\end{align}
+```
+where {math}`\widehat{\bf E}` and {math}`\widehat{\bf B}` are the complex fields of
+Eq. [](#fieldosc). The E family has {math}`\widehat B_z = 0` and the B family has
+{math}`\widehat E_z = 0`, so the two families are the transverse magnetic and transverse electric
+modes of the usual waveguide terminology. For a static field, {math}`\omega = 0`, the E family
+reduces to an electrostatic field and the B family to a magnetostatic field, and a static
+magnetic field described by the B family may equivalently be described by the scalar potential
+{math}`V = -\partial \chi / \partial z`.
+
+Each of {math}`\psi` and {math}`\chi` is expanded in modes labeled by an azimuthal index
+{math}`m` and a longitudinal Fourier index {math}`n`:
+```{math}
+:label: cylmodes
+\psi(r, \theta, z) = \sum_{m} \sum_{n} e_{m,n} \,
+   I_m(\kappa_n \, r) \, e^{i (m \theta + k_n z)}
+```
+and likewise for {math}`\chi` with coefficients {math}`b_{m,n}`, where
+```{math}
+:label: cylwave
+k_n = \frac{2 \pi \, n}{L}, \qquad
+\kappa_n = \sqrt{k_n^2 - \frac{\omega^2}{c^2}}
+```
+{math}`L` is the period of the expansion, given by the `z_period` component, and {math}`I_m` is
+the modified Bessel function of the first kind. Where {math}`\kappa_n^2` is negative,
+{math}`\kappa_n` is imaginary and
+{math}`I_m(\kappa_n r) = i^m J_m(|\kappa_n| \, r)` with {math}`J_m` the ordinary Bessel function
+of the first kind. The index {math}`n` ranges over the integers and only the modes with nonzero
+coefficients need be given.
+
+The field of a single mode follows from Eqs. [](#cylfamilies) and [](#cylmodes) by substituting
+```{math}
+\frac{\partial}{\partial r} \to \kappa_n I_m'(\kappa_n r), \qquad
+\frac{\partial}{\partial \theta} \to i \, m, \qquad
+\frac{\partial}{\partial z} \to i \, k_n
+```
+For the E family this gives
+```{math}
+:label: cylefield
+\begin{align}
+\widehat E_r &= i \, k_n \, \kappa_n \, e_{m,n} \, I_m'(\kappa_n r) \, e^{i(m\theta + k_n z)} &
+\widehat B_r &= -\frac{\omega \, m}{c^2 \, r} \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} \\
+\widehat E_\theta &= -\frac{k_n \, m}{r} \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} &
+\widehat B_\theta &= -\frac{i \, \omega \, \kappa_n}{c^2} \, e_{m,n} \, I_m'(\kappa_n r) \, e^{i(m\theta + k_n z)} \\
+\widehat E_z &= -\kappa_n^2 \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} &
+\widehat B_z &= 0
+\end{align}
+```
+and the B family field is obtained from Eq. [](#cylefield) by the substitutions
+{math}`\widehat{\bf E} \to \widehat{\bf B}`,
+{math}`\widehat{\bf B} \to -\widehat{\bf E} / c^2`, and
+{math}`e_{m,n} \to b_{m,n}`.
+
+For the {math}`m = 0` modes of the E family, Eq. [](#cylefield) gives the longitudinal electric
+field on the reference curve as
+```{math}
+:label: cylonaxis
+\widehat E_z(0, 0, z) = -\sum_n \kappa_n^2 \, e_{0,n} \, e^{i k_n z}
+```
+so that {math}`-\kappa_n^2 \, e_{0,n}` are the Fourier coefficients of the accelerating field on
+the reference curve. This is the usual way of calibrating the coefficients of an accelerating
+cavity.
+
+The expansion is periodic in {math}`z` with period {math}`L`. For an element whose field is not
+periodic, such as a single cavity, {math}`L` must be taken large enough that the field has fallen
+to a negligible value at the ends of the period. For an element whose field is periodic, such as
+a wiggler, {math}`L` is the period of the field itself.
+
+The coefficients {math}`e_{m,n}` have units of `[V m]` and the coefficients {math}`b_{m,n}` have
+units of `[T m^2]`, which are the units that make {math}`\widehat{\bf E}` come out in `[V/m]` and
+{math}`\widehat{\bf B}` in `[T]`.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.cylindrical.components)=
+#### Components
+
+The components of a `CYLINDRICAL_HARMONIC` source, in addition to the
+[components common to all field sources](#s:field.common), are:
+```{code} yaml
+z_period: null        # [m] Period L of the expansion. Must be set.
+z0: 0                 # [m] Position of the start of the period from the field origin.
+modes: null           # [list] The modes of the expansion. Must be set.
+```
+The `z0` component gives the longitudinal position, measured from the origin of the field source,
+of the {math}`z = 0` point of Eq. [](#cylmodes). The field of the source is taken to be zero
+outside the interval from `z0` to `z0` + `z_period`, so that the periodicity of the expansion is
+not mistaken for a field that extends beyond the element.
+
+Each entry of the `modes` list is one azimuthal mode:
+```{code} yaml
+modes:
+  - m: 0              # [int] Azimuthal index. Must be set.
+    family: null      # [enum] E or B. Must be set.
+    coefficients:     # [list] Fourier index and complex coefficient of each term.
+      - [0, 1.3e6, 0]
+      - [1, -2.7e5, 4.1e4]
+```
+The `family` component selects which of the two families of Eq. [](#cylfamilies) the mode belongs
+to:
+```{code} yaml
+E      # Transverse magnetic. The field derives from psi of Eq. (cylfamilies).
+B      # Transverse electric. The field derives from chi of Eq. (cylfamilies).
+```
+Each entry of `coefficients` is a three element list giving the Fourier index {math}`n` and the
+real and imaginary parts of {math}`e_{m,n}` or {math}`b_{m,n}`. For a static field, that is where
+`harmonic` is zero, the imaginary parts must be such that the resulting field is real.
+
+Example of a standing wave cavity represented by its accelerating mode:
+```{code} yaml
+rf1:
+  kind: RFCavity
+  length: 1.0
+  RFP:
+    frequency: 1.3e9
+    voltage: 2.5e6
+    phase: 0
+  FieldP:
+    fields:
+      - representation: CYLINDRICAL_HARMONIC
+        anchor: CENTER
+        harmonic: 1
+        master_parameter: RFP.voltage
+        master_value: 2.5e6
+        z_period: 2.0
+        z0: -1.0
+        modes:
+          - m: 0
+            family: E
+            coefficients:
+              - [1, 8.4e-4, 0]
+              - [3, -1.1e-4, 0]
+```
+
+%---------------------------------------------------------------------------------------------------
 (s:field.openpmd)=
 ### Correspondence with the openPMD BeamPhysics Extension
 
@@ -375,7 +547,6 @@ The following settings of `representation` are under discussion and are expected
 ```{code} yaml
 MULTIPOLE_PROFILE     # Longitudinal profile applied to the multipole parameters of the element.
 GENERALIZED_GRADIENT  # Multipole coefficients as functions of the longitudinal position.
-CYLINDRICAL_HARMONIC  # Expansion in cylindrical harmonic modes.
 ```
 
 %---------------------------------------------------------------------------------------------------
