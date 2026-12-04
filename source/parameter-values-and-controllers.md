@@ -77,7 +77,7 @@ Since energy is in eV, `e_charge` is also the number of Joules in one eV.
 The `degrees` constant converts an angle in degrees to radians. For example, `angle: 15*degrees`.
 The `amu` constant can be used to specify masses of ions. For example, `208*amu`.
 
-Other constants and variables may be defined using `constant` or `variable` as the `kind`.
+Other constants and variables may be defined using `Constant` or `Variable` as the `kind`.
 The parameters associated with a constant or variable are:
 ```{code} yaml
   absolute_error: 0       # Absolute error.       
@@ -93,11 +93,11 @@ Example:
 PALS:
   facility:
     - my_const:
-        kind: constant
+        kind: Constant
         value: 1.45 * c_light
         relative_error: 0.02
     - my_var:
-        kind: variable
+        kind: Variable
         value: 37
     ...
 ```
@@ -118,6 +118,16 @@ the constant or variable value. For example:
       - var_a: var_val_a        # Define var_a
       ...
 ```
+
+The value of a constant or variable may also be a string, such as a particle species name.
+A string value must be quoted. Otherwise it is read as an expression.
+Example:
+```{code} yaml
+  - constants:
+      - my_particle: "Au+79"           # String.
+      - my_mass: mass_of(my_particle)  # Expression.
+```
+How quoting is done in YAML is covered in [](#s:yaml.format).
 
 The difference between a constant and a variable is one of intent of the PALS file creator.
 That is, a constant is not supposed to be
@@ -150,7 +160,7 @@ involve `a` nor `b`.
 Functions that can be used in [](#s:expressions):
 ```{code} yaml
 sqrt(x)                  # Square Root
-log(x)                   # Logarithm
+log(x)                   # Natural logarithm
 exp(x)                   # Exponential
 sin(x), cos(x)           # Sine and cosine
 tan(x), cot(x)           # Tangent and cotangent
@@ -166,7 +176,7 @@ abs(x)                   # Absolute Value
 factorial(n)             # Factorial
 random()                 # Uniform random number between 0 and 1
 random_gauss()           # Gaussian distributed random number with unit sigma and zero mean
-random_gauss(sig_cut)    # Same as random_gauss() but with a probability tail cutoff.
+random_gauss(sig_cut)    # Same as random_gauss() but with the tails cut off at sig_cut sigmas.
 int(x)                   # Nearest integer with magnitude less than or equal to |x| (truncation toward zero)
 nint(x)                  # Nearest integer to x
 sign(x)                  # 1 if x positive, -1 if negative, 0 if zero
@@ -177,6 +187,48 @@ mass_of(A)               # Mass of particle A
 charge_of(A)             # Charge, in units of the elementary charge, of particle A 
 anomalous_moment_of(A)   # Anomalous magnetic moment of particle A
 ```
+The random number functions `random()`, `random_gauss()`, and `random_gauss(sig_cut)` draw from
+a random number sequence whose starting point can be set with a
+[`random_seed` statement](#s:random.seed).
+
+%---------------------------------------------------------------------------------------------------
+(s:random.seed)=
+## Random Number Seed
+
+The seed of the random number sequence used by the random number functions (see [](#s:functions))
+can be set with a `random_seed` statement. The value is an integer. Example:
+```{code} yaml
+PALS:
+  facility:
+    - random_seed: 1234
+    ...
+
+  post_expansion:
+    - random_seed: 5678
+    - set:
+        parameter: q1>MagneticMultipoleP.Kn1L
+        value: PARAMETER * (1 + 1e-4*random_gauss())
+```
+A `random_seed` statement may appear under the [`facility`](#s:facility) node, the
+`post_expansion` node, or both, and may appear more than once. Each `random_seed` statement
+resets the random number sequence, so random numbers drawn after the statement depend only
+on the seed it gives.
+
+If no `random_seed` statement is given, or a seed of zero is given, the seed is chosen "at random"
+by the parser, for example from the system clock. In this case, the results will generally
+differ from run to run.
+
+With a given seed, a given PALS compliant parser will produce the same results each time it is run.
+Different parsers need not produce the same random numbers for the same seed, so results
+will generally vary from parser to parser.
+
+Each evaluation of a random number function, `random()`, `random_gauss()`, or
+`random_gauss(sig_cut)`, draws a new number. Thus:
+- A [delayed expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
+  function draws a new number every time the expression is evaluated.
+- A [`set`](#s:set) whose `parameter` matches many parameters draws a separate number for each
+  parameter. For example, a `set` of `q.*>MagneticMultipoleP.Kn1L` with a value of
+  `PARAMETER * (1 + 1e-4*random_gauss())` gives each matched element its own random error.
 
 There is also the `expr(...)` construct which is used to denote deferred expressions as 
 documented in the [](#s:expressions) section.
@@ -302,6 +354,43 @@ In this example, the `BendP.e1` parameter of all elements whose name begins with
 This includes element `B1a`. Notice that when a set of parameters is being changed, as in this example,
 the value of `PARAMETER` used can be different for different parameters in the set. 
 
+Before the branches are [expanded](#s:branch.expand), a lattice element used, but not defined,
+in a `BeamLine` has parameter values that are the [default](#s:io.params) or are explicitly
+set where the element is used in the `BeamLine`.
+The parameter values of such a lattice element are independent of the parameter values set in the
+definition of the element. Such an element will inherit the parameter values in the definition
+when the branch is expanded.
+If such an element is the target of a `set` done before branch expansion, `PARAMETER` is the
+value of the parameter of the element. Example:
+```{code} yaml
+facility:
+  - q1:                      # Defines q1
+      kind: Quadrupole
+      MagneticMultipoleP:
+        Kn1L: 0.375
+
+  - bline:
+      kind: BeamLine
+      line:
+        - q1                # Use (but not define) q1. Kn1L is not set.
+        - q1:               # Uses q1 and sets Kn1L.
+            MagneticMultipoleP:
+              Kn1L: 0.7
+
+  - set:
+      parameter: bline>>q1>MagneticMultipoleP.Kn1L
+      value: PARAMETER + 0.01
+```
+Here the `set` matches both `q1` line items. For the first `q1`, `PARAMETER` is the default
+value of `Kn1L`, which is zero, so the set gives this `q1` a `Kn1L` of 0.01.
+For the second `q1`, `PARAMETER` is 0.7 and the set gives a `Kn1L` of 0.71.
+In both cases, the value of `Kn1L` set on the `q1` in the line overrides the value of 0.375 from the
+definition of `q1` when the branch is expanded.
+To modify the parameter values that elements get from an element definition, put the
+`set` under the [`post_expansion`](#s:facility) node.
+Note: It is an error if `PARAMETER` is used when the parameter value being set is `null` (which
+is the default for some parameters).
+
 For any group of interdependent parameters, the setting of one member of the group nullifies previous
 settings of all other members of the group. For example,
 ```{code} yaml
@@ -322,6 +411,11 @@ there are four interdependent parameters: `Ks2`, `Ks2L`, `Bs2`, `Bs2L`.
 
 
 Note: Pattern matching is not supported in the `value` expression.
+
+It is an error for a `set` to target a parameter that is controlled by an `ABSOLUTE`
+[controller](#s:controller), or a parameter that is interdependent with a controlled parameter.
+For example, if `Ks2L` is controlled, a `set` of `Ks2`, `Bs2`, or `Bs2L` is an error.
+A `set` of a parameter controlled by `RELATIVE` controllers is allowed.
 
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
@@ -361,9 +455,9 @@ facility:
       MetaP:
         description: Model Mitsubishi 800KL
       variables:
-        cur1: 0.023
-        cur2: 1e8 / c_light
-        ...
+        - cur1: 0.023
+        - cur2: 1e8 / c_light
+        - ...
       controls:
         - parameter: Qa.*>MagneticMultipoleP.Ks2L  # Parameter control specification.
           expression: 0.075*sin(cur1) + 0.3*cur2
@@ -372,7 +466,10 @@ facility:
         ...
 ```
 In this example, a controller called `ps27` has two variables, named
-`cur1` and `cur2`, used to control parameters. Initial values can be set for variables. The default value of a variable is zero.
+`cur1` and `cur2`, used to control parameters. The `variables` component is a list in the same
+form as the compact [`variables` list](#s:constants): each item is a single-key map whose key is a
+variable name and whose value is its initial value. 
+If the value is omitted (e.g. `- cur3:`), the initial value defaults to zero.
 The parameters controlled are set by the `controls` component. Each entry has a 
 `parameter` component giving the [name match string](#s:parameter.matching) to 
 match parameters to and an `expression` component that gives the arithmetic expression
@@ -381,6 +478,7 @@ In the above example, the first `controls` entry will match to the `Ks2L`
 component of all elements whose name begins with `Qa`, and the associated expression
 is `0.075*sin(cur1) + 0.3*cur2`.
 
+All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
 [immediate expressions](#s:expressions) and are evaluated once when the lattice is expanded.
 Wrapping an initial value with `expr(...)` is an error.
@@ -420,7 +518,7 @@ facility:
       kind: Controller
       control_type: RELATIVE
       variables:
-        command: 0.4
+        - command: 0.4
       controls:
         - parameter: S1>MagneticMultipoleP.Kn2L
           expression: 5.62 * command + 0.02 * command^2
@@ -454,7 +552,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.023
+        - cur: 0.023
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.075*sin(cur)
@@ -464,7 +562,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.044
+        - cur: 0.044
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.123*cur

@@ -13,9 +13,8 @@ to the following:
 - A name can only contain alpha-numeric characters and underscores (A-Z, a-z, 0-9, and _ )
 - A name cannot be a [reserved word](#s:reserved).
 
-The exception is that particle species names, which are considered to be strings and not proper
-computer language variable names, follow the
-[OpenPMD](https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_SpeciesType.md) convention.
+The exception is that [particle species names](#c:species), which are considered to be strings and not proper
+computer language variable names
 Examples:
 ```{code} yaml
 charge_of("#3He+2")          # Helium-3 (mass number three), fully ionized.
@@ -112,7 +111,8 @@ When branch expansion happens, the second `S2` will inherit the length of the fi
 
 Once the branches are expanded, an element name without a `{lattice-name}` or
 a `{branch-or-beamline-name}` will match to elements in the expanded lattice but will not match
-to any elements outside of the expanded lattice.
+to any elements outside of the expanded lattice. The exceptions are [`Girder`](#s:girder) and
+[`Controllers`](#s:controller), which exist outside of the expanded lattice.
 
 %---------------------------------------------------------------------------------------------------
 (s:basic.matching)=
@@ -183,7 +183,12 @@ named `cdt`. The third example matches to all lattice elements with `MetaP.alias
 
 The `N`{sup}`th` element with a given name can be matched to by appending the character `#`
 followed by an integer `N`. For example, `Quadrupole::Q1#3` will match to the third element
-that matches `Quadrupole::Q1`. The `N`{sup}`th` instance selection is always applied last.
+that matches `Quadrupole::Q1`.
+Instances are counted separately in each branch, in the order of the branch's element list.
+Thus, if a lattice has more than one branch, `Q1#3` matches the third `Q1` in each branch that
+has at least three `Q1` elements. To select a single element, add a branch qualifier, as in
+`B1>>Q1#3`.
+The `N`{sup}`th` instance selection is always applied last.
 Thus with this example, the element kind selector `::` is applied first to get a list of all
 quadrupole elements named `Q1` and then the `#3` selection is used to get the third instance.
 
@@ -211,13 +216,22 @@ Branches do not get an index since
 PALS does not mandate that the branches of a lattice be stored in an array (it
 could, for example, be a linked list).
 
-If there are multiple [`Lattice`](#s:lattice.construct) constructs, the element name may be qualified
-using the lattice name with `>>>` as a separator. There are several permutations where `>>` and `>>>` are used:
+The element name may also be qualified using the name of a [`Lattice`](#s:lattice.construct)
+construct with `>>>` as a separator. There are several permutations where `>>` and `>>>` are used:
 ```{code} text
 {lattice-name}>>>{branch-or-beamline-name}>>{element-name}
 {lattice-name}>>>{element-name}
 {branch-or-beamline-name}>>{element-name}
 ```
+
+A lattice qualifier is mainly of use before [lattice expansion](#s:lattice.expand), when
+multiple [`Lattice`](#s:lattice.construct) constructs may be defined. At that point any `Lattice`
+construct may be named. The qualifier restricts the match to the root `BeamLines` of that
+lattice's branches, and their sublines, in the same way that a `{branch-or-beamline-name}>>`
+qualifier naming a `BeamLine` does. For example, `lat1>>>Q1` matches `Q1` in the root
+`BeamLines` of `lat1` but not in a `BeamLine` used only by another lattice.
+After lattice expansion, only the instantiated lattice exists (see [](#s:use)), so a lattice
+qualifier naming any other lattice matches nothing.
 
 %---------------------------------------------------------------------------------------------------
 (s:element.sets)=
