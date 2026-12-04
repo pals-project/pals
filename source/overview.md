@@ -52,11 +52,11 @@ Schematic showing how a simulation program can interact with a PALS file.
 The components here are:
 - **Simulation program:** A simulation program.
 - **Interface layer:** Code to interface between the structures defined by the program and the 
-lattice structure defined by the Translator. This code will be program specific and outside the
+lattice structure defined by the parser. This code will be program specific and outside the
 scope of the standard. However, structure translation should (hopefully) be 
 relatively straightforward.
-- **Translator:** Package supplied with PALS. The Translator has code to put
-information into an "expanded form".
+- **Parser:** Package supplied with PALS. A [parser](#s:parser.intro) reads and writes PALS files
+and puts information into an "expanded form".
 This includes expanding beam lines, evaluating expressions, etc.
 - **Reader / Writer:** Package to read/write files in a common file format (YAML, JSON, TOML, etc.).
 Packages to do this are widely available.
