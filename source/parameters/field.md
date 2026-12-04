@@ -132,8 +132,9 @@ magnet that is represented by a measured field without modifying the field data.
 If `master_parameter` is not set, the field of the source is `field_scale` times the tabulated
 field and is independent of the element's other parameters.
 
-  Setting `master_parameter` also removes the field that the named parameter would otherwise
-generate on its own. See the [Field Superposition](#s:field.superposition) section.
+  Setting `master_parameter` scales the field of the source and nothing else. It does not change
+what the element's other parameter groups contribute. See the
+[Field Superposition](#s:field.superposition) section.
 %
 - **harmonic**, **phase**
 
@@ -170,15 +171,15 @@ The total field of an element at a given point and time is the sum of:
 1. The fields of all entries in the `FieldP` `fields` list whose `is_on` is `true`, and
 2. The fields given by the element's other parameter groups, that is by
    [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
-   [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params), excluding any parameter that is
-   named by the `master_parameter` component of a field source.
+   [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params).
 
-The exclusion in the second item prevents the field of a parameter from being counted twice.
-For example, a `Quadrupole` whose measured field is given on a grid will generally want the
-quadrupole strength `Kn1` to remain the parameter that is varied, while the grid supplies the
-shape of the field. Setting `master_parameter` to `MagneticMultipoleP.Kn1` scales the grid field
-by `Kn1` as in Eq. [](#fieldmaster) and at the same time suppresses the longitudinally uniform,
-hard edge field that `Kn1` would otherwise produce.
+A field source never removes a field that the element's other parameter groups give. In
+particular, a parameter named by the `master_parameter` component of a field source scales that
+source as in Eq. [](#fieldmaster) and otherwise contributes exactly as it would if the source
+were not present. Whether the field of a parameter that is also represented by a field source
+should be counted is a question for the lattice designer, who answers it by what is put in the
+file, in the same way as for the normalized and length integrated multipole components of
+[`MagneticMultipoleP`](#s:mag.mult.params).
 
 If the element's `is_on` parameter is `false`, all of the fields of the element are zero
 irrespective of the settings of the individual field sources.
