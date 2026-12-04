@@ -26,6 +26,9 @@ the following is not allowed:
     ApertureP: ...
     ApertureP: ...    # Second instance not allowed!
 ```
+The exception is the [`ErrorP`](#s:error.params) subgroup which can appear once in each group that
+allows it.
+
 For details on the different parameter groups see [here](#c:ele.param.groups).
 
 %---------------------------------------------------------------------------------------------------
@@ -113,3 +116,96 @@ For an element to inherit all parameter groups from another element, just inheri
     kind: Quadrupole
     inherit: q2
 ```
+
+%---------------------------------------------------------------------------------------------------
+(s:error.params)=
+## ErrorP: Parameter Errors
+
+Some parameter groups may have an `ErrorP` subgroup which holds the errors of parameters in the group.
+Errors are used to simulate the difference between a machine as designed and a machine as built.
+Example:
+```{code} yaml
+- q1:
+    kind: Quadrupole
+    length: 0.5
+    MagneticMultipoleP:
+      Kn1: 0.375          # Nominal value.
+      ErrorP:
+        Kn1: 2.1e-4       # Error.
+```
+The value of the parameter in the group is called the **nominal** value. The **actual** value, which is
+the value to be used in simulations, is the sum of the nominal value and the error. In the above example:
+```{code} yaml
+Kn1 (actual) = 0.375 + 2.1e-4
+```
+For magnetic multipoles, any [tapering](#s:mag.mult.params) is also added. The actual value is not itself a
+lattice parameter.
+
+The groups that can have an `ErrorP` subgroup, and the parameters that can have an error, are:
+```{list-table} Parameters that can have errors
+:header-rows: 1
+
+* - Group
+  - Parameters
+* - [`BodyShiftP`](#s:bodyshift.params)
+  - All parameters. Not allowed for `Fiducial` and `FloorShift` elements.
+* - [`ElectricMultipoleP`](#s:elec.mult.params)
+  - All parameters.
+* - [`MagneticMultipoleP`](#s:mag.mult.params)
+  - All parameters except tapering parameters.
+* - [`RFP`](#s:rf.params)
+  - `gradient`, `phase`, and `voltage`.
+* - [`SolenoidP`](#s:solenoid.params)
+  - All parameters.
+```
+Parameters that affect the reference orbit, the reference energy, or the length of an element cannot
+have errors. Thus errors never affect the [`FloorP`](#s:floor.params) or [`ReferenceP`](#s:ref.params)
+parameters, nor the `s_position`, of any element.
+This is why `BodyShiftP` errors are not allowed for `Fiducial` and `FloorShift` elements.
+For a bend, an error in the bending field is specified using the `Kn0` or `Bn0` error of
+`MagneticMultipoleP` since `BendP` does not have an `ErrorP` subgroup.
+
+Rules for using errors:
+- The default value of an error is zero.
+- An error has the same units as the associated parameter. That is, errors are absolute and not relative.
+- The name of a parameter without `ErrorP` always refers to the nominal value. For example, with the above
+  element, `q1>MagneticMultipoleP.Kn1` is 0.375 and `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4.
+- Setting an error is not a setting of the associated parameter. For example, if an error for `Kn0` is set
+  in a `Bend` element and `Kn0` itself is not set, the nominal value of `Kn0` is still determined by
+  the [`Kn0_from_g_ref`](#s:bend.params) parameter.
+- Interdependent parameters have interdependent errors. For example, the errors for `Kn1`, `Kn1L`, `Bn1`,
+  and `Bn1L` are related by the same equations that relate the parameters themselves. Only one of these
+  errors should be set and the others are calculated from it. The error that is set does not have to
+  correspond to the nominal parameter that is set. For example, `Kn1L` can be set along with an error
+  for `Bn1`.
+- The rule that [setting](#s:set) one member of a group of interdependent parameters nullifies
+  previous settings of the other members applies separately to nominal values and to errors.
+  Setting a nominal value does not change any error, and setting an error does not change any nominal value.
+- When a parameter group is [inherited](#s:inherit.params), the `ErrorP` subgroup is inherited as well.
+- `ErrorP` can only be used as a subgroup. It cannot be defined outside of a parameter group.
+
+The elements of a [multipass](#c:multipass) physical element set represent the same physical element and
+therefore share errors. Setting an error in one element of the set sets it in all of them.
+For field strengths, what is shared is the error in the physical field, such as the error for `Bn1`.
+Errors for normalized strengths, such as `Kn1`, are computed from the shared field error and the reference
+momentum of each element, so they will differ from pass to pass when the reference energy differs.
+If a `set` matches more than one element of a physical element set, the last error set is the one used.
+
+Errors can be varied using [`set`](#s:set) commands and [controllers](#s:controller) in the same way as
+other parameters. Example:
+```{code} yaml
+PALS:
+  facility:
+    ...
+
+  post_expansion:
+    - set:
+        parameter: Quadrupole::Qa.*>MagneticMultipoleP.ErrorP.Kn1
+        value: 1e-3 * random_gauss() * SELF>MagneticMultipoleP.Kn1
+    - set:
+        parameter: Quadrupole::Qa.*>BodyShiftP.ErrorP.x_offset
+        value: 1e-4 * random_gauss()
+```
+Here all quadrupoles whose name begins with `Qa` are given a random `Kn1` error, with an RMS of 0.1% of the
+nominal value, and a random horizontal misalignment with an RMS of 100 microns. Since the `set` commands
+are in the [`post_expansion`](#s:facility) node, each quadrupole in the expanded lattice gets its own errors.

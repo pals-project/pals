@@ -49,3 +49,6 @@ where `phi0` is a phase determined by the setting of `zero_phase`.
 
 The reference energy at the downstream end of the RF element will be `E_tot_ref + dE_ref`
 where `E_tot_ref` is the upstream reference energy.
+
+The `gradient`, `phase`, and `voltage` parameters can have [errors](#s:error.params).
+These errors do not affect `dE_ref`.
