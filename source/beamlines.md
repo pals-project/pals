@@ -437,11 +437,11 @@ With this example, superposition would be restricted to `markerA` elements that 
 the `first_branch` branch. Note that if the superposition is in the `facility` list,
 the qualified name may refer to a particular `BeamLine` (instead of a `Branch`).
 
-The `wrap` component of `superimpose` is used to position elements whose placement is outside
-the longitudinal extent of the branch being superimposed on. 
-If set to `false`, the default, the placement of an element outside of the extent of the branch
+The `wrap` component of `superimpose` is used to position elements whose placement is past
+the downstream end of the branch being superimposed on. 
+If set to `false`, the default, the placement of an element downstream end of the branch
 results in the branch length being extended to accomodate the superimposed element. If `wrap` is
-set to `true`, the superposition point is shifted by plus or minus the branch length to keep the
+set to `true`, the superposition point is shifted by minus the branch length to keep the
 superimposed element within the extent of the branch. For example, if the branch length is 100 meters,
 an element with a `Marker` `placement.base_item` element at 97 meters and a `placement.offset` of
 7 meters will be placed at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
@@ -449,10 +449,10 @@ storage rings. There are two restrictions when wrapping: First, the element leng
 large that it extends past the edges of the branch. In the above example, if the center of the
 superimposed element is to be at the placement point, the length of the element cannot be greater
 than 8 meters (equal to 2 * 4 meters) otherwise it will extend past the beginning of the branch.
-The second restriction is that the shifting of the placement point is limited to 
-plus or minus the branch length. 
+The second restriction is that the shifting of the placement point is limited to minus the branch length. 
 For example, in the above example, a `placement.offset` of 107 meters is not allowed since a
 superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
+In all cases, an element to be superimposed cannot extend past the upstream end of the branch.
 
 If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
 element, the resulting superimposed elements are marked as multipass.

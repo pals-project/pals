@@ -51,7 +51,7 @@ expansion is [superposition](#s:superposition) specified by any `superimpose` co
 in the `facility` list. Where placement or superposition leaves a
 longitudinal gap or overlap between the downstream end of one element and the upstream end of
 the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element to the
-distance between the upstream end of the element relative to the downstream end of the previous element.
+distance of the upstream end of the element relative to the downstream end of the previous element.
 
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
