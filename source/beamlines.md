@@ -274,9 +274,8 @@ To adjust the longitudinal placement of an item,
 the `placement` component of an item can be used.
 When there is a `placement` component, figure {numref}`f:superposition` shows how the line item 
 is positioned with respect to a `"base"` line item. 
-Placement is done during [branch expansion](#s:branch.expand). Any longitudinal gap or overlap
-between the downstream end of an element and the upstream end of the next element is recorded
-in the [`s_offset`](#s:non.params) parameter of the second element.
+Placement is done during [branch expansion](#s:branch.expand), and the resulting position of each
+element relative to the preceding element is recorded in its [`s_offset`](#s:non.params) parameter.
 
 The components of `placement` are:
 ```{code} yaml
@@ -377,45 +376,90 @@ then the order of tracking will be `markerA` followed by `markerB`.
 (s:superposition)=
 ## Superposition
 
-The superposition construct is used to add elements to a beamline after the beamline has been defined.
-Superposition does not change the length of the beamline.
-Superposition is done at the end of [branch expansion](#s:branch.expand) and is considered to be
-part of branch expansion. A superimposed element is inserted into the branch and the
-[`s_offset`](#s:non.params) parameters of it and the element following it are set to position
-the elements. An element that is superimposed upon is not split.
+The superposition construct is used to add elements to a branch at the end of 
+[branch expansion](#s:branch.expand) or can be done during [post expansion](#s:lattice.expand).
+A superimposed element is inserted into the branch at the position given
+by the element ordering rules of [branch expansion](#s:branch.expand), and the
+[`s_offset`](#s:non.params) parameters of the superimposed element and of the element following
+it are set to position the elements. 
 
-A superposition specifies an element to place on the beamline and a [`placement`](#s:placement) construct
-to position the element within the beamline. Example:
+A superposition is defined using a `superimpose` node. The components of this node are:
 ```{code} yaml
-- this_line:
-    kind: BeamLine
-    line:
-      - ...
-      - markerA
-      - ...
+facility:
+  - superimpose:
+      place:        # [string] Element to superimpose
+      placement:    # [struct] Specify where to place the element
+      wrap: false   # [logic] Wrap superposition point?
+```
+The superimpose node can only appear under a `facility` or a `post_expansion` node.
+Example:
+```{code} yaml
+facility:
+  - this_line:
+      kind: BeamLine
+      line:
+        - ...
+        - markerA
+        - ...
 
-- superimpose:
-    place: q10w
-    placement:
-      base_item: markerA
-      ...
+  - superimpose:
+      place: q10w
+      placement:
+        base_item: markerA
+        ...
 ```
 In this example, the superposition places an element named `q10w` with respect to the
 element `markerA`. This superposition will apply to any `markerA` elements that exist in
-any beamline. To restrict where the superposition is applied, use the appropriate 
+any branch. To restrict where the superposition is applied, use the appropriate 
 [qualified name](#s:qualified.names). For example:
 ```{code} yaml
-- superimpose:
-    place: q10w
-    placement:
-      base_item: this_line>>markerA
-      ...
+facility:
+  - this_line:
+      kind: BeamLine
+      line:
+        - ...
+        - markerA
+        - ...
+
+  - my_lat:
+      kind: lattice
+      branches:
+        - first_branch: 
+            inherit: this_line
+
+  - superimpose:
+      place: q10w
+      placement:
+        base_item: first_branch>>markerA
+        ...
 ```
 With this example, superposition would be restricted to `markerA` elements that exist in
-the beamline `this_line`.
+the `first_branch` branch. Note that if the superposition is in the `facility` list,
+the qualified name may refer to a particular `BeamLine` (instead of a `Branch`).
+
+The `wrap` component of `superimpose` is used to position elements whose placement is outside
+the longitudinal extent of the branch being superimposed on. 
+If set to `false`, the default, the placement of an element outside of the extent of the branch
+results in the branch length being extended to accomodate the superimposed element. If `wrap` is
+set to `true`, the superposition point is shifted by plus or minus the branch length to keep the
+superimposed element within the extent of the branch. For example, if the branch length is 100 meters,
+an element with a `Marker` `placement.base_item` element at 97 meters and a `placement.offset` of
+7 meters will be placed at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
+storage rings. There are two restrictions when wrapping: First, the element length cannot be so
+large that it extends past the edges of the branch. In the above example, if the center of the
+superimposed element is to be at the placement point, the length of the element cannot be greater
+than 8 meters (equal to 2 * 4 meters) otherwise it will extend past the beginning of the branch.
+The second restriction is that the shifting of the placement point is limited to 
+plus or minus the branch length. 
+For example, in the above example, a `placement.offset` of 107 meters is not allowed since a
+superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
+
+If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
+element, the resulting superimposed elements are marked as multipass.
 
 Superposition can be used to position elements to physically overlap other elements.
 A common use case is to superimpose a `Marker` element in the middle of another element.
+
 Note: superposition shares the feature of describing elements that overlap physically, 
 together with the [`UnionEle`](#s:unionele) type element and the use of the
 [`placement`](#s:placement) construct in a BeamLine.

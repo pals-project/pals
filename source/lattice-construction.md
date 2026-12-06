@@ -47,10 +47,11 @@ of any sublines are substituted into the branch and if the sublines have subline
 is repeated until there are no sublines left.
 
 Branch expansion includes [line item placement](#s:placement). The last step of branch
-expansion is [superposition](#s:superposition). Where placement or superposition leaves a
+expansion is [superposition](#s:superposition) specified by any `superimpose` constructs
+in the `facility` list. Where placement or superposition leaves a
 longitudinal gap or overlap between the downstream end of one element and the upstream end of
 the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element to the
-difference between the two ends.
+distance between the upstream end of the element relative to the downstream end of the previous element.
 
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
@@ -158,7 +159,8 @@ has been set), floor positions, and s-positions.
 elements under the `girders` node.
 
 * Using the `post_expansion` list, node-by-node from the list beginning, 
-evaluate any expressions and execute any `set` commands. Controllers are ignored here.
+evaluate any expressions and execute any `set` commands, and superimpose elements.
+Controllers are ignored here.
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
