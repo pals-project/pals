@@ -65,9 +65,11 @@ must be an element that can be pointed to by a `Fork` element (see [](#s:forking
 A PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
 This element will be called `branch_end`. This element exists before any superpositions so that
-a superposition can reference this element. If a superposition element has its downstream end
+a superposition can reference this element. If a superimposed element has its downstream end
 extending past the extent of the branch, the `branch_end` element is repositioned to the new end
-of the branch. That is, the `branch_end` element is always at the end of the branch.
+of the branch. That is, the `branch_end` element is always at the end of the branch list of 
+elements and `branch_end` will have its `s_offset` set such that its s_position is equal to the
+largest downstream `s` of all elements.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
 their `multipass_index` (see [](#c:multipass)).
