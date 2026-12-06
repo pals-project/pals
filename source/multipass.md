@@ -124,7 +124,7 @@ both beams are passing through common elements can be a beam line that
 is marked multipass. In this case, physical element sets will all have two elements, one from each branch.
 Since the two elements of each set are in different branches, both have a `multipass_index` of 1.
 
-If an element is [superimposed](#s:superposition) using a reference `placement.base_item` element,
+If an element is [superimposed](#s:superposition) using a `placement.base_item` element
 that is a multipass element, the resulting superimposed elements are marked as multipass.
 
 It is important to note that the [floor](#s:floor) coordinates of the elements in a physical 

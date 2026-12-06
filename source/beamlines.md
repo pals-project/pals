@@ -376,8 +376,9 @@ then the order of tracking will be `markerA` followed by `markerB`.
 (s:superposition)=
 ## Superposition
 
-The superposition construct is used to add elements to a branch at the end of 
-[branch expansion](#s:branch.expand) or can be done during [post expansion](#s:lattice.expand).
+The superposition construct is used to add elements to a branch. Superposition is done at the end of
+[branch expansion](#s:branch.expand) for `superimpose` nodes in the `facility` list, and during
+[post expansion](#s:facility) for `superimpose` nodes in the `post_expansion` list.
 A superimposed element is inserted into the branch at the position given
 by the element ordering rules of [branch expansion](#s:branch.expand), and the
 [`s_offset`](#s:non.params) parameters of the superimposed element and of the element following
@@ -389,7 +390,7 @@ facility:
   - superimpose:
       place:        # [string] Element to superimpose
       placement:    # [struct] Specify where to place the element
-      wrap: false   # [logic] Wrap superposition point?
+      wrap: false   # [logical] Wrap superposition point?
 ```
 The superimpose node can only appear under a `facility` or a `post_expansion` node.
 Example:
@@ -422,7 +423,7 @@ facility:
         - ...
 
   - my_lat:
-      kind: lattice
+      kind: Lattice
       branches:
         - first_branch: 
             inherit: this_line
@@ -439,12 +440,12 @@ the qualified name may refer to a particular `BeamLine` (instead of a `Branch`).
 
 The `wrap` component of `superimpose` is used to position elements whose placement is past
 the downstream end of the branch being superimposed on. 
-If set to `false`, the default, the placement of an element downstream end of the branch
-results in the branch length being extended to accomodate the superimposed element. If `wrap` is
+If set to `false`, the default, the placement of an element past the downstream end of the branch
+results in the branch length being extended to accommodate the superimposed element. If `wrap` is
 set to `true`, the superposition point is shifted by minus the branch length to keep the
 superimposed element within the extent of the branch. For example, if the branch length is 100 meters,
-an element with a `Marker` `placement.base_item` element at 97 meters and a `placement.offset` of
-7 meters will be placed at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
+a superposition whose `placement.base_item` is a `Marker` at 97 meters and whose `placement.offset` is
+7 meters places the element at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
 storage rings. There are two restrictions when wrapping: First, the element length cannot be so
 large that it extends past the edges of the branch. In the above example, if the center of the
 superimposed element is to be at the placement point, the length of the element cannot be greater
