@@ -167,6 +167,8 @@ For a bend, an error in the bending field is specified using the `Kn0` or `Bn0` 
 
 Rules for using errors:
 - The default value of an error is zero.
+- Only real-valued parameters can have errors, since an error is added to the nominal value.
+  Parameters that are logical, enumerated, integer-valued, or a string cannot have errors.
 - An error has the same units as the associated parameter. That is, errors are absolute and not relative.
 - The name of a parameter without `ErrorP` always refers to the nominal value. For example, with the above
   element, `q1>MagneticMultipoleP.Kn1` is 0.375 and `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4.
