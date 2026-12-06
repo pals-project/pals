@@ -62,9 +62,12 @@ branch and `ForkP.propagate_reference` of the fork element is `true`. In this ca
 element is not needed to set the beginning reference parameters of the branch but the first element
 must be an element that can be pointed to by a `Fork` element (see [](#s:forking)).
 
-After a branch is expanded, a PALS compliant parser will place a `Placeholder` element at the
+A PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`.
+This element will be called `branch_end`. This element exists before any superpositions so that
+a superposition can reference this element. If a superposition element has its downstream end
+extending past the extent of the branch, the `branch_end` element is repositioned to the new end
+of the branch. That is, the `branch_end` element is always at the end of the branch.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
 their `multipass_index` (see [](#c:multipass)).
