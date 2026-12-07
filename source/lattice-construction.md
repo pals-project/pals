@@ -53,6 +53,9 @@ longitudinal gap or overlap between the downstream end of one element and the up
 the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element to the
 distance of the upstream end of the element relative to the downstream end of the previous element.
 
+The {math}`s`-positions of the elements are calculated when needed for superposition and at
+the end of branch expansion.
+
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
 if a subline contains a `BeginningEle`
@@ -104,6 +107,9 @@ calculations depending upon the reference energy cannot be done. A PALS complian
 such problems.
 
 The steps used for lattice expansion are:
+
+* The {math}`s`-positions of the elements are calculated when needed for superposition and at
+the end of lattice expansion.
 
 * Start with the root PALS file and construct an information tree that contains all the data from
 any [`include`](#s:includefiles) and [`load`](#s:load) files.

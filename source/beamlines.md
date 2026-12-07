@@ -459,7 +459,9 @@ In all cases, an element to be superimposed cannot extend past the upstream end 
 If the `placement.base_item` and the element to be superimposed have the same length and completely
 overlap (same upstream and downstream positions), the order in which the two elements are in the 
 `branch` list is determined by the setting of `place_after`. If `true`, the superimposed element
-is placed just after the `placement.base_item` element and vice versa.
+is placed just after the `placement.base_item` element and vice versa. It is an error to have a
+superimposition that demands that the superimposed element be after the 
+[`branch_end`](#s:branch.expand) element.
 
 If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
 element, the resulting superimposed elements are marked as multipass.
