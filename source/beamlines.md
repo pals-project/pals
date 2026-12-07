@@ -382,7 +382,10 @@ The superposition construct is used to add elements to a branch. Superposition i
 A superimposed element is inserted into the branch at the position given
 by the element ordering rules of [branch expansion](#s:branch.expand), and the
 [`s_offset`](#s:non.params) parameters of the superimposed element and of the element following
-it are set to position the elements. 
+it are set to position the elements. Superposition does not change the {math}`s`-positions
+of the elements already in the branch. Superposition also does not change the length of the branch
+unless the superimposed element extends past the downstream end of the branch (see the
+discussion of `wrap` below).
 
 A superposition is defined using a `superimpose` node. The components of this node are:
 ```{code} yaml
@@ -454,7 +457,7 @@ than 8 meters (equal to 2 * 4 meters) otherwise it will extend past the beginnin
 The second restriction is that the shifting of the placement point is limited to minus the branch length. 
 For example, in the above example, a `placement.offset` of 107 meters is not allowed since a
 superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
-In all cases, an element to be superimposed cannot extend past the upstream end of the branch.
+In all cases, it is an error if an element to be superimposed extends past the upstream end of the branch.
 
 If the `placement.base_item` and the element to be superimposed have the same upstream and
 downstream positions, the order in which the two elements are in the `branch` list is determined
