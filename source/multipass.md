@@ -124,6 +124,14 @@ in the line. For a given element, the reference is taken from the first line in 
 If no such line exists, the default is the reference computed during branch expansion for the
 first pass.
 
+The reference used for converting normalized strengths must be the same for all the elements
+of a physical element set. Any situation where this reference is ambiguous is an error. For example,
+if the line that sets the reference contains two copies of the {math}`L_m` line with an `RFCavity`
+in between that changes the reference energy, the two copies of an element of the {math}`L_m` line
+get different references and this is an error. Similarly, it is an error if different lines in the
+chains of the elements of a set give different references, or if, when there is no such line, the
+first pass elements of a set that spans several branches have different references.
+
 The elements of a physical element set share their physical fields. These include the
 magnetic and electric multipole fields, such as `MagneticMultipoleP.Bn1`, and bend fields, such as
 `BendP.Bn0_ref`. Setting a field in one element of the set sets it in all of them. For example,
