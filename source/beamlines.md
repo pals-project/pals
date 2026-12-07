@@ -388,9 +388,10 @@ A superposition is defined using a `superimpose` node. The components of this no
 ```{code} yaml
 facility:
   - superimpose:
-      place:        # [string] Element to superimpose
-      placement:    # [struct] Specify where to place the element
-      wrap: false   # [logical] Wrap superposition point?
+      place:            # [string] Element to superimpose
+      placement:        # [struct] Specify where to place the element
+      wrap: false       # [logical] Wrap superposition point?
+      place_after: true # [logical] Place after placement.base_item?
 ```
 The superimpose node can only appear under a `facility` or a `post_expansion` node.
 Example:
@@ -454,6 +455,11 @@ The second restriction is that the shifting of the placement point is limited to
 For example, in the above example, a `placement.offset` of 107 meters is not allowed since a
 superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
 In all cases, an element to be superimposed cannot extend past the upstream end of the branch.
+
+If the `placement.base_item` and the element to be superimposed have the same length and completely
+overlap (same upstream and downstream positions), the order in which the two elements are in the 
+`branch` list is determined by the setting of `place_after`. If `true`, the superimposed element
+is placed just after the `placement.base_item` element and vice versa.
 
 If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
 element, the resulting superimposed elements are marked as multipass.

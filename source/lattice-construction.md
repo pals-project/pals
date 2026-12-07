@@ -78,7 +78,14 @@ In any region of a `Branch` where the elements are not directionally reversed,
 a PALS-compliant parser will order the elements in the branch list such that
 the longitudinal positions at their upstream ends are in increasing {math}`s`-position.
 Since element lengths vary from element to element, the downstream {math}`s`-positions may
-not be ordered.
+not be ordered. 
+
+If two elements have the same upstream {math}`s`-position but differing lengths,
+the element with the smaller length will be first in the `Branch` list so that the downstream
+{math}`s`-positions are of these two elements are in increasing {math}`s`. If the two elements
+have the same length, the order in the `Branch` list will, if there is no superposition involved,
+preserve the order from the elements as listed in the `BeamLine` from which the `Branch` is constructed. 
+The order if there is superposition involved is detailed in the [](#s:superposition) section.
 
 For a region where the elements are directionally
 reversed, the downstream ends of the elements will be ordered in increasing {math}`s`-position.
@@ -157,7 +164,7 @@ and this process is repeated until there are no new branches to be created.
 
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
-has been set), floor positions, and s-positions.
+has been set), floor positions.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
