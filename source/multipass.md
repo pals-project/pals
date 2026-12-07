@@ -126,6 +126,9 @@ Since the two elements of each set are in different branches, both have a `multi
 
 If an element is [superimposed](#s:superposition) using a `placement.base_item` element
 that is a multipass element, the resulting superimposed elements are marked as multipass.
+The set of superimposed elements whose `placement.base_item` elements form a physical element set
+is itself a physical element set. Each superimposed element in such a set has the same
+`multipass_index` as its `placement.base_item` element.
 
 It is important to note that the [floor](#s:floor) coordinates of the elements in a physical 
 element set are not constrained by the `multipass` construction to be the same. 

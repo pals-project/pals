@@ -473,7 +473,9 @@ element is never placed before it, even if `placement.base_item` is the `Beginni
 and `place_after` is `false`.
 
 If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
-element, the resulting superimposed elements are marked as multipass.
+element, the resulting superimposed elements are marked as multipass. The set of superimposed
+elements whose `placement.base_item` elements form a physical element set is itself a physical
+element set (see [](#c:multipass)).
 
 Superposition can be used to position elements to physically overlap other elements.
 A common use case is to superimpose a `Marker` element in the middle of another element.
