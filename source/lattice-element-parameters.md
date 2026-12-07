@@ -49,7 +49,8 @@ The `s_position` is generally an [output parameter](#s:io.params) except for the
 it is an input parameter. Elements that have no `s_position`, such as `Girder` and `Feedback`
 elements, also will have no `s_offset`.
 
-The `s_offset` is an output parameter set by the parser during [branch expansion](#s:branch.expand).
+The `s_offset` is an output parameter set by the parser during [branch expansion](#s:branch.expand)
+and when elements are [superimposed](#s:superposition) during post expansion.
 Its value is the {math}`s`-position of the upstream end of the element relative to the {math}`s`-position
 of the downstream end of the preceding element in the branch list. This is a difference in {math}`s`
 between adjacent elements in the list and does not necessarily indicate a physical gap or overlap.

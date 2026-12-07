@@ -387,6 +387,12 @@ of the elements already in the branch, except for `branch_end`. Superposition al
 unless the superimposed element extends past the downstream end of the branch (see the
 discussion of `wrap` below).
 
+After superposition, element positions are determined by element lengths and `s_offset` values.
+If the length of an element is changed after superposition (for example, by a `set` in the
+`post_expansion` list or by a `Controller`), the `s_offset` values are not changed. As a result,
+all elements downstream of the element whose length changed, including any elements superimposed
+upon that element, are shifted in {math}`s` by the change in length.
+
 A superposition is defined using a `superimpose` node. The components of this node are:
 ```{code} yaml
 facility:
@@ -442,6 +448,11 @@ With this example, superposition would be restricted to `markerA` elements that 
 the `first_branch` branch. Note that if the superposition is in the `facility` list,
 the qualified name may refer to a particular `BeamLine` (instead of a `Branch`).
 
+Since superposition is done after the branches are expanded, the `placement.base_item` is
+[matched](#s:name.matching) against the elements of the expanded branches, even for a `superimpose`
+node in the `facility` list. Thus, in the examples above, `markerA` matches the `markerA` line
+items in the expanded branches and not the definition of `markerA`.
+
 The `wrap` component of `superimpose` is used to position elements whose placement is past
 the downstream end of the branch being superimposed on. 
 If set to `false`, the default, the placement of an element past the downstream end of the branch
@@ -450,8 +461,8 @@ set to `true`, the superposition point is shifted by minus the branch length to 
 superimposed element within the extent of the branch. For example, if the branch length is 100 meters,
 a superposition whose `placement.base_item` is a `Marker` at 97 meters and whose `placement.offset` is
 7 meters places the element at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
-storage rings. There are two restrictions when wrapping: First, the element length cannot be so
-large that it extends past the edges of the branch. In the above example, if the center of the
+storage rings. There are two restrictions when wrapping: First, it is an error if the superimposed
+element extends past either end of the branch. In the above example, if the center of the
 superimposed element is to be at the placement point, the length of the element cannot be greater
 than 8 meters (equal to 2 * 4 meters) otherwise it will extend past the beginning of the branch.
 The second restriction is that the shifting of the placement point is limited to minus the branch length. 
@@ -460,15 +471,15 @@ superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bound
 In all cases, it is an error if an element to be superimposed extends past the upstream end of the branch.
 
 If the `placement.base_item` and the element to be superimposed have the same upstream and
-downstream positions, the order in which the two elements are in the `branch` list is determined
+downstream positions, the order in which the two elements are in the `Branch` list is determined
 by the setting of `place_after`. If `true`, the superimposed element is placed just after the
 `placement.base_item` element. If `false`, the superimposed element is placed just before the
 `placement.base_item` element. If the superimposed element has the same upstream and downstream
 positions as another element that is not the `placement.base_item` element, it is arbitrary
-which will come first in the `branch` list.
+which will come first in the `Branch` list.
 Note: the [`branch_end`](#s:branch.expand) element will always be adjusted after a superposition to be at
-the end of the `branch` so it is not possible to end up with any elements after the `branch_end` element.
-Similarly, the `BeginningEle` element is always the first element of the `branch`, so a superimposed
+the end of the `Branch` so it is not possible to end up with any elements after the `branch_end` element.
+Similarly, the `BeginningEle` element is always the first element of the `Branch`, so a superimposed
 element is never placed before it, even if `placement.base_item` is the `BeginningEle` element
 and `place_after` is `false`.
 

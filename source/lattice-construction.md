@@ -72,7 +72,7 @@ This element will be called `branch_end`. This element exists before any superpo
 a superposition can reference this element. If a superimposed element has its downstream end
 extending past the extent of the branch, the `branch_end` element is repositioned to the new end
 of the branch. That is, the `branch_end` element is always at the end of the branch list of 
-elements and `branch_end` will have its `s_offset` set such that its s_position is equal to the
+elements and `branch_end` will have its `s_offset` set such that its `s_position` is equal to the
 largest downstream `s` of all elements.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
@@ -120,7 +120,8 @@ This is the base tree for the lattice expansion.
 
 * Go through the `facility` list in order and evaluate any expressions and execute any `set` commands.
 There is no distinction here between delayed evaluation and immediate evaluation [expressions](#s:expressions). 
-Both are evaluated. Controllers are ignored here.
+Both are evaluated. Controllers are ignored here. Any `superimpose` nodes are not applied here
+but are applied at the end of [branch expansion](#s:branch.expand).
 
   Set commands can only act on the parameters that have been defined up to that point in the 
   `facility` list. For example:
@@ -184,7 +185,10 @@ Controllers are ignored here.
 elements under the `girders` node. This is done after the `post_expansion` list is processed
 so that elements superimposed during post expansion can be supported by a `Girder`.
 
-* Apply `ABSOLUTE` `Controllers` from both lists. 
+* Apply `ABSOLUTE` `Controllers` from both lists. The `ABSOLUTE` `Controllers` from the
+`facility` list are applied a second time so that they override any changes made to their
+controlled parameters by the `post_expansion` list. Since an `ABSOLUTE` `Controller` sets
+the controlled parameter values outright, applying it again otherwise has no effect.
 `RELATIVE` `Controllers` are not involved in lattice expansion.
 
 * Recalculate floor and reference parameters as needed.
