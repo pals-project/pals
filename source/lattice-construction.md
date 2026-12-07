@@ -175,13 +175,14 @@ and this process is repeated until there are no new branches to be created.
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
 has been set), and floor positions.
 
-* Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
-[matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
-elements under the `girders` node.
-
 * Using the `post_expansion` list, node-by-node from the list beginning, 
 evaluate any expressions and execute any `set` commands, and superimpose elements.
 Controllers are ignored here.
+
+* Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
+[matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
+elements under the `girders` node. This is done after the `post_expansion` list is processed
+so that elements superimposed during post expansion can be supported by a `Girder`.
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
