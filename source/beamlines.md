@@ -383,7 +383,7 @@ A superimposed element is inserted into the branch at the position given
 by the element ordering rules of [branch expansion](#s:branch.expand), and the
 [`s_offset`](#s:non.params) parameters of the superimposed element and of the element following
 it are set to position the elements. Superposition does not change the {math}`s`-positions
-of the elements already in the branch. Superposition also does not change the length of the branch
+of the elements already in the branch, except for `branch_end`. Superposition also does not change the length of the branch
 unless the superimposed element extends past the downstream end of the branch (see the
 discussion of `wrap` below).
 
