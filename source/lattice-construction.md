@@ -161,8 +161,17 @@ evaluate any immediate expressions and execute any `set` commands.
 in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
 deferred expressions it depends upon. Since circular dependencies are forbidden, any such
 order gives the same results.
+Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
+it controls to the value of the corresponding expression (summed over all `ABSOLUTE` controllers
+that control that parameter). The expressions of a `RELATIVE` controller are evaluated, which gives
+the baseline that later changes of the controller's variables are measured from, but they do
+not change the parameters they control.
 
 * Recalculate floor and reference parameters as needed.
+Deferred expressions are not re-evaluated after this recalculation. Therefore it is an error if
+the recalculation changes the value of any reference parameter, dependent parameter, floor position,
+or s-position that a deferred expression depends upon, since the value of that expression would
+then be stale.
 
 Notes:
 - All branches must have unique names. However, different branches may use the same root `BeamLine`.
