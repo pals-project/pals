@@ -92,6 +92,10 @@ The order if there is superposition involved is detailed in the [](#s:superposit
 
 For a region where the elements are directionally
 reversed, the downstream ends of the elements will be ordered in increasing {math}`s`-position.
+If two elements in such a region have the same downstream {math}`s`-position but differing lengths,
+the element with the larger length will be first in the `Branch` list so that the upstream
+{math}`s`-positions of these two elements are in increasing {math}`s`. If the two elements
+have the same length, the ordering is as for a region that is not reversed.
 This mandate on element ordering ensures that the order of elements in a directionally reversed
 `BeamLine` is always the reverse of the order of elements in the non-reversed `BeamLine`.
 
