@@ -456,14 +456,18 @@ For example, in the above example, a `placement.offset` of 107 meters is not all
 superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
 In all cases, an element to be superimposed cannot extend past the upstream end of the branch.
 
-If the `placement.base_item` and the element to be superimposed have the same length and completely
-overlap (same upstream and downstream positions), the order in which the two elements are in the 
-`branch` list is determined by the setting of `place_after`. If `true`, the superimposed element
-is placed just after the `placement.base_item` element and vice versa. If the superimposed element
-lands in the same spot as another element that is not the `placement.base_item` element, it
-is arbitrary which will come first in `branch` list.
+If the `placement.base_item` and the element to be superimposed have the same upstream and
+downstream positions, the order in which the two elements are in the `branch` list is determined
+by the setting of `place_after`. If `true`, the superimposed element is placed just after the
+`placement.base_item` element. If `false`, the superimposed element is placed just before the
+`placement.base_item` element. If the superimposed element has the same upstream and downstream
+positions as another element that is not the `placement.base_item` element, it is arbitrary
+which will come first in the `branch` list.
 Note: the [`branch_end`](#s:branch.expand) element will always be adjusted after a superposition to be at
 the end of the `branch` so it is not possible to end up with any elements after the `branch_end` element.
+Similarly, the `BeginningEle` element is always the first element of the `branch`, so a superimposed
+element is never placed before it, even if `placement.base_item` is the `BeginningEle` element
+and `place_after` is `false`.
 
 If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
 element, the resulting superimposed elements are marked as multipass.

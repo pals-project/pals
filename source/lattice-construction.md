@@ -50,8 +50,9 @@ Branch expansion includes [line item placement](#s:placement). The last step of 
 expansion is [superposition](#s:superposition) specified by any `superimpose` constructs
 in the `facility` list. Where placement or superposition leaves a
 longitudinal gap or overlap between the downstream end of one element and the upstream end of
-the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element to the
-distance of the upstream end of the element relative to the downstream end of the previous element.
+the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element
+(the upstream {math}`s`-position of the second element minus the downstream {math}`s`-position
+of the first element).
 
 The {math}`s`-positions of the elements are calculated when needed for superposition and at
 the end of branch expansion.
@@ -85,7 +86,7 @@ not be ordered.
 
 If two elements have the same upstream {math}`s`-position but differing lengths,
 the element with the smaller length will be first in the `Branch` list so that the downstream
-{math}`s`-positions are of these two elements are in increasing {math}`s`. If the two elements
+{math}`s`-positions of these two elements are in increasing {math}`s`. If the two elements
 have the same length, the order in the `Branch` list will, if there is no superposition involved,
 preserve the order from the elements as listed in the `BeamLine` from which the `Branch` is constructed. 
 The order if there is superposition involved is detailed in the [](#s:superposition) section.

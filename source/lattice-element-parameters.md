@@ -51,8 +51,11 @@ elements, also will have no `s_offset`.
 
 The `s_offset` is an output parameter set by the parser during [branch expansion](#s:branch.expand).
 Its value is the {math}`s`-position of the upstream end of the element relative to the {math}`s`-position
-of the downstream end of the preceding element in the branch. A positive value means that there is a gap between
-the two elements and a negative value means there is an overlap. The parser need only set `s_offset` when the
+of the downstream end of the preceding element in the branch list. This is a difference in {math}`s`
+between adjacent elements in the list and does not necessarily indicate a physical gap or overlap.
+For example, if a `Marker` is superimposed at the center of a `Quadrupole`, the element following the
+`Marker` will have a positive `s_offset` even though it abuts the `Quadrupole`.
+The parser need only set `s_offset` when the
 value is nonzero. The `s_offset` is used when
 [placement](#s:placement) or [superposition](#s:superposition) moves elements away from
 end-to-end alignment.
