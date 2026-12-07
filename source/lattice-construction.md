@@ -92,8 +92,11 @@ This is the base tree for the lattice expansion.
 
 * Go through the `facility` list in order and node-by-node evaluate 
   [immediate expressions](#s:expressions) and execute any `set` commands.
-  [Deferred expressions](#s:expressions) (including controller expressions) are evaluated as needed for the
-  evaluation of immediate expressions. 
+  [Deferred expressions](#s:expressions) (including controller expressions) are not evaluated
+  as part of this walk. Instead, they are evaluated lazily: a deferred expression is evaluated
+  only when its value is needed, for example by an immediate expression that names a variable or
+  element parameter defined with a deferred expression. Such an evaluation sees the lattice as
+  it stands at that point in the walk (see [](#s:expressions)).
 
   Set commands can only act on the parameters that have been defined up to that point in the 
   `facility` list. For example:
@@ -144,6 +147,8 @@ and this process is repeated until there are no new branches to be created.
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
 has been set), floor positions, and s-positions.
+Any deferred expression whose value is needed for these calculations or for branch expansion
+is evaluated at the point it is needed.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
@@ -152,7 +157,10 @@ elements under the `girders` node.
 * Using the `post_expansion` list, node-by-node from the list beginning, 
 evaluate any immediate expressions and execute any `set` commands.
 
-* Evaluate the deferred expressions.
+* Evaluate all deferred expressions. These need not be evaluated in the order they appear
+in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
+deferred expressions it depends upon. Since circular dependencies are forbidden, any such
+order gives the same results.
 
 * Recalculate floor and reference parameters as needed.
 
@@ -164,10 +172,12 @@ Notes:
   For example, branches could be stored using an array or a tree. 
   In any case, the root branches must be marked as such.
 - Nothing in the `facility` list may reference constructs in the `post_expansion` list.
-- Controllers and [variables](#s:constants) that are defined with deferred expressions 
-  in the `facility` list may appear in any order in this list. Similarly for controllers
-  and variables in the `post_expansion` list. An immediate expression that names one of them
-  must still come after its definition (see [](#s:expressions)).
+- A deferred expression may name constructs defined later in the list it is in.
+  Thus controllers and [variables](#s:constants) that are defined with deferred expressions
+  may appear in any order. However, it is an error if a deferred expression is evaluated during
+  the walk, because some value depends upon it, and a construct that it names is not yet defined.
+  Additionally, an immediate expression that names a construct must still come after the definition
+  of that construct (see [](#s:expressions)).
 
 %---------------------------------------------------------------------------------------------------
 (s:forking)=

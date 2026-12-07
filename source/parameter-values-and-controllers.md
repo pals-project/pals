@@ -224,8 +224,11 @@ will generally vary from parser to parser.
 
 Each evaluation of a random number function, `random()`, `random_gauss()`, or
 `random_gauss(sig_cut)`, draws a new number. Thus:
-- A [delayed expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
-  function draws a new number every time the expression is evaluated.
+- A [deferred expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
+  function draws a new number every time the expression is evaluated. Since deferred expressions
+  are evaluated lazily during [lattice expansion](#s:lattice.expand), each immediate expression
+  that needs the deferred value triggers a separate evaluation and so gets its own draw, and the
+  final evaluation at the end of lattice expansion makes another draw.
 - A [`set`](#s:set) whose `parameter` matches many parameters draws a separate number for each
   parameter. For example, a `set` of `q.*>MagneticMultipoleP.Kn1L` with a value of
   `PARAMETER * (1 + 1e-4*random_gauss())` gives each matched element its own random error.
@@ -297,9 +300,30 @@ the construct named is itself defined with a deferred expression. Example:
 ```
 The same holds within the `post_expansion` list.
 
-The names in a deferred expression are matched each time the expression is evaluated. So an
-element name matches the element definition before branch expansion and the elements of the
-expanded lattice after (see [](#s:element.matching)).
+Deferred expressions are evaluated lazily during [lattice expansion](#s:lattice.expand).
+That is, a deferred expression is evaluated when its value is needed, for example by an immediate
+expression, and all deferred expressions are evaluated at the end of lattice expansion.
+A deferred expression may therefore name a construct that is defined later than it is.
+It is only an error if the deferred expression is evaluated before that construct has been defined.
+Example:
+```{code} yaml
+- variables:
+    - var_a: expr(2 * var_b)        # OK. var_b is defined by the time var_a is needed.
+    - var_b: 0.3
+    - var_c: 3 * var_a              # Immediate. Evaluates var_a which evaluates var_b. var_c = 1.8
+    - var_d: expr(var_e)            # OK as long as nothing needs var_d before var_e is defined.
+    - var_f: var_d                  # Error! Evaluating var_d needs var_e which is not yet defined.
+    - var_e: 0.7
+```
+
+The names in a deferred expression are matched each time the expression is evaluated, and an
+evaluation during the walk of the `facility` or `post_expansion` list sees the lattice as it
+stands at that point in the walk. So a later `set` of a parameter used by a deferred expression does not
+change the value of an immediate expression that was already evaluated using that deferred expression.
+Similarly, an element name matches the element definition before branch expansion and the elements of the
+expanded lattice after (see [](#s:element.matching)). A deferred expression that
+names an element may therefore have a different value when evaluated during the
+`facility` walk than when evaluated at the end of lattice expansion.
 
 Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
 `Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
