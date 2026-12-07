@@ -110,10 +110,8 @@ energy is not set, the reference energy throughout the lattice cannot be compute
 calculations depending upon the reference energy cannot be done. A PALS compliant parser will flag
 such problems.
 
-The steps used for lattice expansion are:
-
-* The {math}`s`-positions of the elements are calculated when needed for superposition and at
-the end of lattice expansion.
+The {math}`s`-positions of the elements are calculated when needed for superposition and at
+the end of lattice expansion. The steps used for lattice expansion are:
 
 * Start with the root PALS file and construct an information tree that contains all the data from
 any [`include`](#s:includefiles) and [`load`](#s:load) files.
@@ -174,7 +172,7 @@ and this process is repeated until there are no new branches to be created.
 
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
-has been set), floor positions.
+has been set), and floor positions.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
