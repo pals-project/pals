@@ -118,7 +118,7 @@
   </g>
   <rect class="st8" x="429.99" y="1" width="245.03" height="45"/>
   <text class="st0" transform="translate(441.16 32.66)"><tspan x="0" y="0">Program Input File(s)</tspan></text>
-  <text transform="translate(465.14 88.69)"><tspan class="st0"><tspan x="0" y="0">Translator Layer</tspan></tspan><tspan class="st2"><tspan x="12.35" y="24">Program-specific</tspan></tspan></text>
+  <text transform="translate(465.14 88.69)"><tspan class="st0"><tspan x="0" y="0">Translator Layer</tspan></tspan><tspan class="st2"><tspan x="19.02" y="24">Format-specific</tspan></tspan></text>
   <g>
     <line class="st5" x1="503.08" y1="152.81" x2="570.04" y2="119.5"/>
     <g>

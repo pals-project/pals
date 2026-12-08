@@ -31,7 +31,7 @@ This work is supported by the U.S. Department of Energy SBIR program.
 ## Translators
 
 Conversion between PALS and other lattice formats, including Bmad, SciBmad, and MAD-X, is
-documented in the [Language Converters](#s:language.convert) section.
+documented in [](#s:language.convert).
 
 ## Schema Files
 

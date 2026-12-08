@@ -62,9 +62,18 @@ The components here are:
 - **Reader / Writer:** Package to read/write files in a common file format (YAML, JSON, TOML, etc.).
   Packages to do this are widely available.
 - **PALS File:** A file conforming to the PALS schema, written in a file format such as YAML, JSON, TOML, etc.
-- **Program Input File(s)** Input to the program.
-- **Translator Layer** A code layer that can take the information from a parsed PALS file and 
-  create input files for the program. This code will be program specific. 
+- **Program Input File(s):** Input files written in the program's native lattice format.
+- **Translator Layer:** A [translator](#s:translator.intro) that takes the information from a parsed
+  PALS file and creates input files for the program. This code is specific to the program's
+  input format, not to the program itself, so one translator can serve every program that reads that format.
+
+A program can use PALS in one of two ways. It can link a parser directly, through an
+interface layer that maps the parser's in-memory structures to the program's own.
+Or a translator can write the program's native input files from the parsed lattice,
+so the program itself needs no change.
+The translator in the figure goes in one direction only, from PALS to the program's format.
+Going the other way, from a program's native format to PALS, is generally done by the program itself,
+since it can already read its own format (see [](#s:language.convert)).
 
 PALS can be divided into several pieces:
 - **PALS Schema:** The schema defines, in a language agnostic manner, the information that
