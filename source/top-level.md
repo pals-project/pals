@@ -81,8 +81,8 @@ treats it as written for the highest version the parser implements, and may warn
 version is missing.
 
 The `version_lowest` node is set when files with different versions are combined
-using [`load`](#s:load). It only records where the parts of the file came from, and a parser
-may ignore it.
+using [`load`](#s:load). It only records where the parts of the file came from. A parser may
+ignore it except when combining files with `load`, where it counts toward the lowest version.
 
 %---------------------------------------------------------------------------------------------------
 (s:facility)=
@@ -264,13 +264,14 @@ are to be combined with the contents of the loaded files. If not present, conten
 file are to be combined at the end. In the above example, the `SELF` line is not needed since it
 is last on the `load` list.
 - Contents from the joiner and loaded files are combined `PALS` subnode by `PALS` subnode. 
-- For the `version` subnode of `PALS`, if the version strings are not the same, the combined
-`version` is the highest of the versions and `version_lowest` is set to the lowest of the
-versions. For example, combining files with versions `1.2.0`, `1.4.1`, and `1.3.5` gives
-`version: "1.4.1"` and `version_lowest: "1.2.0"`. If the versions are all the same,
-`version_lowest` is not set. If a combined file has a `version_lowest`, that version is
-included when finding the lowest. A file with no `version`, or with `version: null`, is left
-out when finding the highest and lowest. If no file has a version, the combined file has none.
+- For the `version` subnode of `PALS`, the combined `version` is the highest of the versions
+and `version_lowest` is the lowest, where any `version_lowest` of the files also counts toward
+the lowest. For example, combining files with versions `1.2.0`, `1.4.1`, and `1.3.5` gives
+`version: "1.4.1"` and `version_lowest: "1.2.0"`. If the lowest version equals the highest,
+`version_lowest` is not set. A file with no `version`, or with `version: null`, counts as the
+highest version the parser implements, as when it is read alone. It is an error to combine
+files whose `MAJOR` versions differ. For example, version `1.4.2` cannot be combined with
+`2.0.1`.
 - For other scalar `PALS` nodes (e.g., [`phase_space_coordinates`](#s:phase.space)) the values
 must be the same.
 - For list type subnodes, the combined list retains the order set by the `load` list and the order
