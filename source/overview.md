@@ -42,25 +42,29 @@ can store parameters that can be used to configure simulations.
 ## PALS components
 
 The general idea as to how a simulation program could use PALS to read and write lattice
-files is shown schematically below.
+files and how input files can be generated from PALS files is shown schematically below.
 ```{figure} figures/translator.svg
 :width: 70%
 :name: f:trans
 
-Schematic showing how a simulation program can interact with a PALS file.
+Schematic showing how a simulation program can interact with a PALS file and how program input files
+can be generated from a PALS file.
 ```
 The components here are:
 - **Simulation program:** A simulation program.
 - **Interface layer:** Code to interface between the structures defined by the program and the 
-lattice structure defined by the parser. This code will be program specific and outside the
-scope of the standard. However, structure translation should (hopefully) be 
-relatively straightforward.
+  lattice structure defined by the parser. This code will be program specific and outside the
+  scope of the standard. However, structure conversion should (hopefully) be 
+  relatively straightforward.
 - **Parser:** Package supplied with PALS. A [parser](#s:parser.intro) reads and writes PALS files
-and puts information into an "expanded form".
-This includes expanding beam lines, evaluating expressions, etc.
+  and puts information into an "expanded form".
+  This includes expanding beam lines, evaluating expressions, etc.
 - **Reader / Writer:** Package to read/write files in a common file format (YAML, JSON, TOML, etc.).
-Packages to do this are widely available.
+  Packages to do this are widely available.
 - **PALS File:** A file conforming to the PALS schema, written in a file format such as YAML, JSON, TOML, etc.
+- **Program Input File(s)** Input to the program.
+- **Translator Layer** A code layer that can take the information from a parsed PALS file and 
+  create input files for the program. This code will be program specific. 
 
 PALS can be divided into several pieces:
 - **PALS Schema:** The schema defines, in a language agnostic manner, the information that
