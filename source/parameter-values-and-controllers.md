@@ -248,14 +248,18 @@ and the PALS defined constants and the user defined constants and variables docu
 
 The operators, from lowest to highest precedence, are:
 ```{code} text
-+  -        # Addition and subtraction. Left associative.
-*  /        # Multiplication and division. Left associative.
-+  -        # Unary plus and minus.
-^           # Exponentiation. Right associative.
++  -        # Binary addition and subtraction. Left associative.
+*  /        # Binary multiplication and division. Left associative.
++  -        # Unary plus and minus. Prefix.
+^           # Exponentiation. Right associative. The right operand may be a unary expression.
+f(...)      # Function call.
 ```
-Parentheses `( )` can be used for grouping. Exponentiation is right associative so
+Parentheses `( )` can be used for grouping. A function call binds as tightly as a parenthesized
+group, so `sin(x)^2` is `(sin(x))^2`. Exponentiation is right associative so
 `2^3^2` is `2^(3^2)` = 512. Unary minus binds less tightly than exponentiation so `-2^2` is
 `-(2^2)` = -4, and the exponent may itself carry a sign: `2^-1` = 0.5.
+A unary operator may directly follow a binary operator, so `a * -b` is `a * (-b)`.
+Since the right operand of `^` is a unary expression, `2^-1^2` is `2^(-(1^2))` = 0.5.
 Numbers may be written in integer, decimal, or exponential form (`3`, `0.45`, `3.75e7`).
 Example:
 ```{code} yaml
@@ -266,7 +270,8 @@ Expressions can be divided into two categories called "deferred" and "immediate"
 Immediate expressions are expressions that are evaluated once during [lattice expansion](#s:lattice.expand).
 Deferred expressions can be evaluated multiple times as conditions change after a lattice has
 been read in. Deferred expressions are denoted by wrapping the expression using
-`expr(...)`. The wrapper has no effect on evaluation: `expr(a + b)` evaluates the same as `a + b`. 
+`expr(...)`. The wrapper only marks an expression as deferred, which affects *when* the
+expression is evaluated, not *how*: at any given evaluation, `expr(a + b)` gives the same value as `a + b`. 
 The `expr` wrapper, if used, must enclose the entire expression. 
 For example, `2 * expr(a + b)` is invalid. Example:
 ```{code} yaml
@@ -324,6 +329,9 @@ Similarly, an element name matches the element definition before branch expansio
 expanded lattice after (see [](#s:element.matching)). A deferred expression that
 names an element may therefore have a different value when evaluated during the
 `facility` walk than when evaluated at the end of lattice expansion.
+After branch expansion, if an element name in an expression matches multiple elements, all
+the matched elements must have the same value for the referenced parameter. Otherwise it is
+an error.
 
 Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
 `Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
@@ -460,6 +468,11 @@ which would create an endless evaluation loop. Example:
 A `set` replaces the existing value of a parameter with the `set` value.
 This is true whether the existing value is an immediate or a deferred expression, and
 whether the `set` value is an immediate or a deferred expression.
+However, a `set` with a deferred expression value may not target a parameter that is controlled by
+a `RELATIVE` [controller](#s:controller), since a parameter may not both have a deferred expression
+and be controlled. (A `set` of a parameter controlled by an `ABSOLUTE` controller is an error
+in any case.) Since controllers may be defined in any order, a PALS compliant parser checks for
+this error after both the `facility` and `post_expansion` lists are processed.
 
 %---------------------------------------------------------------------------------------------------
 (s:controller)=
