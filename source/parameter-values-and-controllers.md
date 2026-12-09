@@ -147,7 +147,9 @@ That is, the following is not valid:
 ```
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
-restriction that the value is always the same.
+restriction that the value is always the same. For a value given by an expression, the expressions
+must be the same. For example, two definitions of `v` as `expr(random())` are allowed even though
+each evaluation of `v` gives a different number.
 
 Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
 `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
@@ -227,9 +229,12 @@ will generally vary from parser to parser.
 Each evaluation of a random number function, `random()`, `random_gauss()`, or
 `random_gauss(sig_cut)`, draws a new number. Thus:
 - A [deferred expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
-  function draws a new number every time the expression is evaluated. Since deferred expressions
-  are evaluated lazily during [lattice expansion](#s:lattice.expand), each immediate expression
-  that needs the deferred value triggers a separate evaluation and so gets its own draw.
+  function draws a new number every time the expression is evaluated, and it is evaluated anew
+  each time it is used. Each occurrence of its name in an expression is a separate evaluation.
+  For example, if `v` is `expr(random())`, then `expr(v - v)` makes two draws and is generally
+  not zero. Since deferred expressions are evaluated lazily during
+  [lattice expansion](#s:lattice.expand), each immediate expression that needs the deferred value
+  triggers separate evaluations and so gets its own draws.
   At the end of lattice expansion, each parameter value that the deferred expression sets gets
   its own draw, whether the expression sets it directly, through other deferred expressions that
   name it, or through a [controller](#s:controller). For example, if `v` is `expr(random())` and
@@ -462,12 +467,22 @@ For sets that only have a value, an alternative compact form has the syntax:
     ...
 ```
 
-Deferred expressions may be used as `set` values. In this case, the expression cannot be self-referential
-which would create an endless evaluation loop. Example:
+Deferred expressions may be used as `set` values. Such a value may not use `PARAMETER`, since the
+parameter would then be defined in terms of itself, which would create an endless evaluation loop.
+Example:
 ```{code} yaml
 - set:
     parameter: B1>BendP.e1
     value: expr(2*PARAMETER)    # Error! Endless loop.
+```
+A deferred `set` value may use `SELF`. Like the other names in a deferred expression, `SELF`
+is matched each time the expression is evaluated. `SELF` is the element whose parameter holds the
+expression. After [branch expansion](#s:branch.expand), each element of the expanded lattice that
+holds the expression is its own `SELF`. Example:
+```{code} yaml
+- set:
+    parameter: Q.*>MagneticMultipoleP.Kn1L
+    value: expr(0.3 * SELF>length)    # Each matched element uses its own length.
 ```
 
 A `set` replaces the existing value of a parameter with the `set` value.
@@ -519,8 +534,9 @@ is `0.075*sin(cur1) + 0.3*cur2`.
 All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
 [immediate expressions](#s:expressions), evaluated when the controller is reached in the
-in-order walk of the `facility` or `post_expansion` list that it is in (see [](#s:lattice.expand)). Like any immediate expression,
-an initial value may only name constants, variables, and parameters defined earlier in the walk.
+in-order walk of the `facility` or `post_expansion` list that it is in (see [](#s:lattice.expand)).
+Like any immediate expression, an initial value may only name constants, variables, and
+parameters defined earlier in the walk.
 So the order in which controllers are defined matters for initial values, even though it does not
 matter for controller evaluation.
 Wrapping an initial value with `expr(...)` is an error.
@@ -539,7 +555,13 @@ variable is:
 {controller-name}>{variable-name}
 ```
 So, for example, with the above example, outside of the `ps27` controller the `cur1` variable
-has the name `ps27>cur1`. While controllers can control the variables of other controllers,
+has the name `ps27>cur1`. This name is used to control the variable from another controller, as the
+`parameter` of a `controls` entry, or to [`set`](#s:set) it. A controller variable may not be used
+in any expression outside of its own controller. Within its own controller, a variable is used by
+its plain name (`cur1`) in the `controls` expressions and in the initial values of the controller's
+other variables.
+
+While controllers can control the variables of other controllers,
 circular definitions are not allowed. The controllers therefore form a hierarchy. A controller
 that does not control the variables of any other controller is at the bottom, and a controller is
 above every controller whose variables it controls. Controllers are evaluated from the top down:
@@ -634,8 +656,8 @@ parameter holds a value that the expanded lattice will not have. Therefore it is
 [immediate expression](#s:expressions) to use a parameter that is controlled by an `ABSOLUTE`
 controller, or a parameter that is interdependent with a controlled parameter. This includes a
 use through a deferred expression that is evaluated because the immediate expression needs it.
-Likewise, it is an error for the initial value of a controller variable to use a controller
-variable that is controlled by an `ABSOLUTE` controller.
+Likewise, it is an error for the initial value of a controller variable to use another variable
+of the same controller that is controlled by an `ABSOLUTE` controller.
 A deferred expression evaluated at the end of lattice expansion may use a controlled parameter.
 It is evaluated after the controllers that control that parameter, so it sees the controlled value.
 Parameters controlled by `RELATIVE` controllers may be used by any expression, since

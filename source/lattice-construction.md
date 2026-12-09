@@ -159,9 +159,11 @@ evaluate any immediate expressions and execute any `set` commands.
 
 * Evaluate all deferred expressions. These need not be evaluated in the order they appear
 in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
-deferred expressions it depends upon. A deferred expression is evaluated separately for each
-parameter value it sets, including through other deferred expressions that name it and through
-controllers, so each gets its own draw from any random number function it uses
+deferred expressions it depends upon, including the expressions of the `ABSOLUTE` controllers
+that control any parameter it uses. A deferred expression is evaluated anew each time it is used:
+once for each parameter value it sets, whether directly, through other deferred expressions that
+name it, or through controllers, and once for each occurrence of its name in an expression being
+evaluated. Each use therefore gets its own draw from any random number function it uses
 (see [](#s:random.seed)). Since circular dependencies are forbidden, any such order gives the
 same results, except for which random number each evaluation draws.
 Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
@@ -187,8 +189,9 @@ Notes:
 - A deferred expression may name constructs defined later in the list it is in.
   Thus controller `expression`s and [variables](#s:constants) that are defined with deferred
   expressions may name constructs defined after them. A controller's variable initial values
-  are immediate expressions, so they may not (see [](#s:controller)). However, it is an error if a deferred expression is evaluated during
-  the walk, because some value depends upon it, and a construct that it names is not yet defined.
+  are immediate expressions, so they may not (see [](#s:controller)). However, it is an error
+  if a deferred expression is evaluated during the walk, because some value depends upon it,
+  and a construct that it names is not yet defined.
   Additionally, an immediate expression that names a construct must still come after the definition
   of that construct (see [](#s:expressions)).
 
