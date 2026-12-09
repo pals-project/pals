@@ -180,6 +180,12 @@ has been set), and floor positions.
 evaluate any expressions and execute any `set` commands, and superimpose elements.
 Controllers are ignored here.
 
+* Remove all `Placeholder` elements from the branches except the `branch_end` elements.
+This is done after the `post_expansion` list is processed so that a `Placeholder` can be used
+as the `placement.base_item` of a superposition in either list. When a `Placeholder` is removed,
+its [`s_offset`](#s:non.params) is added to the `s_offset` of the element that follows it so that
+the {math}`s`-positions of the remaining elements do not change.
+
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
 elements under the `girders` node. This is done after the `post_expansion` list is processed
