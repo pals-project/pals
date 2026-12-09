@@ -628,6 +628,21 @@ controllers but may not (because it does not make sense) be controlled by both `
 A given lattice parameter may not be assigned a deferred evaluation expression and be controlled 
 by a controller.
 
+An `ABSOLUTE` controller sets the parameters it controls only when deferred expressions are
+evaluated at the end of [lattice expansion](#s:lattice.expand). Until then, a controlled
+parameter holds a value that the expanded lattice will not have. Therefore it is an error for an
+[immediate expression](#s:expressions) to use a parameter that is controlled by an `ABSOLUTE`
+controller, or a parameter that is interdependent with a controlled parameter. This includes a
+use through a deferred expression that is evaluated because the immediate expression needs it.
+Likewise, it is an error for the initial value of a controller variable to use a controller
+variable that is controlled by an `ABSOLUTE` controller.
+A deferred expression evaluated at the end of lattice expansion may use a controlled parameter.
+It is evaluated after the controllers that control that parameter, so it sees the controlled value.
+Parameters controlled by `RELATIVE` controllers may be used by any expression, since
+`RELATIVE` controllers do not change parameter values during lattice expansion.
+Since controllers may be defined in any order, a PALS compliant parser checks for these errors
+after both the `facility` and `post_expansion` lists are processed.
+
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=
 ## Adjustments
