@@ -160,7 +160,7 @@ evaluate any immediate expressions and execute any `set` commands.
 * Evaluate all deferred expressions. These need not be evaluated in the order they appear
 in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
 deferred expressions it depends upon. Since circular dependencies are forbidden, any such
-order gives the same results.
+order gives the same results as long as random number functions are not used.
 Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
 it controls to the value of the corresponding expression (summed over all `ABSOLUTE` controllers
 that control that parameter). The expressions of a `RELATIVE` controller are evaluated, which gives

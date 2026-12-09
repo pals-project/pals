@@ -447,7 +447,8 @@ Note: Pattern matching is not supported in the `value` expression.
 It is an error for a `set` to target a parameter that is controlled by an `ABSOLUTE`
 [controller](#s:controller), or a parameter that is interdependent with a controlled parameter.
 For example, if `Ks2L` is controlled, a `set` of `Ks2`, `Bs2`, or `Bs2L` is an error.
-A `set` of a parameter controlled by `RELATIVE` controllers is allowed.
+A `set` of a parameter controlled by `RELATIVE` controllers is allowed as long as the set value
+is not a deferred expression.
 
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
@@ -517,7 +518,11 @@ is `0.075*sin(cur1) + 0.3*cur2`.
 
 All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
-[immediate expressions](#s:expressions) and are evaluated once when the lattice is expanded.
+[immediate expressions](#s:expressions), evaluated when the controller is reached in the
+in-order walk of the `facility` list (see [](#s:lattice.expand)). Like any immediate expression,
+an initial value may only name constants, variables, and parameters defined earlier in the walk.
+So the order in which controllers are defined matters for initial values, even though it does not
+matter for controller evaluation.
 Wrapping an initial value with `expr(...)` is an error.
 
 Note: All controller `expression`s are implicitly considered to be ["deferred evaluation"](#s:expressions)
@@ -535,9 +540,12 @@ variable is:
 ```
 So, for example, with the above example, outside of the `ps27` controller the `cur1` variable
 has the name `ps27>cur1`. While controllers can control the variables of other controllers,
-circular definitions are not allowed. The set of all controllers thus forms a hierarchy and
-controller evaluation works by starting at the top of the hierarchy and working downwards.
-The order in which controllers are defined in the PALS file is irrelevant to controller evaluation.
+circular definitions are not allowed. The controllers therefore form a hierarchy. A controller
+that does not control the variables of any other controller is at the bottom, and a controller is
+above every controller whose variables it controls. Controllers are evaluated from the top down:
+a controller is evaluated only after every controller that controls its variables has been
+evaluated. This order does not depend on the order in which controllers are defined in the
+PALS file.
 
 There are two types of controllers that are differentiated by the setting of the controller's
 `control_type` parameter. The possible settings of `control_type`:
