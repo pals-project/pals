@@ -187,6 +187,8 @@ mass_of(A)               # Mass of particle A
 charge_of(A)             # Charge, in units of the elementary charge, of particle A 
 anomalous_moment_of(A)   # Anomalous magnetic moment of particle A
 ```
+`expr(...)` is not a function. It marks a deferred expression (see [](#s:expressions)).
+
 The random number functions `random()`, `random_gauss()`, and `random_gauss(sig_cut)` draw from
 a random number sequence whose starting point can be set with a
 [`random_seed` statement](#s:random.seed).
@@ -227,14 +229,14 @@ Each evaluation of a random number function, `random()`, `random_gauss()`, or
 - A [deferred expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
   function draws a new number every time the expression is evaluated. Since deferred expressions
   are evaluated lazily during [lattice expansion](#s:lattice.expand), each immediate expression
-  that needs the deferred value triggers a separate evaluation and so gets its own draw, and the
-  final evaluation at the end of lattice expansion makes another draw.
+  that needs the deferred value triggers a separate evaluation and so gets its own draw.
+  At the end of lattice expansion, each parameter value that the deferred expression sets gets
+  its own draw, whether the expression sets it directly, through other deferred expressions that
+  name it, or through a [controller](#s:controller). For example, if `v` is `expr(random())` and
+  both `q1` and `q2` have `Kn1L: expr(v)`, then `q1` and `q2` get different random numbers.
 - A [`set`](#s:set) whose `parameter` matches many parameters draws a separate number for each
   parameter. For example, a `set` of `q.*>MagneticMultipoleP.Kn1L` with a value of
   `PARAMETER * (1 + 1e-4*random_gauss())` gives each matched element its own random error.
-
-There is also the `expr(...)` construct which is used to denote deferred expressions as 
-documented in the [](#s:expressions) section.
 
 %---------------------------------------------------------------------------------------------------
 (s:expressions)=
@@ -448,7 +450,9 @@ It is an error for a `set` to target a parameter that is controlled by an `ABSOL
 [controller](#s:controller), or a parameter that is interdependent with a controlled parameter.
 For example, if `Ks2L` is controlled, a `set` of `Ks2`, `Bs2`, or `Bs2L` is an error.
 A `set` of a parameter controlled by `RELATIVE` controllers is allowed as long as the set value
-is not a deferred expression.
+is not a deferred expression, since a parameter may not both have a deferred expression and be
+controlled. Since controllers may be defined in any order, a PALS compliant parser checks for
+these errors after both the `facility` and `post_expansion` lists are processed.
 
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
@@ -468,12 +472,8 @@ which would create an endless evaluation loop. Example:
 
 A `set` replaces the existing value of a parameter with the `set` value.
 This is true whether the existing value is an immediate or a deferred expression, and
-whether the `set` value is an immediate or a deferred expression.
-However, a `set` with a deferred expression value may not target a parameter that is controlled by
-a `RELATIVE` [controller](#s:controller), since a parameter may not both have a deferred expression
-and be controlled. (A `set` of a parameter controlled by an `ABSOLUTE` controller is an error
-in any case.) Since controllers may be defined in any order, a PALS compliant parser checks for
-this error after both the `facility` and `post_expansion` lists are processed.
+whether the `set` value is an immediate or a deferred expression, subject to the restrictions
+on controlled parameters above.
 
 %---------------------------------------------------------------------------------------------------
 (s:controller)=
@@ -519,7 +519,7 @@ is `0.075*sin(cur1) + 0.3*cur2`.
 All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
 [immediate expressions](#s:expressions), evaluated when the controller is reached in the
-in-order walk of the `facility` list (see [](#s:lattice.expand)). Like any immediate expression,
+in-order walk of the `facility` or `post_expansion` list that it is in (see [](#s:lattice.expand)). Like any immediate expression,
 an initial value may only name constants, variables, and parameters defined earlier in the walk.
 So the order in which controllers are defined matters for initial values, even though it does not
 matter for controller evaluation.
