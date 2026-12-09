@@ -190,10 +190,7 @@ the {math}`s`-positions of the remaining elements do not change.
 elements under the `girders` node. This is done after the `post_expansion` list is processed
 so that elements superimposed during post expansion can be supported by a `Girder`.
 
-* Apply `ABSOLUTE` `Controllers` from both lists. The `ABSOLUTE` `Controllers` from the
-`facility` list are applied a second time so that they override any changes made to their
-controlled parameters by the `post_expansion` list. Since an `ABSOLUTE` `Controller` sets
-the controlled parameter values outright, applying it again otherwise has no effect.
+* Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
 
 * Recalculate floor and reference parameters as needed.
