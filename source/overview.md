@@ -42,25 +42,38 @@ can store parameters that can be used to configure simulations.
 ## PALS components
 
 The general idea as to how a simulation program could use PALS to read and write lattice
-files is shown schematically below.
+files and how input files can be generated from PALS files is shown schematically below.
 ```{figure} figures/translator.svg
 :width: 70%
 :name: f:trans
 
-Schematic showing how a simulation program can interact with a PALS file.
+Schematic showing how a simulation program can interact with a PALS file and how program input files
+can be generated from a PALS file.
 ```
 The components here are:
 - **Simulation program:** A simulation program.
 - **Interface layer:** Code to interface between the structures defined by the program and the 
-lattice structure defined by the Translator. This code will be program specific and outside the
-scope of the standard. However, structure translation should (hopefully) be 
-relatively straightforward.
-- **Translator:** Package supplied with PALS. The Translator has code to put
-information into an "expanded form".
-This includes expanding beam lines, evaluating expressions, etc.
+  lattice structure defined by the parser. This code will be program specific and outside the
+  scope of the standard. However, structure conversion should (hopefully) be 
+  relatively straightforward.
+- **Parser:** Package supplied with PALS. A [parser](#s:parser.intro) reads and writes PALS files
+  and puts information into an "expanded form".
+  This includes expanding beam lines, evaluating expressions, etc.
 - **Reader / Writer:** Package to read/write files in a common file format (YAML, JSON, TOML, etc.).
-Packages to do this are widely available.
+  Packages to do this are widely available.
 - **PALS File:** A file conforming to the PALS schema, written in a file format such as YAML, JSON, TOML, etc.
+- **Program Input File(s):** Input files written in the program's native lattice format.
+- **Translator Layer:** A [translator](#s:translator.intro) that takes the information from a parsed
+  PALS file and creates input files for the program. This code is specific to the program's
+  input format, not to the program itself, so one translator can serve every program that reads that format.
+
+A program can use PALS in one of two ways. It can link a parser directly, through an
+interface layer that maps the parser's in-memory structures to the program's own.
+Or a translator can write the program's native input files from the parsed lattice,
+so the program itself needs no change.
+The translator in the figure goes in one direction only, from PALS to the program's format.
+Going the other way, from a program's native format to PALS, is generally done by the program itself,
+since it can already read its own format (see [](#s:language.convert)).
 
 PALS can be divided into several pieces:
 - **PALS Schema:** The schema defines, in a language agnostic manner, the information that
