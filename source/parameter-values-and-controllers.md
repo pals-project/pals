@@ -148,8 +148,7 @@ That is, the following is not valid:
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
 restriction that the definitions agree: their expressions are identical or give the same value.
-For example, `a: 2` and `a: 1 + 1` agree. Two definitions of `v` as `expr(random())` also agree,
-since the expressions are identical, even though each evaluation of `v` gives a different number.
+For example, `a: 2` and `a: 1 + 1` agree.
 
 Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
 `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
@@ -226,25 +225,22 @@ With a given seed, a given PALS compliant parser will produce the same results e
 Different parsers need not produce the same random numbers for the same seed, so results
 will generally vary from parser to parser.
 
+Random number functions may only be used in [immediate expressions](#s:expressions).
+It is an error to use one in a deferred expression, including a controller `expression` and a
+deferred `set` value. A deferred expression may use a variable whose immediate value was drawn
+with a random number function, since that variable keeps the number drawn. Example:
+```{code} yaml
+- variables:
+    - err: 1e-4 * random_gauss()        # OK. Immediate. Drawn once.
+    - k1: expr(0.3 * (1 + err))         # OK. Uses the number err drew.
+    - k2: expr(0.3 * random_gauss())    # Error! Random number function in a deferred expression.
+```
+
 Each evaluation of a random number function, `random()`, `random_gauss()`, or
-`random_gauss(sig_cut)`, draws a new number. Thus:
-- A [deferred expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
-  function draws a new number every time the expression is evaluated, and it is evaluated anew
-  each time it is used. Each occurrence of the name of a variable defined with it is a separate
-  evaluation. For example, if `v` is `expr(random())`, then `expr(v - v)` makes two draws and is
-  generally not zero. A reference to an element parameter, on the other hand, gives the value that
-  parameter has and does not make a separate draw. For example, if `q1` has
-  `Kn1L: expr(random())` and `q2` has `Kn1L: expr(q1>MagneticMultipoleP.Kn1L)`, then `q2` gets
-  the same number as `q1`. Since deferred expressions are evaluated lazily during
-  [lattice expansion](#s:lattice.expand), each immediate expression that needs the deferred value
-  triggers separate evaluations and so gets its own draws.
-  At the end of lattice expansion, each parameter value that the deferred expression sets gets
-  its own draw, whether the expression sets it directly, through other deferred expressions that
-  name it, or through a [controller](#s:controller). For example, if `v` is `expr(random())` and
-  both `q1` and `q2` have `Kn1L: expr(v)`, then `q1` and `q2` get different random numbers.
-- A [`set`](#s:set) whose `parameter` matches many parameters draws a separate number for each
-  parameter. For example, a `set` of `q.*>MagneticMultipoleP.Kn1L` with a value of
-  `PARAMETER * (1 + 1e-4*random_gauss())` gives each matched element its own random error.
+`random_gauss(sig_cut)`, draws a new number. For example, a [`set`](#s:set) whose `parameter`
+matches many parameters draws a separate number for each parameter: a `set` of
+`q.*>MagneticMultipoleP.Kn1L` with a value of `PARAMETER * (1 + 1e-4*random_gauss())` gives each
+matched element its own random error.
 
 %---------------------------------------------------------------------------------------------------
 (s:expressions)=
@@ -290,6 +286,7 @@ MagneticMultipoleP:
 ```
 Expressions that are not wrapped using `expr(...)` are immediate expressions with the exception
 that the `expression` components of a [controller](#s:controller) are automatically deferred expressions.
+Random number functions may not be used in a deferred expression (see [](#s:random.seed)).
 
 An immediate expression is evaluated only once even if it uses a variable whose value later changes. 
 Example:

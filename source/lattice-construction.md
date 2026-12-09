@@ -160,13 +160,9 @@ evaluate any immediate expressions and execute any `set` commands.
 * Evaluate all deferred expressions. These need not be evaluated in the order they appear
 in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
 deferred expressions it depends upon, including the expressions of the `ABSOLUTE` controllers
-that control any parameter it uses. A deferred expression is evaluated anew each time it is used:
-once for each parameter value it sets, whether directly, through other deferred expressions that
-name it, or through controllers, and once for each occurrence of its name in an expression being
-evaluated. A reference to an element parameter gives the value that parameter has and does not
-evaluate the parameter's expression again. Each use therefore gets its own draw from any random number function it uses
-(see [](#s:random.seed)). Since circular dependencies are forbidden, any such order gives the
-same results, except for which random number each evaluation draws.
+that control any parameter it uses. Since circular dependencies are forbidden, and deferred
+expressions may not use random number functions (see [](#s:random.seed)), any such order gives
+the same results.
 Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
 it controls to the value of the corresponding expression (summed over all `ABSOLUTE` controllers
 that control that parameter). The expressions of a `RELATIVE` controller are evaluated, which gives
