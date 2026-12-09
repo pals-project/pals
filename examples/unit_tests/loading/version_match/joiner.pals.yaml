@@ -1,6 +1,7 @@
-# Files combined by load must agree on the PALS version when both state one.
+# Files combined by load with the same version: the combined file has that
+# version and no version_lowest.
 # From pals-cpp tests/lattices/load_version_same.
 PALS:
-  version: "1.0"
+  version: "0.1.0"
   load:
     - a.pals.yaml
