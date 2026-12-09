@@ -147,9 +147,9 @@ That is, the following is not valid:
 ```
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
-restriction that the value is always the same. For a value given by an expression, the expressions
-must be the same. For example, two definitions of `v` as `expr(random())` are allowed even though
-each evaluation of `v` gives a different number.
+restriction that the definitions agree: their expressions are identical or give the same value.
+For example, `a: 2` and `a: 1 + 1` agree. Two definitions of `v` as `expr(random())` also agree,
+since the expressions are identical, even though each evaluation of `v` gives a different number.
 
 Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
 `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
@@ -230,9 +230,12 @@ Each evaluation of a random number function, `random()`, `random_gauss()`, or
 `random_gauss(sig_cut)`, draws a new number. Thus:
 - A [deferred expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
   function draws a new number every time the expression is evaluated, and it is evaluated anew
-  each time it is used. Each occurrence of its name in an expression is a separate evaluation.
-  For example, if `v` is `expr(random())`, then `expr(v - v)` makes two draws and is generally
-  not zero. Since deferred expressions are evaluated lazily during
+  each time it is used. Each occurrence of the name of a variable defined with it is a separate
+  evaluation. For example, if `v` is `expr(random())`, then `expr(v - v)` makes two draws and is
+  generally not zero. A reference to an element parameter, on the other hand, gives the value that
+  parameter has and does not make a separate draw. For example, if `q1` has
+  `Kn1L: expr(random())` and `q2` has `Kn1L: expr(q1>MagneticMultipoleP.Kn1L)`, then `q2` gets
+  the same number as `q1`. Since deferred expressions are evaluated lazily during
   [lattice expansion](#s:lattice.expand), each immediate expression that needs the deferred value
   triggers separate evaluations and so gets its own draws.
   At the end of lattice expansion, each parameter value that the deferred expression sets gets
@@ -342,6 +345,21 @@ an error.
 
 Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
 `Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
+
+In the value of an element parameter, `SELF` names the element holding that value, so
+`SELF>length` is that element's length. Example:
+```{code} yaml
+- q1:
+    kind: Quadrupole
+    length: 0.5
+    MagneticMultipoleP:
+      Kn1L: expr(0.3 * SELF>length)
+```
+In a deferred expression, `SELF` is matched each time the expression is evaluated, like any other
+name. After [branch expansion](#s:branch.expand), each element of the expanded lattice that holds
+the expression is its own `SELF`. `SELF` may not be used where there is no element, such as in the
+value of a constant, a variable, or a [controller](#s:controller). In a [`set`](#s:set) value,
+`SELF` is the element whose parameter is being set.
 
 %---------------------------------------------------------------------------------------------------
 (s:io.params)=
@@ -459,6 +477,12 @@ is not a deferred expression, since a parameter may not both have a deferred exp
 controlled. Since controllers may be defined in any order, a PALS compliant parser checks for
 these errors after both the `facility` and `post_expansion` lists are processed.
 
+A `set` may also target a [controller](#s:controller) variable, using its
+`{controller-name}>{variable-name}` name. Such a `set` replaces the variable's initial value, and
+`PARAMETER` is the initial value being replaced. Since initial values are immediate expressions,
+the `set` value may not be a deferred expression. It is an error to set a controller variable that
+is controlled by an `ABSOLUTE` controller.
+
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
 - sets:
@@ -475,10 +499,9 @@ Example:
     parameter: B1>BendP.e1
     value: expr(2*PARAMETER)    # Error! Endless loop.
 ```
-A deferred `set` value may use `SELF`. Like the other names in a deferred expression, `SELF`
-is matched each time the expression is evaluated. `SELF` is the element whose parameter holds the
-expression. After [branch expansion](#s:branch.expand), each element of the expanded lattice that
-holds the expression is its own `SELF`. Example:
+A deferred `set` value may use `SELF`. The value is stored on each parameter the `set` matches,
+so `SELF` is the element holding it, matched each time the value is evaluated
+(see [](#s:expressions)). Example:
 ```{code} yaml
 - set:
     parameter: Q.*>MagneticMultipoleP.Kn1L
@@ -536,7 +559,9 @@ Initial values for controller variables may be expressions. These are
 [immediate expressions](#s:expressions), evaluated when the controller is reached in the
 in-order walk of the `facility` or `post_expansion` list that it is in (see [](#s:lattice.expand)).
 Like any immediate expression, an initial value may only name constants, variables, and
-parameters defined earlier in the walk.
+parameters defined earlier in the walk. The controller's own variables are the exception: an
+initial value may use the controller's other variables, whatever order they are listed in,
+as long as there is no circular dependency.
 So the order in which controllers are defined matters for initial values, even though it does not
 matter for controller evaluation.
 Wrapping an initial value with `expr(...)` is an error.
@@ -638,8 +663,9 @@ facility:
 Here two controllers control the `Kn0` parameter of the `a_kicker` element.
 In a case where there are multiple `ABSOLUTE` controllers controlling the same parameter,
 the value of the parameter is the sum of the values set by the individual controllers.
-In the present example, the value of `Kn0` for `a_kicker` would be:
-```{code} yaml
+In the present example, the resulting value of `Kn0` for `a_kicker` would be (this is a formula,
+not a PALS expression):
+```{code} text
 a_kicker>MagneticMultipoleP.Kn0 = 0.075*sin(ps1>cur) + 0.123*ps2>cur
 ```
 
