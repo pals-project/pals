@@ -54,8 +54,8 @@ the next, the parser sets the [`s_offset`](#s:non.params) parameter of the secon
 (the upstream {math}`s`-position of the second element minus the downstream {math}`s`-position
 of the first element).
 
-The {math}`s`-positions of the elements are calculated when needed for superposition and at
-the end of branch expansion.
+The {math}`s`-positions of the elements are calculated when needed for superposition or any
+other calculation.
 
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
@@ -111,8 +111,7 @@ energy is not set, the reference energy throughout the lattice cannot be compute
 calculations depending upon the reference energy cannot be done. A PALS compliant parser will flag
 such problems.
 
-The {math}`s`-positions of the elements are calculated when needed for superposition and at
-the end of lattice expansion. The steps used for lattice expansion are:
+The steps used for lattice expansion are:
 
 * Start with the root PALS file and construct an information tree that contains all the data from
 any [`include`](#s:includefiles) and [`load`](#s:load) files.
