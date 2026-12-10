@@ -280,6 +280,7 @@ dimensional and so is small enough to be kept in the PALS file itself.
 This representation is appropriate for a static magnetic field in a region free of current and of
 magnetized material. In such a region the field derives from a scalar potential
 {math}`V` satisfying {math}`\nabla^2 V = 0`, with {math}`{\bf B} = -\nabla V`.
+The `harmonic` component of a `GENERALIZED_GRADIENT` source must therefore be zero.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.expansion)=
@@ -312,9 +313,10 @@ uniform. Their units are those of `BnN` and `BsN`, that is `[T/m^N]`, and the un
 
 Each {math}`k` in Eq. [](#gengradpot) is the next term of the expansion of the field in the
 transverse distance from the reference curve, and the {math}`k`-th term requires the
-{math}`2k`-th derivative of the generalized gradient. Truncating the sum over {math}`k` gives a
-field that satisfies Maxwell's equations through the corresponding order in the transverse
-distance.
+{math}`2k`-th derivative of the generalized gradient. Truncating the sum over {math}`k` in
+Eq. [](#gengradpot) gives a potential that still satisfies Laplace's equation through the
+corresponding order in the transverse distance, so that the field derived from the truncated
+potential satisfies Maxwell's equations to that order.
 
 The field follows from {math}`{\bf B} = -\nabla V`. With {math}`m = N+1` and
 ```{math}
@@ -350,12 +352,13 @@ with {math}`B_\theta = 0`. The {math}`k = 0` terms are {math}`B_z = b_{sol}(z)` 
 {math}`b_{sol}` reduces to the `Bsol` component of [`SolenoidP`](#s:solenoid.params) where the
 field is longitudinally uniform. Its units are `[T]`.
 
-The expansion is given in the coordinate system selected by the
-[`field_geometry`](#s:field.common) component. For an element whose reference curve is curved, the
-`VERTICALLY_PURE` and `HORIZONTALLY_PURE` settings select the definition of a multipole in a
-curved geometry that is documented in the
-[Exact Multipole Fields in a Bend](#s:bend.multipoles) chapter.
-Eqs. [](#gengradpot) through [](#gengradsol) are written for a straight geometry. A tilt of the
+Eqs. [](#gengradpot) through [](#gengradsol) hold in straight, Cartesian coordinates and do not
+satisfy Laplace's equation in the curvilinear coordinates of a curved reference curve.
+For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
+of a `GENERALIZED_GRADIENT` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
+`EXIT_COORDS`, and the {math}`z` axis of the expansion is the straight longitudinal axis that
+the setting selects. A generalized gradient expansion in curvilinear coordinates is not part of
+this standard. A tilt of the
 expansion as a whole is represented by the `z_rot` component of the source's
 [`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
 
@@ -402,13 +405,21 @@ The `derivatives` component is a list with one entry per table point, each entry
 point. The derivatives are given rather than computed from the tabulated values of
 {math}`b_N` since numerical differentiation of a table amplifies the noise of the data, and the
 higher derivatives are what set the accuracy of the field away from the reference curve.
-The expansion includes every term of Eqs. [](#gengradfield) and [](#gengradsol) whose required
-derivative index is at most `n_deriv_max`.
+The term {math}`k` of Eq. [](#gengradpot) needs derivatives through index {math}`2k+1`, the odd
+derivative entering through {math}`B_z` for the multipole terms and through {math}`B_r` for the
+axisymmetric term. The expansion includes, for all field components alike, the terms
+{math}`k = 0` through {math}`k_{max} = (\text{n\_deriv\_max} - 1)/2`. Truncating every component
+at the same {math}`k` keeps the field the gradient of a single truncated potential. A field built
+from more terms in some components than in others is not curl free. `n_deriv_max` must therefore
+be odd.
 
-Since the `terms` list can be long, it is often convenient to keep it in a separate file using an
-[`include`](#s:includefiles).
+Since the `derivatives` lists can be long, it is often convenient to keep them in a separate file
+using an [`include`](#s:includefiles). An included file is inserted verbatim at the point of the
+`include`, so in the example below the file `q01w-gengrad.subpals.yaml` holds the
+`derivatives:` key and its list.
 
-Example of a quadrupole whose field is given through the second term of the expansion:
+Example of a quadrupole whose field is given through the second term of the expansion, that is
+through {math}`k = 1`:
 ```{code} yaml
 q01w:
   kind: Quadrupole
