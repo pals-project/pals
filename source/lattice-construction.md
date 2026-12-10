@@ -46,6 +46,15 @@ That is, the definitions
 of any sublines are substituted into the branch and if the sublines have sublines, this process
 is repeated until there are no sublines left.
 
+Branch expansion includes [line item placement](#s:placement). The last step of branch
+expansion is [superposition](#s:superposition) specified by any `superimpose` constructs
+in the `facility` list. Where placement or superposition positions an element other than with its
+entrance end at the exit end of the preceding element, the parser records the position of the element
+in its [`PlacementP`](#s:placement.params) parameter group.
+
+The {math}`s`-positions of the elements are calculated when needed for superposition or any
+other calculation.
+
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
 if a subline contains a `BeginningEle`
@@ -55,9 +64,14 @@ branch and `ForkP.propagate_reference` of the fork element is `true`. In this ca
 element is not needed to set the beginning reference parameters of the branch but the first element
 must be an element that can be pointed to by a `Fork` element (see [](#s:forking)).
 
-After a branch is expanded, a PALS compliant parser will place a `Placeholder` element at the
+A PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`.
+This element will be called `branch_end`. This element exists before any superpositions so that
+a superposition can reference this element. If a superimposed element has its downstream end
+extending past the extent of the branch, the `branch_end` element is repositioned to the new end
+of the branch. That is, the `branch_end` element is always at the end of the branch list of 
+elements, and its `PlacementP` is set so that its base element is the element whose exit end
+has the largest {math}`s`-position, with `from_point` set to `EXIT_END` and an `offset` of zero.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
 their `multipass_index` (see [](#c:multipass)).
@@ -66,10 +80,21 @@ In any region of a `Branch` where the elements are not directionally reversed,
 a PALS-compliant parser will order the elements in the branch list such that
 the longitudinal positions at their upstream ends are in increasing {math}`s`-position.
 Since element lengths vary from element to element, the downstream {math}`s`-positions may
-not be ordered.
+not be ordered. 
+
+If two elements have the same upstream {math}`s`-position but differing lengths,
+the element with the smaller length will be first in the `Branch` list so that the downstream
+{math}`s`-positions of these two elements are in increasing {math}`s`. If the two elements
+have the same length, the order in the `Branch` list will, if there is no superposition involved,
+preserve the order from the elements as listed in the `BeamLine` from which the `Branch` is constructed. 
+The order if there is superposition involved is detailed in the [](#s:superposition) section.
 
 For a region where the elements are directionally
 reversed, the downstream ends of the elements will be ordered in increasing {math}`s`-position.
+If two elements in such a region have the same downstream {math}`s`-position but differing lengths,
+the element with the larger length will be first in the `Branch` list so that the upstream
+{math}`s`-positions of these two elements are in increasing {math}`s`. If the two elements
+have the same length, the ordering is as for a region that is not reversed.
 This mandate on element ordering ensures that the order of elements in a directionally reversed
 `BeamLine` is always the reverse of the order of elements in the non-reversed `BeamLine`.
 
@@ -90,9 +115,10 @@ The steps used for lattice expansion are:
 any [`include`](#s:includefiles) and [`load`](#s:load) files.
 This is the base tree for the lattice expansion.
 
-* Go through the `facility` list in order and node-by-node evaluate any expressions and execute any `set` commands.
+* Go through the `facility` list in order and evaluate any expressions and execute any `set` commands.
 There is no distinction here between delayed evaluation and immediate evaluation [expressions](#s:expressions). 
-Both are evaluated. Controllers are ignored here.
+Both are evaluated. Controllers are ignored here. Any `superimpose` nodes are not applied here
+but are applied at the end of [branch expansion](#s:branch.expand).
 
   Set commands can only act on the parameters that have been defined up to that point in the 
   `facility` list. For example:
@@ -145,14 +171,24 @@ and this process is repeated until there are no new branches to be created.
 
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
-has been set), floor positions, and s-positions.
+has been set), and floor positions.
+
+* Using the `post_expansion` list, node-by-node from the list beginning, 
+evaluate any expressions and execute any `set` commands, and superimpose elements.
+Controllers are ignored here.
+
+* Remove all `Placeholder` elements from the branches except the `branch_end` elements.
+This is done after the `post_expansion` list is processed so that a `Placeholder` can be used
+as the `placement.base_item` of a superposition in either list. When a `Placeholder` is removed,
+any element whose base element is the `Placeholder` is given the `base_item` and `from_point`
+of the [`PlacementP`](#s:placement.params) of the `Placeholder`, and its `offset` is increased
+by the `offset` of the `Placeholder`. Since a `Placeholder` has zero length,
+the {math}`s`-positions of the remaining elements do not change.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
-elements under the `girders` node.
-
-* Using the `post_expansion` list, node-by-node from the list beginning, 
-evaluate any expressions and execute any `set` commands. Controllers are ignored here.
+elements under the `girders` node. This is done after the `post_expansion` list is processed
+so that elements superimposed during post expansion can be supported by a `Girder`.
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.

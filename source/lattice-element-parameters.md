@@ -45,7 +45,9 @@ These element parameters are:
                         #   the element in the branch curvilinear coordinate system. 
 ```
 The `s_position` is generally an [output parameter](#s:io.params) except for the beginning element of a branch where
-it is an input parameter.
+it is an input parameter. The position of an element relative to other elements is recorded in its
+[`PlacementP`](#s:placement.params) parameter group. Elements that have no `s_position`, such as
+`Girder` and `Feedback` elements, have no `PlacementP` group.
 
 Example:
 ```{code} yaml
