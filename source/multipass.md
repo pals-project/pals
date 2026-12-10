@@ -57,7 +57,8 @@ The ERL may then be constructed like:
 - linac_line:
     kind: BeamLine
     multipass: true
-    E_tot_ref: 1.7e9
+    multipass_ref:
+      E_tot: 1.7e9    # Reference for converting normalized strengths.
     line:
       - cavityA
       - cavityA
@@ -112,17 +113,25 @@ linac_line, erl_line
 ```
 and `linac_line` is the {math}`L_m` line (*first* line in the chain that is marked as `multipass`) for both.
 
-A reference momentum may be set for a multipass `BeamLine`. It is given with either the
-`pc_ref` or the `E_tot_ref` [component](#s:beamline.components) of the line, and it is an error
-to set both. This reference is used to convert normalized strengths, such as
+A reference may be set for a multipass `BeamLine` with the `multipass_ref`
+[component](#s:beamline.components) of the line. The reference consists of a reference species
+and a reference momentum. The momentum is given with either `multipass_ref.pc` or
+`multipass_ref.E_tot`, and it is an error to set both. The species is needed since the
+conversion between normalized strengths and fields depends upon the species charge, and the
+conversion from `E_tot` to `pc` depends upon the species mass.
+This reference is used to convert normalized strengths, such as
 `MagneticMultipoleP.Kn1`, given in the definitions of the line's elements into the physical
 fields, such as `MagneticMultipoleP.Bn1`, that are shared by the elements of each physical element set.
 This reference has no other effect on the lattice. The reference set is for the upstream end
-of the line, and it can change from element to element if, for example, there are RF cavities
-in the line. For a given element, the reference is taken from the first line in the chain
-{math}`L_0`, {math}`L_1`, ... that is marked `multipass` and has `pc_ref` or `E_tot_ref` set.
-If no such line exists, the default is the reference computed during branch expansion for the
-first pass.
+of the line. Within the line it is propagated from element to element in the same way as during
+branch expansion, so it can change at elements such as an `RFCavity` or a `ReferenceChange`.
+For a given element, the reference is taken from the first line in the chain
+{math}`L_0`, {math}`L_1`, ... that is marked `multipass` and has `multipass_ref` set.
+If no such line exists, the default is the reference species and momentum computed during
+branch expansion for the element of the set with a `multipass_index` (see below) of 1.
+If `multipass_ref` is set but does not set the species, or sets neither `pc` nor `E_tot`,
+the part not set defaults to the reference species or `pc` computed during branch expansion at
+the upstream end of the instance of the line whose elements have a `multipass_index` of 1.
 
 The reference used for converting normalized strengths must be the same for all the elements
 of a physical element set. Any situation where this reference is ambiguous is an error. For example,
@@ -130,7 +139,8 @@ if the line that sets the reference contains two copies of the {math}`L_m` line 
 in between that changes the reference energy, the two copies of an element of the {math}`L_m` line
 get different references and this is an error. Similarly, it is an error if different lines in the
 chains of the elements of a set give different references, or if, when there is no such line, the
-first pass elements of a set that spans several branches have different references.
+elements of a set that spans several branches and have a `multipass_index` of 1 have different
+reference species or momenta.
 
 The elements of a physical element set share their physical fields. These include the
 magnetic and electric multipole fields, such as `MagneticMultipoleP.Bn1`, and bend fields, such as
@@ -139,8 +149,8 @@ if a quadrupole is in a multipass line, a [`set`](#s:set) of `Bn1` in the quadru
 element also changes `Bn1` in its first pass element. Normalized strengths, such as `MagneticMultipoleP.Kn1`, are not shared.
 They are computed from the shared field and the reference momentum of each element, so they
 will differ from pass to pass when the reference energy differs.
-Each element in the expanded lattice has its own reference momentum, independent of any
-reference set for a multipass `BeamLine`, and that reference momentum is the one used in
+Each element in the expanded lattice has its own reference species and momentum, independent of any
+reference set for a multipass `BeamLine`, and that reference is the one used in
 conversions for that element. For example, a `set` of `Kn1` in the quadrupole's second pass
 element is converted to `Bn1` using the reference momentum of the second pass element.
 
