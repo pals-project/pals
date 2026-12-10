@@ -361,6 +361,13 @@ element, that is to all components of the element's
 can be given different profiles. This is commonly needed since the multipole components of a
 magnet do not all fall off over the same distance. It is an error for two sources to apply to the
 same field component.
+
+  A [`Bend`](#s:bend) describes the fringe field of its dipole component with the
+[`edge1_int`](#s:bend.params) and `edge2_int` components of `BendP`. Where a `MULTIPOLE_PROFILE`
+source applies to the dipole component, that is to `MagneticMultipoleP.Kn0` or one of its
+equivalent forms, the profile describes the same fringe field. The values of `edge1_int` and
+`edge2_int` then follow from the profile through the integral that defines them, and it is an
+error for a value given in the lattice file to be inconsistent with the profile.
 %
 - **profile**
 
@@ -450,7 +457,7 @@ which is a requirement of some tracking algorithms.
 
   With `profile` set to `TABLE`, the profile is given by the `z` and `g` components, which are
 lists of equal length giving the profile value at a set of longitudinal positions measured from
-the origin of the field source. The positions must be in increasing order and need not be equally
+the `anchor` point. The positions must be in increasing order and need not be equally
 spaced. The profile is zero outside the range of `z`. The `entrance` and `exit` components are not
 used. How the profile is evaluated between the tabulated positions is not part of this standard.
 
