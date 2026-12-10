@@ -396,6 +396,14 @@ The coefficients {math}`e_{m,n}` have units of `[V m]` and the coefficients {mat
 units of `[T m^2]`, which are the units that make {math}`\widehat{\bf E}` come out in `[V/m]` and
 {math}`\widehat{\bf B}` in `[T]`.
 
+Eqs. [](#cylhelm) through [](#cylonaxis) hold in straight, cylindrical coordinates and do not
+satisfy Maxwell's equations in the curvilinear coordinates of a curved reference curve.
+For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
+of a `CYLINDRICAL_HARMONIC` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
+`EXIT_COORDS`, and the {math}`z` axis of the expansion is the straight longitudinal axis that
+the setting selects. A cylindrical harmonic expansion in curvilinear coordinates is not part of
+this standard.
+
 %---------------------------------------------------------------------------------------------------
 (s:field.cylindrical.components)=
 #### Components
