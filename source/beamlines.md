@@ -479,18 +479,17 @@ downstream positions, the order in which the two elements are in the `Branch` li
 by the setting of `place_after`. If `true`, the superimposed element is placed just after the
 `placement.base_item` element. If `false`, the superimposed element is placed just before the
 `placement.base_item` element. If the superimposed element has the same upstream and downstream
-positions as another element that is not the `placement.base_item` element, it is arbitrary
-which will come first in the `Branch` list.
+positions as other elements but not as the `placement.base_item` element, its order relative to
+those elements in the `Branch` list is arbitrary.
 Note: the [`branch_end`](#s:branch.expand) element will always be adjusted after a superposition to be at
 the end of the `Branch` so it is not possible to end up with any elements after the `branch_end` element.
 Similarly, the `BeginningEle` element is always the first element of the `Branch`, so a superimposed
 element is never placed before it, even if `placement.base_item` is the `BeginningEle` element
 and `place_after` is `false`.
 
-If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass) 
-element, the resulting superimposed elements are marked as multipass. The set of superimposed
-elements whose `placement.base_item` elements form a physical element set is itself a physical
-element set (see [](#c:multipass)).
+If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass)
+element, the resulting superimposed elements are marked as multipass. See [](#c:multipass) for how
+these elements form physical element sets and are assigned a `multipass_index`.
 
 Superposition can be used to position elements to physically overlap other elements.
 A common use case is to superimpose a `Marker` element in the middle of another element.
