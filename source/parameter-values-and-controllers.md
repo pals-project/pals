@@ -148,7 +148,10 @@ That is, the following is not valid:
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
 restriction that the definitions agree: their expressions are identical or give the same value.
-For example, `a: 2` and `a: 1 + 1` agree.
+For example, `a: 2` and `a: 1 + 1` agree. A later definition that agrees with an earlier one is
+not evaluated again, and the constant or variable keeps its first value. So two definitions of `v`
+as `random()` agree, since the expressions are identical, and `v` keeps the number drawn by the
+first.
 
 Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
 `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
@@ -474,11 +477,11 @@ is not a deferred expression, since a parameter may not both have a deferred exp
 controlled. Since controllers may be defined in any order, a PALS compliant parser checks for
 these errors after both the `facility` and `post_expansion` lists are processed.
 
-A `set` may also target a [controller](#s:controller) variable, using its
-`{controller-name}>{variable-name}` name. Such a `set` replaces the variable's initial value, and
-`PARAMETER` is the initial value being replaced. Since initial values are immediate expressions,
-the `set` value may not be a deferred expression. It is an error to set a controller variable that
-is controlled by an `ABSOLUTE` controller.
+A `set` may also target a single [controller](#s:controller) variable, named exactly by its
+`{controller-name}>{variable-name}` name, without wildcards. Such a `set` replaces the variable's
+initial value, and `PARAMETER` is the initial value being replaced. Since initial values are
+immediate expressions, the `set` value may not be a deferred expression. It is an error to set a
+controller variable that is controlled by an `ABSOLUTE` controller.
 
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
