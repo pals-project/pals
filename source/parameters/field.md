@@ -188,9 +188,9 @@ file, in the same way as for the normalized and length integrated multipole comp
 A [`MULTIPOLE_PROFILE`](#s:field.profile) source has no field of its own. It instead modulates
 the field of the parameters it applies to: the field of each such parameter is the
 longitudinally uniform, hard edge field of the second item above multiplied by the profile
-function {math}`g(z)` of the source. A parameter named by the `applies_to` component of a
-`MULTIPOLE_PROFILE` source therefore contributes {math}`g(z)` times its hard edge field in place
-of, and not in addition to, that field. This is a property of what the representation means and
+function {math}`g(z)` of the source. A parameter that a `MULTIPOLE_PROFILE` source applies to
+therefore contributes {math}`g(z)` times its hard edge field in place of, and not in addition to,
+that field. This is a property of what the representation means and
 not a choice about superposition. Counting such a parameter twice would give
 {math}`1 + g(z)` times its field, which is not a field that any element has.
 
@@ -317,16 +317,18 @@ Eq. [](#fieldprofile) does not include. Where the neglected components matter, u
 
 Since a `MULTIPOLE_PROFILE` source has no field of its own, only some of the
 [components common to all field sources](#s:field.common) apply to it:
-- `anchor` and `r_origin` locate the origin from which {math}`z` is measured. Since the profile
-depends on the longitudinal position only, `r_origin` must have the form `[0, 0, dz]`, and
-{math}`z` and `dz` are both measured along the reference curve of the element body coordinates.
+- `anchor` sets the point from which {math}`z` is measured. Since the profile depends on the
+longitudinal position only, {math}`z` is measured along the reference curve of the element body
+coordinates, starting at the `anchor` point. The profile is moved longitudinally with the
+`z_edge` values of the `entrance` and `exit` components.
 - `is_on` turns the profile on and off. With `is_on` set to `false` the parameters the source
 applies to give their hard edge field.
 
-The other common components, that is `field_geometry`,
-`BodyShiftP`, `field_scale`, `master_parameter`, `master_value`, `harmonic`, and `phase`, do not
-apply and must be left at their default values. In particular, there is no field of the source to
-scale with `field_scale` or `master_parameter`, and the profile is static. See the
+The other common components, that is `r_origin`, `field_geometry`, `BodyShiftP`, `field_scale`,
+`master_parameter`, `master_value`, `harmonic`, and `phase`, do not apply and must be left at
+their default values. In particular, `r_origin` is a Cartesian vector and so cannot follow a
+curved reference curve, there is no field of the source to scale with `field_scale` or
+`master_parameter`, and the profile is static. See the
 [Field Superposition](#s:field.superposition) section.
 %
 - **applies_to**
@@ -369,15 +371,15 @@ that rises at the entrance end and a function that falls at the exit end:
   g(z) = g_{ent}(z - z_{ent}) \cdot g_{exit}(z_{exit} - z)
   ```
 where {math}`z_{ent}` and {math}`z_{exit}` are the longitudinal positions of the entrance and exit
-edges of the field, measured from the origin of the field source, and each of the two functions
+edges of the field, measured from the `anchor` point, and each of the two functions
 goes to unity for a large positive argument and to zero for a large negative argument.
 The `entrance` and `exit` components give the parameters of the two functions:
   ```{code} yaml
   entrance:
-    z_edge: 0       # [m] Position of the entrance edge from the field origin.
+    z_edge: 0       # [m] Position of the entrance edge from the anchor point.
     C: [0, 8.3]     # Coefficients of the entrance function.
   exit:
-    z_edge: 0.6     # [m] Position of the exit edge from the field origin.
+    z_edge: 0.6     # [m] Position of the exit edge from the anchor point.
     C: [0, 8.3]     # Coefficients of the exit function.
   ```
 For the `POLYNOMIAL` setting, `entrance` and `exit` have in addition a `C_len` component, described
