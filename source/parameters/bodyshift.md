@@ -3,8 +3,7 @@
 
 Parameters describing the alignment of the physical element with respect to the element's nominal 
 position. The nominal position is set by the [branch coordinate system](#c:coords).
-This parameter group can be used to simulate positional errors. See section [](#s:lab.body.transform)
-for documentation on the body shift transformation equations.
+See section [](#s:lab.body.transform) for documentation on the body shift transformation equations.
 
 The exceptions to the above description come when an element has a `CoordinateSetP` parameter group.
 In this case, the shift is with respect to the coordinate system established by `CoordinateSetP`
@@ -26,6 +25,19 @@ BodyShiftP:
   y_rot: 0          # [rad] Rotation around y-axis
   z_rot: 0          # [rad] Rotation around z-axis
 ```
+
+The parameters of this group are for intentional shifts. Positional errors (misalignments) are
+specified using the [`ErrorP`](#s:error.params) subgroup. For example:
+```{code} yaml
+BodyShiftP:
+  x_offset: 0.01      # [m] Intentional offset.
+  ErrorP:
+    x_offset: 1.3e-4  # [m] Misalignment.
+    z_rot: -2.0e-4    # [rad] Misalignment.
+```
+Each error is added to the corresponding offset or rotation parameter before the shift transformation
+is calculated. `Fiducial` and `FloorShift` elements cannot have `BodyShiftP` errors since, for these
+elements, `BodyShiftP` affects the reference orbit.
 
 ```{figure} figures/straight-align.svg
 :width: 90%

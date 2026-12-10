@@ -1,0 +1,49 @@
+# Errors in the `ErrorP` subgroup of a parameter group. The actual value of a
+# parameter is the nominal value plus the error, so Kn1 of Qa1 is nominally
+# 0.375 and actually 0.3752. The sets under `post_expansion` give both copies
+# of Qa2 their own random field error and misalignment. The nominal values do
+# not change.
+#
+# From the ErrorP section of the standard.
+PALS:
+  facility:
+    - begin:
+        kind: BeginningEle
+        ReferenceP:
+          species_ref: "electron"
+          E_tot_ref: 1.0e9
+    - Qa1:
+        kind: Quadrupole
+        length: 0.5
+        MagneticMultipoleP:
+          Kn1: 0.375
+          ErrorP:
+            Kn1: 2.0e-4
+        BodyShiftP:
+          x_offset: 0.01
+          ErrorP:
+            x_offset: 1.3e-4
+    - Qa2:
+        kind: Quadrupole
+        length: 0.5
+        MagneticMultipoleP:
+          Kn1: -0.42
+    - main:
+        kind: BeamLine
+        line:
+          - begin
+          - Qa1
+          - Qa2:
+              repeat: 2
+    - lat1:
+        kind: Lattice
+        branches:
+          - main
+    - use: "lat1"
+  post_expansion:
+    - set:
+        parameter: Qa2>MagneticMultipoleP.ErrorP.Kn1
+        value: 1e-3 * random_gauss() * SELF>MagneticMultipoleP.Kn1
+    - set:
+        parameter: Qa2>BodyShiftP.ErrorP.x_offset
+        value: 1e-4 * random_gauss()

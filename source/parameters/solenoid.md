@@ -16,3 +16,5 @@ The conversion between the field and normalized components is
 ```
 with {math}`q` being the charge of the reference particle and {math}`P_0` being the 
 reference momentum.
+
+Both parameters in this group can have [errors](#s:error.params).

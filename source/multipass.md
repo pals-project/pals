@@ -124,6 +124,9 @@ both beams are passing through common elements can be a beam line that
 is marked multipass. In this case, physical element sets will all have two elements, one from each branch.
 Since the two elements of each set are in different branches, both have a `multipass_index` of 1.
 
+Since the elements of a physical element set represent the same physical element, they share any
+[errors](#s:error.params).
+
 It is important to note that the [floor](#s:floor) coordinates of the elements in a physical 
 element set are not constrained by the `multipass` construction to be the same. 
 It is up to the lattice designer to make
