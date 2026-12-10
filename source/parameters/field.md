@@ -280,14 +280,14 @@ is an algorithmic choice and a program specific setting for it belongs in
 (s:field.profile)=
 ### MULTIPOLE_PROFILE: Longitudinal Profile of the Multipole Parameters
 
-With `representation` set to `MULTIPOLE_PROFILE`, the field is the field of the element's
-multipole and solenoid parameters multiplied by a **profile function** {math}`g(z)` of the
-longitudinal position. This is the least expensive way to represent an element whose field is not
+With `representation` set to `MULTIPOLE_PROFILE`, the source has no field of its own. Instead the
+field of the element's multipole and solenoid parameters that the source applies to is multiplied
+by a **profile function** {math}`g(z)` of the longitudinal position. This is the least expensive way to represent an element whose field is not
 longitudinally uniform and it is the natural way to represent the field at the ends of an element,
 that is the "fringe field".
 
 Writing {math}`{\bf F}_{hard}` for the longitudinally uniform, hard edge field of the parameters
-that the source applies to, the field of the source is
+that the source applies to, the field that those parameters give in the presence of the source is
 ```{math}
 :label: fieldprofile
 {\bf F}(x, y, z) = g(z) \, {\bf F}_{hard}(x, y)
@@ -308,13 +308,26 @@ Eq. [](#fieldprofile) does not satisfy Maxwell's equations. A multipole coeffici
 with {math}`z` implies longitudinal field components that Eq. [](#fieldprofile) does not include.
 A `MULTIPOLE_PROFILE` source therefore specifies the longitudinal variation of the transverse
 multipole coefficients only, and a simulation program may add the longitudinal components that
-Maxwell's equations imply. Where the neglected components matter, use the
+Maxwell's equations imply. The same is true of a profile applied to the `Bsol` component of
+[`SolenoidP`](#s:solenoid.params): a longitudinal field that varies with {math}`z` implies a radial
+field, to lowest order {math}`B_r = -\frac{r}{2} \, g'(z) \, B_{sol}`, that
+Eq. [](#fieldprofile) does not include. Where the neglected components matter, use the
 [`GENERALIZED_GRADIENT`](#s:field.future) representation instead.
 ```
 
-The `master_parameter` component must not be set for a `MULTIPOLE_PROFILE` source since such a
-source has no field of its own to scale. See the [Field Superposition](#s:field.superposition)
-section.
+Since a `MULTIPOLE_PROFILE` source has no field of its own, only some of the
+[components common to all field sources](#s:field.common) apply to it:
+- `anchor` and the longitudinal component of `r_origin` locate the origin from which {math}`z`
+is measured. The longitudinal position {math}`z` is measured along the reference curve of the
+element body coordinates.
+- `is_on` turns the profile on and off. With `is_on` set to `false` the parameters the source
+applies to give their hard edge field.
+
+The other common components, that is the transverse components of `r_origin`, `field_geometry`,
+`BodyShiftP`, `field_scale`, `master_parameter`, `master_value`, `harmonic`, and `phase`, do not
+apply and must be left at their default values. In particular, there is no field of the source to
+scale with `field_scale` or `master_parameter`, and the profile is static. See the
+[Field Superposition](#s:field.superposition) section.
 %
 - **applies_to**
 
@@ -337,7 +350,7 @@ same parameter.
 
   The `profile` component selects the profile function. Possible settings are:
   ```{code} yaml
-  HARD_EDGE   # Unity within the element and zero outside. The default behavior without a FieldP group.
+  HARD_EDGE   # Unity between the entrance and exit edges and zero outside.
   ENGE        # Enge function at each end.
   TANH        # Hyperbolic tangent at each end.
   POLYNOMIAL  # Polynomial in z at each end.
@@ -362,9 +375,13 @@ The `entrance` and `exit` components give the parameters of the two functions:
     z_edge: 0.6     # [m] Position of the exit edge from the field origin.
     C: [0, 8.3]     # Coefficients of the exit function.
   ```
-If `entrance` or `exit` is not given, the corresponding end is hard edged, that is the function
-for that end is unity inside the element and zero outside. The default `z_edge` values are the
-longitudinal positions of the element's entrance and exit faces.
+For the `POLYNOMIAL` setting, `entrance` and `exit` have in addition a `C_len` component, described
+below. For all of the settings, `z_edge` is the position of the midpoint of the transition at that
+end, and with `HARD_EDGE` it is the position of the step. The `HARD_EDGE` setting uses `z_edge`
+only. With the default `z_edge` values, the longitudinal positions of the element's entrance and
+exit faces, `HARD_EDGE` gives the same field as an element without a `MULTIPOLE_PROFILE` source.
+If `entrance` or `exit` is not given, the corresponding end is hard edged with the step at the
+default `z_edge` position.
 %
 - **ENGE profile**
 
@@ -400,13 +417,14 @@ the single coefficient of the `C` component.
   ```{math}
   :label: fieldpoly
   g_{end}(s) = \begin{cases}
-    0 & s < 0 \\
-    C_0 + C_1 \, s + C_2 \, s^2 + \ldots & 0 \le s \le C_{len} \\
-    1 & s > C_{len}
+    0 & s < -C_{len}/2 \\
+    C_0 + C_1 \, s + C_2 \, s^2 + \ldots & -C_{len}/2 \le s \le C_{len}/2 \\
+    1 & s > C_{len}/2
   \end{cases}
   ```
-where the length {math}`C_{len}` of the transition region is given by an additional `C_len`
-component of the `entrance` and `exit` structures. The coefficients are not checked for
+where the length {math}`C_{len}` of the transition region is given by the `C_len` component of
+the `entrance` and `exit` structures. The transition region is centered on `z_edge`, as for the
+other settings. The coefficients are not checked for
 continuity at the ends of the transition region. A polynomial profile is used where the field
 is to be represented over a finite interval with a series whose derivatives are all finite,
 which is a requirement of some tracking algorithms.
