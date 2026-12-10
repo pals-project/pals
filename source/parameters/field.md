@@ -412,13 +412,16 @@ point. The derivatives are given rather than computed from the tabulated values 
 higher derivatives are what set the accuracy of the field away from the reference curve.
 A multipole term {math}`k` of Eq. [](#gengradfield) needs derivatives through index
 {math}`2k+1`, the odd derivative entering through {math}`B_z`. An axisymmetric term {math}`k` of
-Eq. [](#gengradsol) needs derivatives through index {math}`2k` only. The expansion includes, for
-all field components alike, the terms {math}`k = 0` through
-{math}`k_{max} = (\text{n\_deriv\_max} - 1)/2`. For an `AXISYMMETRIC` entry the highest
-derivative, index `n_deriv_max`, is then not used. Truncating every component
-at the same {math}`k` keeps the field the gradient of a single truncated potential. A field built
-from more terms in some components than in others is not curl free. `n_deriv_max` must therefore
-be odd.
+Eq. [](#gengradsol) needs derivatives through index {math}`2k` only. The expansion of an entry
+includes every term whose derivatives are supplied, that is the terms {math}`k = 0` through
+{math}`k_{max}`, with {math}`k_{max} = \lfloor (\text{n\_deriv\_max} - 1)/2 \rfloor` for a
+`NORMAL` or `SKEW` entry and {math}`k_{max} = \lfloor \text{n\_deriv\_max}/2 \rfloor` for an
+`AXISYMMETRIC` entry. All of the field components of an entry are truncated at the same
+{math}`k`, which keeps the field of the entry the gradient of a truncated potential. A field built
+from more terms in one field component than in another is not curl free. Since the field of each
+entry is the gradient of a potential of its own, different entries may be truncated at different
+{math}`k`. A `NORMAL` or `SKEW` entry needs at least the first derivative, so `n_deriv_max` must
+be at least 1 if the `terms` list has such an entry.
 
 Since the `derivatives` lists can be long, it is often convenient to keep them in a separate file
 using an [`include`](#s:includefiles). An included file is inserted verbatim at the point of the
