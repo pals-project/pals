@@ -371,7 +371,8 @@ Eqs. [](#gengradpot) through [](#gengradsol) hold in straight, Cartesian coordin
 satisfy Laplace's equation in the curvilinear coordinates of a curved reference curve.
 For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
 of a `GENERALIZED_GRADIENT` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
-`EXIT_COORDS`, and the {math}`z` axis of the expansion is the straight longitudinal axis that
+`EXIT_COORDS`. The axis of the expansion, {math}`r = 0`, is then the straight longitudinal axis
+of the field source, which passes through the origin of the field source in the direction that
 the setting selects. A generalized gradient expansion in curvilinear coordinates is not part of
 this standard. A tilt of the expansion as a whole is represented by the `z_rot` component of the
 source's [`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
