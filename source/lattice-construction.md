@@ -151,8 +151,8 @@ in the next step.
 
 * After the reference parameters of all branches have been calculated, for the elements of
 each multipass physical element set, check that the multipass reference is not ambiguous,
-convert the normalized strengths given in element definitions to the shared fields using the
-multipass reference, and then calculate the normalized strengths of each element from the
+convert the normalized strengths set before this step (in element definitions or by
+`Controllers`) to the shared fields using the multipass reference, and then calculate the normalized strengths of each element from the
 shared fields using the element's own reference. This is done after all branches are calculated
 since a multipass reference may depend upon the reference of an element in another branch.
 

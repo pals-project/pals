@@ -171,7 +171,7 @@ so they will differ from pass to pass when the reference energy differs.
 Each element in the expanded lattice has its own reference species and momentum, independent of any
 reference set for a multipass `BeamLine`, and that reference is the one used in
 conversions for that element. For example, a `set` of `Kn1` in the quadrupole's second pass
-element is converted to `Bn1` using the reference momentum of the second pass element.
+element is converted to `Bn1` using the reference species and momentum of the second pass element.
 
 During branch expansion, a PALS compliant parser marks each element of a physical element set
 with a `multipass_index` component. The elements of a set are grouped by branch, and within each
