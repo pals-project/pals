@@ -274,7 +274,8 @@ With `representation` set to `GENERALIZED_GRADIENT`, the field is given by the m
 coefficients of the element as functions of the longitudinal position {math}`z`, together with as
 many of their {math}`z` derivatives as are needed to reconstruct the field away from the
 reference curve. Unlike a longitudinal profile applied to the multipole parameters, this
-representation satisfies Maxwell's equations. Unlike a field tabulated on a grid, the data is one
+representation satisfies Maxwell's equations within the tabulated range, to the order at which
+the expansion is truncated. Unlike a field tabulated on a grid, the data is one
 dimensional and so is small enough to be kept in the PALS file itself.
 
 This representation is appropriate for a static magnetic field in a region free of current and of
@@ -343,12 +344,17 @@ reference curve, the axisymmetric field is
 ```{math}
 :label: gengradsol
 \begin{align}
-B_z &= \sum_{k} \frac{(-1)^k}{4^k \, (k!)^2} \, r^{2k} \, b_{sol}^{(2k)}(z) \\
-B_r &= -\sum_{k} \frac{(-1)^k}{4^k \, k! \, (k+1)!} \, \frac{r^{2k+1}}{2} \, b_{sol}^{(2k+1)}(z)
+B_z &= \sum_{k \ge 0} \beta_k \, r^{2k} \, b_{sol}^{(2k)}(z) \\
+B_r &= \sum_{k \ge 1} \beta_k \, 2k \, r^{2k-1} \, b_{sol}^{(2k-1)}(z),
+  \qquad \beta_k = \frac{(-1)^k}{4^k \, (k!)^2}
 \end{align}
 ```
-with {math}`B_\theta = 0`. The {math}`k = 0` terms are {math}`B_z = b_{sol}(z)` and
-{math}`B_r = -\frac{r}{2} b_{sol}'(z)`, which is the familiar lowest order solenoid field, and
+with {math}`B_\theta = 0`. This is the field {math}`{\bf B} = -\nabla V_0` of the potential
+{math}`V_0 = -\sum_k \beta_k \, r^{2k} \, G^{(2k)}(z)` with {math}`G' = b_{sol}`, and the index
+{math}`k` labels the same term of {math}`V_0` in both components. The {math}`k = 0` term is
+{math}`B_z = b_{sol}(z)` and the {math}`k = 1` term is
+{math}`B_z = -\frac{r^2}{4} b_{sol}''(z)`, {math}`B_r = -\frac{r}{2} b_{sol}'(z)`. The
+{math}`B_r` of the {math}`k = 1` term is the familiar lowest order radial field of a solenoid, and
 {math}`b_{sol}` reduces to the `Bsol` component of [`SolenoidP`](#s:solenoid.params) where the
 field is longitudinally uniform. Its units are `[T]`.
 
@@ -358,9 +364,8 @@ For an element whose reference curve is curved, the [`field_geometry`](#s:field.
 of a `GENERALIZED_GRADIENT` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
 `EXIT_COORDS`, and the {math}`z` axis of the expansion is the straight longitudinal axis that
 the setting selects. A generalized gradient expansion in curvilinear coordinates is not part of
-this standard. A tilt of the
-expansion as a whole is represented by the `z_rot` component of the source's
-[`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
+this standard. A tilt of the expansion as a whole is represented by the `z_rot` component of the
+source's [`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.components)=
@@ -405,10 +410,12 @@ The `derivatives` component is a list with one entry per table point, each entry
 point. The derivatives are given rather than computed from the tabulated values of
 {math}`b_N` since numerical differentiation of a table amplifies the noise of the data, and the
 higher derivatives are what set the accuracy of the field away from the reference curve.
-The term {math}`k` of Eq. [](#gengradpot) needs derivatives through index {math}`2k+1`, the odd
-derivative entering through {math}`B_z` for the multipole terms and through {math}`B_r` for the
-axisymmetric term. The expansion includes, for all field components alike, the terms
-{math}`k = 0` through {math}`k_{max} = (\text{n\_deriv\_max} - 1)/2`. Truncating every component
+A multipole term {math}`k` of Eq. [](#gengradfield) needs derivatives through index
+{math}`2k+1`, the odd derivative entering through {math}`B_z`. An axisymmetric term {math}`k` of
+Eq. [](#gengradsol) needs derivatives through index {math}`2k` only. The expansion includes, for
+all field components alike, the terms {math}`k = 0` through
+{math}`k_{max} = (\text{n\_deriv\_max} - 1)/2`. For an `AXISYMMETRIC` entry the highest
+derivative, index `n_deriv_max`, is then not used. Truncating every component
 at the same {math}`k` keeps the field the gradient of a single truncated potential. A field built
 from more terms in some components than in others is not curl free. `n_deriv_max` must therefore
 be odd.
