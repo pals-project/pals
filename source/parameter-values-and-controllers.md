@@ -101,6 +101,8 @@ PALS:
         value: 37
     ...
 ```
+A [deferred expression](#s:expressions) may not be used to define a constant but
+may be used for a variable.
 
 For a set of constants or variables that only have values, an alternative compact form
 is to use a `constants` or `variables` list. Each item of
@@ -145,7 +147,13 @@ That is, the following is not valid:
 ```
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
-restriction that the value is always the same.
+restriction that the definitions agree. Two immediate definitions agree if their expressions are
+identical or give the same value. Two deferred definitions agree only if their expressions are
+identical. An immediate definition and a deferred definition never agree. For example, `a: 2` and
+`a: 1 + 1` agree, while `b: expr(c)` and `b: expr(d)` do not, even if `c` and `d` have the same
+value. A later definition that agrees with an earlier one does not change the value: the constant
+or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
+expressions are identical, and `v` keeps the number drawn by the first.
 
 Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
 `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
@@ -185,6 +193,8 @@ mass_of(A)               # Mass of particle A
 charge_of(A)             # Charge, in units of the elementary charge, of particle A 
 anomalous_moment_of(A)   # Anomalous magnetic moment of particle A
 ```
+`expr(...)` is not a function. It marks a deferred expression (see [](#s:expressions)).
+
 The random number functions `random()`, `random_gauss()`, and `random_gauss(sig_cut)` draw from
 a random number sequence whose starting point can be set with a
 [`random_seed` statement](#s:random.seed).
@@ -220,13 +230,22 @@ With a given seed, a given PALS compliant parser will produce the same results e
 Different parsers need not produce the same random numbers for the same seed, so results
 will generally vary from parser to parser.
 
+Random number functions may only be used in [immediate expressions](#s:expressions).
+It is an error to use one in a deferred expression, including a controller `expression` and a
+deferred `set` value. A deferred expression may use a variable whose immediate value was drawn
+with a random number function, since that variable keeps the number drawn. Example:
+```{code} yaml
+- variables:
+    - err: 1e-4 * random_gauss()        # OK. Immediate. Drawn once.
+    - k1: expr(0.3 * (1 + err))         # OK. Uses the number err drew.
+    - k2: expr(0.3 * random_gauss())    # Error! Random number function in a deferred expression.
+```
+
 Each evaluation of a random number function, `random()`, `random_gauss()`, or
-`random_gauss(sig_cut)`, draws a new number. Thus:
-- A [delayed expression](#s:expressions) (one wrapped in `expr(...)`) that uses a random number
-  function draws a new number every time the expression is evaluated.
-- A [`set`](#s:set) whose `parameter` matches many parameters draws a separate number for each
-  parameter. For example, a `set` of `q.*>MagneticMultipoleP.Kn1L` with a value of
-  `PARAMETER * (1 + 1e-4*random_gauss())` gives each matched element its own random error.
+`random_gauss(sig_cut)`, draws a new number. For example, a [`set`](#s:set) whose `parameter`
+matches many parameters draws a separate number for each parameter: a `set` of
+`q.*>MagneticMultipoleP.Kn1L` with a value of `PARAMETER * (1 + 1e-4*random_gauss())` gives each
+matched element its own random error.
 
 %---------------------------------------------------------------------------------------------------
 (s:expressions)=
@@ -237,6 +256,112 @@ The expressions can involve the functions listed in the [Functions](#s:functions
 and the PALS defined constants and the user defined constants and variables documented in the
 [Constants and Variables](#s:constants) section.
 [Lattice element parameter](#s:parameter.matching) values can also be incorporated.
+
+The operators, from lowest to highest precedence, are:
+```{code} text
++  -        # Binary addition and subtraction. Left associative.
+*  /        # Binary multiplication and division. Left associative.
++  -        # Unary plus and minus. Prefix.
+^           # Exponentiation. Right associative. The right operand may be a unary expression.
+f(...)      # Function call.
+```
+Parentheses `( )` can be used for grouping. A function call binds as tightly as a parenthesized
+group, so `sin(x)^2` is `(sin(x))^2`. Exponentiation is right associative so
+`2^3^2` is `2^(3^2)` = 512. Unary minus binds less tightly than exponentiation so `-2^2` is
+`-(2^2)` = -4, and the exponent may itself carry a sign: `2^-1` = 0.5.
+A unary operator may directly follow a binary operator, so `a * -b` is `a * (-b)`.
+Since the right operand of `^` is a unary expression, `2^-1^2` is `2^(-(1^2))` = 0.5.
+Numbers may be written in integer, decimal, or exponential form (`3`, `0.45`, `3.75e7`).
+Example:
+```{code} yaml
+- a_var: 3.75e7 / c_light^2
+```
+
+Expressions can be divided into two categories called "deferred" and "immediate". 
+Immediate expressions are expressions that are evaluated once during [lattice expansion](#s:lattice.expand).
+Deferred expressions can be evaluated multiple times as conditions change after a lattice has
+been read in. Deferred expressions are denoted by wrapping the expression using
+`expr(...)`. The wrapper only marks an expression as deferred, which affects *when* the
+expression is evaluated, not *how*: at any given evaluation, `expr(a + b)` gives the same value as `a + b`. 
+The `expr` wrapper, if used, must enclose the entire expression. 
+For example, `2 * expr(a + b)` is invalid. Example:
+```{code} yaml
+MagneticMultipoleP:
+  Kn1: expr(3.74 * a_var)    # Evaluates the same as: Kn1: 3.74 * a_var
+```
+Expressions that are not wrapped using `expr(...)` are immediate expressions with the exception
+that the `expression` components of a [controller](#s:controller) are automatically deferred expressions.
+Random number functions may not be used in a deferred expression (see [](#s:random.seed)).
+
+An immediate expression is evaluated only once even if it uses a variable whose value later changes. 
+Example:
+```{code} yaml
+- variables:
+    - var_a: 0.3                    # May be varied after the lattice is read in.
+    - var_b: 2 * var_a              # Immediate. Keeps the value var_a has when var_b is evaluated.
+    - var_c: expr(2 * var_a)        # Deferred. Follows any later change of var_a.
+```
+Similarly, while a constant may not be defined with a deferred expression, the expression
+defining a constant may use a variable that is defined with a deferred expression.
+The constant's value is then fixed by the value that variable has when the constant is evaluated.
+
+The names in an immediate expression are matched when the expression is evaluated during the
+in-order walk of the `facility` list (see [](#s:lattice.expand)). A constant, variable, or element
+parameter that an immediate expression names must be defined earlier in the walk, where items of a
+`constants` or `variables` list are taken in list order. A forward reference is an error, even if
+the construct named is itself defined with a deferred expression. Example:
+```{code} yaml
+- variables:
+    - var_a: 2 * var_b              # Error! var_b is defined later.
+    - var_b: 0.3
+```
+The same holds within the `post_expansion` list.
+
+Deferred expressions are evaluated lazily during [lattice expansion](#s:lattice.expand).
+That is, a deferred expression is evaluated when its value is needed, for example by an immediate
+expression, and all deferred expressions are evaluated at the end of lattice expansion.
+A deferred expression may therefore name a construct that is defined later than it is.
+It is only an error if the deferred expression is evaluated before that construct has been defined.
+Example:
+```{code} yaml
+- variables:
+    - var_a: expr(2 * var_b)        # OK. var_b is defined by the time var_a is needed.
+    - var_b: 0.3
+    - var_c: 3 * var_a              # Immediate. Evaluates var_a which evaluates var_b. var_c = 1.8
+    - var_d: expr(var_e)            # OK as long as nothing needs var_d before var_e is defined.
+    - var_f: var_d                  # Error! Evaluating var_d needs var_e which is not yet defined.
+    - var_e: 0.7
+```
+
+The names in a deferred expression are matched each time the expression is evaluated, and an
+evaluation during the walk of the `facility` or `post_expansion` list sees the lattice as it
+stands at that point in the walk. So a later `set` of a parameter used by a deferred expression does not
+change the value of an immediate expression that was already evaluated using that deferred expression.
+Similarly, an element name matches the element definition before branch expansion and the elements of the
+expanded lattice after (see [](#s:element.matching)). A deferred expression that
+names an element may therefore have a different value when evaluated during the
+`facility` walk than when evaluated at the end of lattice expansion.
+After branch expansion, if an element name in an expression matches multiple elements, all
+the matched elements must have the same value for the referenced parameter. Otherwise it is
+an error.
+
+Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
+`Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
+
+In the value of an element parameter, `SELF` names the element holding that value, so
+`SELF>length` is that element's length. Example:
+```{code} yaml
+- q1:
+    kind: Quadrupole
+    length: 0.5
+    MagneticMultipoleP:
+      Kn1L: expr(0.3 * SELF>length)
+```
+In a deferred expression, `SELF` is matched each time the expression is evaluated, like any other
+name. After [branch expansion](#s:branch.expand), each element of the expanded lattice that holds
+the expression is its own `SELF`. `SELF` may not be used where there is no element, such as in the
+value of a constant, a variable, or a [controller](#s:controller). In a [`set`](#s:set) value,
+`SELF` is the element whose parameter is being set.
 
 %---------------------------------------------------------------------------------------------------
 (s:io.params)=
@@ -349,7 +474,16 @@ Note: Pattern matching is not supported in the `value` expression.
 It is an error for a `set` to target a parameter that is controlled by an `ABSOLUTE`
 [controller](#s:controller), or a parameter that is interdependent with a controlled parameter.
 For example, if `Ks2L` is controlled, a `set` of `Ks2`, `Bs2`, or `Bs2L` is an error.
-A `set` of a parameter controlled by `RELATIVE` controllers is allowed.
+A `set` of a parameter controlled by `RELATIVE` controllers is allowed as long as the set value
+is not a deferred expression, since a parameter may not both have a deferred expression and be
+controlled. Since controllers may be defined in any order, a PALS compliant parser checks for
+these errors after both the `facility` and `post_expansion` lists are processed.
+
+A `set` may also target a single [controller](#s:controller) variable, named exactly by its
+`{controller-name}>{variable-name}` name, without wildcards. Such a `set` replaces the variable's
+initial value, and `PARAMETER` is the initial value being replaced. Since initial values are
+immediate expressions, the `set` value may not be a deferred expression. It is an error to set a
+controller variable that is controlled by an `ABSOLUTE` controller.
 
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
@@ -358,6 +492,28 @@ For sets that only have a value, an alternative compact form has the syntax:
     - param2: value2
     ...
 ```
+
+Deferred expressions may be used as `set` values. Such a value may not use `PARAMETER`, since the
+parameter would then be defined in terms of itself, which would create an endless evaluation loop.
+Example:
+```{code} yaml
+- set:
+    parameter: B1>BendP.e1
+    value: expr(2*PARAMETER)    # Error! Endless loop.
+```
+A deferred `set` value may use `SELF`. The value is stored on each parameter the `set` matches,
+so `SELF` is the element holding it, matched each time the value is evaluated
+(see [](#s:expressions)). Example:
+```{code} yaml
+- set:
+    parameter: Q.*>MagneticMultipoleP.Kn1L
+    value: expr(0.3 * SELF>length)    # Each matched element uses its own length.
+```
+
+A `set` replaces the existing value of a parameter with the `set` value.
+This is true whether the existing value is an immediate or a deferred expression, and
+whether the `set` value is an immediate or a deferred expression, subject to the restrictions
+on controlled parameters above.
 
 %---------------------------------------------------------------------------------------------------
 (s:controller)=
@@ -401,13 +557,21 @@ component of all elements whose name begins with `Qa`, and the associated expres
 is `0.075*sin(cur1) + 0.3*cur2`.
 
 All variable names in the `variables` list must be unique.
-Initial values for controller variables may be equations. These equations and the equations
-used for `expression`s are not allowed
-to contain lattice parameters nor variables as this could greatly complicate the problem of 
-evaluation order.
+Initial values for controller variables may be expressions. These are
+[immediate expressions](#s:expressions), evaluated when the controller is reached in the
+in-order walk of the `facility` or `post_expansion` list that it is in (see [](#s:lattice.expand)).
+Like any immediate expression, an initial value may only name constants, variables, and
+parameters defined earlier in the walk. The controller's own variables are the exception: an
+initial value may use the controller's other variables, whatever order they are listed in,
+as long as there is no circular dependency.
+So the order in which controllers are defined matters for initial values, even though it does not
+matter for controller evaluation.
+Wrapping an initial value with `expr(...)` is an error.
 
-Note: All controller `expression`s are considered to be ["delayed evaluation"](#s:expressions)
+Note: All controller `expression`s are implicitly considered to be ["deferred evaluation"](#s:expressions)
 as it does not make sense for these expressions to be considered immediate.
+Wrapping the expression with `expr(...)` is redundant and will be ignored.
+For example, the expression `0.075*sin(cur1) + 0.3*cur2` in the example above is a deferred expression.
 
 Besides control information, a controller can contain a [`MetaP`](#s:meta.params) parameter group
 which aids in documentation and searching.
@@ -418,10 +582,19 @@ variable is:
 {controller-name}>{variable-name}
 ```
 So, for example, with the above example, outside of the `ps27` controller the `cur1` variable
-has the name `ps27>cur1`. While controllers can control the variables of other controllers,
-circular definitions are not allowed. The set of all controllers thus forms a hierarchy and
-controller evaluation works by starting at the top of the hierarchy and working downwards.
-The order in which controllers are defined in the PALS file is irrelevant to controller evaluation.
+has the name `ps27>cur1`. This name is used to control the variable from another controller, as the
+`parameter` of a `controls` entry, or to [`set`](#s:set) it. A controller variable may not be used
+in any expression outside of its own controller. Within its own controller, a variable is used by
+its plain name (`cur1`) in the `controls` expressions and in the initial values of the controller's
+other variables.
+
+While controllers can control the variables of other controllers,
+circular definitions are not allowed. The controllers therefore form a hierarchy. A controller
+that does not control the variables of any other controller is at the bottom, and a controller is
+above every controller whose variables it controls. Controllers are evaluated from the top down:
+a controller is evaluated only after every controller that controls its variables has been
+evaluated. This order does not depend on the order in which controllers are defined in the
+PALS file.
 
 There are two types of controllers that are differentiated by the setting of the controller's
 `control_type` parameter. The possible settings of `control_type`:
@@ -492,8 +665,9 @@ facility:
 Here two controllers control the `Kn0` parameter of the `a_kicker` element.
 In a case where there are multiple `ABSOLUTE` controllers controlling the same parameter,
 the value of the parameter is the sum of the values set by the individual controllers.
-In the present example, the value of `Kn0` for `a_kicker` would be:
-```{code} yaml
+In the present example, the resulting value of `Kn0` for `a_kicker` would be (this is a formula,
+not a PALS expression):
+```{code} text
 a_kicker>MagneticMultipoleP.Kn0 = 0.075*sin(ps1>cur) + 0.123*ps2>cur
 ```
 
@@ -501,8 +675,23 @@ A given lattice parameter may be controlled by multiple `ABSOLUTE` controllers o
 controllers but may not (because it does not make sense) be controlled by both `ABSOLUTE` and
 `RELATIVE` controllers.
 
-A given lattice parameter may not be assigned a delayed evaluation expression and be controlled 
+A given lattice parameter may not be assigned a deferred evaluation expression and be controlled 
 by a controller.
+
+An `ABSOLUTE` controller sets the parameters it controls only when deferred expressions are
+evaluated at the end of [lattice expansion](#s:lattice.expand). Until then, a controlled
+parameter holds a value that the expanded lattice will not have. Therefore it is an error for an
+[immediate expression](#s:expressions) to use a parameter that is controlled by an `ABSOLUTE`
+controller, or a parameter that is interdependent with a controlled parameter. This includes a
+use through a deferred expression that is evaluated because the immediate expression needs it.
+Likewise, it is an error for the initial value of a controller variable to use another variable
+of the same controller that is controlled by an `ABSOLUTE` controller.
+A deferred expression evaluated at the end of lattice expansion may use a controlled parameter.
+It is evaluated after the controllers that control that parameter, so it sees the controlled value.
+Parameters controlled by `RELATIVE` controllers may be used by any expression, since
+`RELATIVE` controllers do not change parameter values during lattice expansion.
+Since controllers may be defined in any order, a PALS compliant parser checks for these errors
+after both the `facility` and `post_expansion` lists are processed.
 
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=
