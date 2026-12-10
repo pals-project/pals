@@ -282,9 +282,9 @@ is an algorithmic choice and a program specific setting for it belongs in
 
 With `representation` set to `MULTIPOLE_PROFILE`, the source has no field of its own. Instead the
 field of the element's multipole and solenoid parameters that the source applies to is multiplied
-by a **profile function** {math}`g(z)` of the longitudinal position. This is the least expensive way to represent an element whose field is not
-longitudinally uniform and it is the natural way to represent the field at the ends of an element,
-that is the "fringe field".
+by a **profile function** {math}`g(z)` of the longitudinal position. This is the least expensive
+way to represent an element whose field is not longitudinally uniform and it is the natural way
+to represent the field at the ends of an element, that is the "fringe field".
 
 Writing {math}`{\bf F}_{hard}` for the longitudinally uniform, hard edge field of the parameters
 that the source applies to, the field that those parameters give in the presence of the source is
@@ -317,13 +317,13 @@ Eq. [](#fieldprofile) does not include. Where the neglected components matter, u
 
 Since a `MULTIPOLE_PROFILE` source has no field of its own, only some of the
 [components common to all field sources](#s:field.common) apply to it:
-- `anchor` and the longitudinal component of `r_origin` locate the origin from which {math}`z`
-is measured. The longitudinal position {math}`z` is measured along the reference curve of the
-element body coordinates.
+- `anchor` and `r_origin` locate the origin from which {math}`z` is measured. Since the profile
+depends on the longitudinal position only, `r_origin` must have the form `[0, 0, dz]`, and
+{math}`z` and `dz` are both measured along the reference curve of the element body coordinates.
 - `is_on` turns the profile on and off. With `is_on` set to `false` the parameters the source
 applies to give their hard edge field.
 
-The other common components, that is the transverse components of `r_origin`, `field_geometry`,
+The other common components, that is `field_geometry`,
 `BodyShiftP`, `field_scale`, `master_parameter`, `master_value`, `harmonic`, and `phase`, do not
 apply and must be left at their default values. In particular, there is no field of the source to
 scale with `field_scale` or `master_parameter`, and the profile is static. See the
@@ -336,6 +336,11 @@ named as in the [`master_parameter`](#s:field.common) component. Example:
   ```{code} yaml
   applies_to: [MagneticMultipoleP.Kn1, SolenoidP.Bsol]
   ```
+A parameter in `applies_to` stands for the field component it describes and not for the
+particular form in which that component is set. For example, `MagneticMultipoleP.Kn1`,
+`MagneticMultipoleP.Bn1`, `MagneticMultipoleP.Kn1L`, and `MagneticMultipoleP.Bn1L` all name the
+normal quadrupole component, and any of them applies the profile to that component whichever form
+is set in the element.
 The default, `null`, means that the profile applies to all of the field parameters of the
 element, that is to all components of the element's
 [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params), and
@@ -344,7 +349,7 @@ element, that is to all components of the element's
   An element may have more than one `MULTIPOLE_PROFILE` source so that different multipole orders
 can be given different profiles. This is commonly needed since the multipole components of a
 magnet do not all fall off over the same distance. It is an error for two sources to apply to the
-same parameter.
+same field component.
 %
 - **profile**
 
@@ -376,8 +381,9 @@ The `entrance` and `exit` components give the parameters of the two functions:
     C: [0, 8.3]     # Coefficients of the exit function.
   ```
 For the `POLYNOMIAL` setting, `entrance` and `exit` have in addition a `C_len` component, described
-below. For all of the settings, `z_edge` is the position of the midpoint of the transition at that
-end, and with `HARD_EDGE` it is the position of the step. The `HARD_EDGE` setting uses `z_edge`
+below. The `z_edge` component is the position of the step for `HARD_EDGE`, the point where
+{math}`g_{end} = 1/2` for `TANH` and for `ENGE` with {math}`C_0 = 0`, and the center of the
+transition region for `POLYNOMIAL`. The `HARD_EDGE` setting uses `z_edge`
 only. With the default `z_edge` values, the longitudinal positions of the element's entrance and
 exit faces, `HARD_EDGE` gives the same field as an element without a `MULTIPOLE_PROFILE` source.
 If `entrance` or `exit` is not given, the corresponding end is hard edged with the step at the
