@@ -277,7 +277,8 @@ computed as a set of modes in the first place, and it is also an efficient repre
 periodic magnetic field such as that of a [`Wiggler`](#s:wiggler).
 
 Like the [`GRID`](#s:field.grid) representation this representation can describe a general field,
-and unlike it the field satisfies Maxwell's equations everywhere and the data is small.
+and unlike it the field satisfies Maxwell's equations throughout the interval in which it is
+defined and the data is small.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.cylindrical.expansion)=
@@ -285,8 +286,8 @@ and unlike it the field satisfies Maxwell's equations everywhere and the data is
 
 Write {math}`\omega` for the angular frequency of the field, which is {math}`2 \pi` times
 `harmonic` times the [`RFP`](#s:rf.params) `frequency` of the element, with
-{math}`\omega = 0` for a static field. Any field in a source free region can be written as the sum
-of two families of modes, each family derived from a scalar function that satisfies the Helmholtz
+{math}`\omega = 0` for a static field. Any field in a source free region, apart from the
+exception noted below, can be written as the sum of two families of modes, each family derived from a scalar function that satisfies the Helmholtz
 equation
 ```{math}
 :label: cylhelm
@@ -331,8 +332,21 @@ k_n = \frac{2 \pi \, n}{L}, \qquad
 the modified Bessel function of the first kind. Where {math}`\kappa_n^2` is negative,
 {math}`\kappa_n` is imaginary and
 {math}`I_m(\kappa_n r) = i^m J_m(|\kappa_n| \, r)` with {math}`J_m` the ordinary Bessel function
-of the first kind. The index {math}`n` ranges over the integers and only the modes with nonzero
-coefficients need be given.
+of the first kind. The indices {math}`m` and {math}`n` both range over the integers, positive,
+negative, and zero, and only the modes with nonzero coefficients need be given. Since
+{math}`I_{-m} = I_m`, a negative {math}`m` differs from the corresponding positive {math}`m` only
+in the sense of the {math}`\theta` dependence. Both signs are needed to describe a field with a
+{math}`\cos m\theta` or {math}`\sin m\theta` dependence that does not rotate in time, and
+they are needed for a static field to be real.
+
+The expansion cannot represent a mode with {math}`\kappa_n = 0`, that is with
+{math}`k_n = \omega / c`, since with {math}`\kappa_n = 0` Eq. [](#cylefield) gives a zero field.
+A source free field with {math}`k_n = \omega / c` is a transverse electromagnetic mode, which
+neither family includes. It is an error for a mode with nonzero coefficient to have
+{math}`k_n = \omega / c`. For a field at frequency {math}`\omega` this means that the period
+{math}`L` must not be an integer multiple of the free space wavelength {math}`2 \pi c / \omega`.
+For a cavity this is not a restriction in practice since the field of a cavity is confined to a
+finite length and {math}`L` is chosen longer than that.
 
 The field of a single mode follows from Eqs. [](#cylfamilies) and [](#cylmodes) by substituting
 ```{math}
@@ -411,7 +425,9 @@ Each entry of `coefficients` is a three element list giving the Fourier index {m
 real and imaginary parts of {math}`e_{m,n}` or {math}`b_{m,n}`. For a static field, that is where
 `harmonic` is zero, the imaginary parts must be such that the resulting field is real.
 
-Example of a standing wave cavity represented by its accelerating mode:
+Example of a 1.3 GHz standing wave cavity whose longitudinal field on the reference curve is
+{math}`E_0 \sin(k_4 z)` with {math}`k_4 = 8 \pi` m{sup}`-1`, which vanishes at both ends of the
+cavity:
 ```{code} yaml
 rf1:
   kind: RFCavity
@@ -428,15 +444,19 @@ rf1:
           harmonic: 1
           master_parameter: RFP.voltage
           master_value: 2.5e6
-          z_period: 2.0
-          z0: -1.0
+          z_period: 1.0
+          z0: -0.5
           modes:
             - m: 0
               family: E
               coefficients:
-                - [1, 8.4e-4, 0]
-                - [3, -1.1e-4, 0]
+                - [4, 0, -2.856e4]
+                - [-4, 0, 2.856e4]
 ```
+Here {math}`\kappa_4^2 = k_4^2 - \omega^2/c^2 = -110.7` m{sup}`-2`, so that by
+Eq. [](#cylonaxis) the two coefficients {math}`e_{0,\pm 4} = \pm i \, E_0 / (2 \kappa_4^2)` give
+{math}`E_0 = 6.32` MV/m. This is the field for which the energy gain of a particle moving at the
+speed of light, at the optimum phase, is the 2.5 MV of `master_value`.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.openpmd)=
