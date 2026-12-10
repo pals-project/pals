@@ -86,14 +86,23 @@ expressed in. The possible settings are the same as for the
   FOLLOWS_REF_GEOMETRY  # Default. Use geometry equivalent to the setting of `ref_geometry`.
   VERTICALLY_PURE       # Vertically pure multipoles with arc geometry.
   HORIZONTALLY_PURE     # Horizontally pure multipoles with arc geometry.
-  CHORD                 # Z-axis is the chord connecting the entrance origin point to the exit origin point.
+  CHORD                 # Z-axis along the chord connecting the entrance origin point to the exit origin point.
   ENTRANCE_COORDS       # Rectangular coordinates commensurate with the entrance coordinates.
   EXIT_COORDS           # Rectangular coordinates commensurate with the exit coordinates.
   ```
 For an element whose reference curve is a straight line, all settings are equivalent and
 `field_geometry` may be ignored. For a [`Bend`](#s:bend) with `ref_geometry` set to `ARC`, a
 setting of `FOLLOWS_REF_GEOMETRY` means that the longitudinal axis of the field source follows
-the reference arc.
+the reference arc. This differs from `multipole_geometry`, for which `FOLLOWS_REF_GEOMETRY` in such
+a bend is equivalent to `VERTICALLY_PURE`.
+
+  With the `CHORD`, `ENTRANCE_COORDS`, and `EXIT_COORDS` settings, the longitudinal axis of the
+field source is the straight line through the origin of the field source, that is through the
+point located by `anchor` and `r_origin`, in the direction of the chord, of the {math}`z` axis of
+the entrance coordinates, or of the {math}`z` axis of the exit coordinates respectively. For
+example, with `CHORD` the axis is the chord itself when `anchor` is `ENTRANCE` or `EXIT` and
+`r_origin` is zero, and is parallel to the chord and displaced from it by the sagitta when
+`anchor` is `CENTER` and `r_origin` is zero.
 
   The `VERTICALLY_PURE` and `HORIZONTALLY_PURE` settings characterize a multipole expansion and
 are not applicable to a field tabulated on a grid. It is an error to use either setting with
