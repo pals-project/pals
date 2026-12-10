@@ -44,7 +44,8 @@ not specified. This is the case, for example, with a flying wire, which sweeps c
 from `start_offset` to `end_offset`.
 
 The parameters must also satisfy the following constraints:
-- If `n_steps` is set, it must be at least two.
+- If `n_steps` is set, it must be at least one. If `n_steps` is one, the wire is placed only at
+  `start_offset`, and `end_offset` is not used.
 - If `positions` is set, it must not be empty.
 - `wire_diameter` must be nonnegative. A zero diameter describes an idealized wire of negligible
   thickness.
