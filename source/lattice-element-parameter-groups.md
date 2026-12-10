@@ -60,6 +60,9 @@ See the [Element Parameters](#s:ele.params) section for documentation on element
 ```{include} parameters/patch.md
 ```
 
+```{include} parameters/placement.md
+```
+
 ```{include} parameters/reference.md
 ```
 

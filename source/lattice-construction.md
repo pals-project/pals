@@ -48,11 +48,9 @@ is repeated until there are no sublines left.
 
 Branch expansion includes [line item placement](#s:placement). The last step of branch
 expansion is [superposition](#s:superposition) specified by any `superimpose` constructs
-in the `facility` list. Where placement or superposition leaves a
-longitudinal gap or overlap between the downstream end of one element and the upstream end of
-the next, the parser sets the [`s_offset`](#s:non.params) parameter of the second element
-(the upstream {math}`s`-position of the second element minus the downstream {math}`s`-position
-of the first element).
+in the `facility` list. Where placement or superposition positions an element other than with its
+entrance end at the exit end of the preceding element, the parser records the position of the element
+in its [`PlacementP`](#s:placement.params) parameter group.
 
 The {math}`s`-positions of the elements are calculated when needed for superposition or any
 other calculation.
@@ -72,8 +70,8 @@ This element will be called `branch_end`. This element exists before any superpo
 a superposition can reference this element. If a superimposed element has its downstream end
 extending past the extent of the branch, the `branch_end` element is repositioned to the new end
 of the branch. That is, the `branch_end` element is always at the end of the branch list of 
-elements and `branch_end` will have its `s_offset` set such that its `s_position` is equal to the
-largest downstream `s` of all elements.
+elements, and its `PlacementP` is set so that its base element is the element whose exit end
+has the largest {math}`s`-position, with `from_point` set to `EXIT_END` and an `offset` of zero.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
 their `multipass_index` (see [](#c:multipass)).
@@ -182,7 +180,9 @@ Controllers are ignored here.
 * Remove all `Placeholder` elements from the branches except the `branch_end` elements.
 This is done after the `post_expansion` list is processed so that a `Placeholder` can be used
 as the `placement.base_item` of a superposition in either list. When a `Placeholder` is removed,
-its [`s_offset`](#s:non.params) is added to the `s_offset` of the element that follows it so that
+any element whose base element is the `Placeholder` is given the `base_item` and `from_point`
+of the [`PlacementP`](#s:placement.params) of the `Placeholder`, and its `offset` is increased
+by the `offset` of the `Placeholder`. Since a `Placeholder` has zero length,
 the {math}`s`-positions of the remaining elements do not change.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is

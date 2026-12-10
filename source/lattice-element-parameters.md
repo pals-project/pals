@@ -41,25 +41,13 @@ These element parameters are:
   kind: ""              # [enum] Kind of element (Quadrupole, etc.).
   length: 0             # [m] Length of element. For bends this is the arc length.
   name: ""              # [string] The name of element.
-  s_offset: 0           # [m] Upstream s-position of element minus downstream s-position of preceding element.
   s_position: 0         # [m] The longitudinal position of the upstream edge of 
                         #   the element in the branch curvilinear coordinate system. 
 ```
 The `s_position` is generally an [output parameter](#s:io.params) except for the beginning element of a branch where
-it is an input parameter. Elements that have no `s_position`, such as `Girder` and `Feedback`
-elements, also will have no `s_offset`.
-
-The `s_offset` is an output parameter set by the parser during [branch expansion](#s:branch.expand)
-and when elements are [superimposed](#s:superposition) during post expansion.
-Its value is the {math}`s`-position of the upstream end of the element relative to the {math}`s`-position
-of the downstream end of the preceding element in the branch list. This is a difference in {math}`s`
-between adjacent elements in the list and does not necessarily indicate a physical gap or overlap.
-For example, if a `Marker` is superimposed at the center of a `Quadrupole`, the element following the
-`Marker` will have a positive `s_offset` even though it abuts the `Quadrupole`.
-The parser need only set `s_offset` when the
-value is nonzero. The `s_offset` is used when
-[placement](#s:placement) or [superposition](#s:superposition) moves elements away from
-end-to-end alignment.
+it is an input parameter. The position of an element relative to other elements is recorded in its
+[`PlacementP`](#s:placement.params) parameter group. Elements that have no `s_position`, such as
+`Girder` and `Feedback` elements, have no `PlacementP` group.
 
 Example:
 ```{code} yaml

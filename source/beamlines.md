@@ -275,7 +275,7 @@ the `placement` component of an item can be used.
 When there is a `placement` component, figure {numref}`f:superposition` shows how the line item 
 is positioned with respect to a `"base"` line item. 
 Placement is done during [branch expansion](#s:branch.expand), and the resulting position of each
-element relative to the preceding element is recorded in its [`s_offset`](#s:non.params) parameter.
+element is recorded in its [`PlacementP`](#s:placement.params) parameter group.
 
 The components of `placement` are:
 ```{code} yaml
@@ -380,18 +380,22 @@ The superposition construct is used to add elements to a branch. Superposition i
 [branch expansion](#s:branch.expand) for `superimpose` nodes in the `facility` list, and during
 [post expansion](#s:facility) for `superimpose` nodes in the `post_expansion` list.
 A superimposed element is inserted into the branch at the position given
-by the element ordering rules of [branch expansion](#s:branch.expand), and the
-[`s_offset`](#s:non.params) parameters of the superimposed element and of the element following
-it are set to position the elements. Superposition does not change the {math}`s`-positions
-of the elements already in the branch, except for `branch_end`. Superposition also does not change the length of the branch
+by the element ordering rules of [branch expansion](#s:branch.expand), and its
+[`PlacementP`](#s:placement.params) parameter group is set from the `placement` of the
+`superimpose` node, with `base_item` set to the matched base element and with `offset` including
+any shift from wrapping (see the discussion of `wrap` below).
+Superposition does not change the placement of the elements already in the branch, except for `branch_end`.
+If the base element of an element already in the branch was the preceding element by default, and the
+superimposed element is inserted before it, its `PlacementP.base_item` is set explicitly to
+the element it was based on.
+Thus superposition does not change the {math}`s`-positions of the elements already in the branch,
+except for `branch_end`. Superposition also does not change the length of the branch
 unless the superimposed element extends past the downstream end of the branch (see the
 discussion of `wrap` below).
 
-After superposition, element positions are determined by element lengths and `s_offset` values.
-If the length of an element is changed after superposition (for example, by a `set` in the
-`post_expansion` list or by a `Controller`), the `s_offset` values are not changed. As a result,
-all elements downstream of the element whose length changed, including any elements superimposed
-upon that element, are shifted in {math}`s` by the change in length.
+Since `PlacementP` groups are not changed when the length of an element is changed after
+superposition, a superimposed element keeps its position relative to its reference point on its
+base element (see [](#s:placement.params)).
 
 A superposition is defined using a `superimpose` node. The components of this node are:
 ```{code} yaml
