@@ -285,9 +285,9 @@ reference curve. This is the natural representation of an RF cavity, whose field
 computed as a set of modes in the first place, and it is also an efficient representation of a
 periodic magnetic field such as that of a [`Wiggler`](#s:wiggler).
 
-Like the [`GRID`](#s:field.grid) representation this representation can describe a general field,
-and unlike it the field satisfies Maxwell's equations throughout the interval in which it is
-defined and the data is small.
+This representation can describe a general source free field, apart from the exceptions noted
+below, and unlike the [`GRID`](#s:field.grid) representation the field satisfies Maxwell's
+equations throughout the interval in which it is defined and the data is small.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.cylindrical.expansion)=
@@ -409,7 +409,8 @@ Eqs. [](#cylhelm) through [](#cylonaxis) hold in straight, cylindrical coordinat
 satisfy Maxwell's equations in the curvilinear coordinates of a curved reference curve.
 For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
 of a `CYLINDRICAL_HARMONIC` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
-`EXIT_COORDS`, and the {math}`z` axis of the expansion is the straight longitudinal axis that
+`EXIT_COORDS`. The axis of the expansion, {math}`r = 0`, is then the straight longitudinal axis
+of the field source, which passes through the origin of the field source in the direction that
 the setting selects. A cylindrical harmonic expansion in curvilinear coordinates is not part of
 this standard.
 
