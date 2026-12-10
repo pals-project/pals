@@ -287,8 +287,8 @@ defined and the data is small.
 Write {math}`\omega` for the angular frequency of the field, which is {math}`2 \pi` times
 `harmonic` times the [`RFP`](#s:rf.params) `frequency` of the element, with
 {math}`\omega = 0` for a static field. Any field in a source free region, apart from the
-exception noted below, can be written as the sum of two families of modes, each family derived from a scalar function that satisfies the Helmholtz
-equation
+exceptions noted below, can be written as the sum of two families of modes, each family derived
+from a scalar function that satisfies the Helmholtz equation
 ```{math}
 :label: cylhelm
 \nabla^2 \psi + \frac{\omega^2}{c^2} \, \psi = 0
@@ -339,15 +339,6 @@ in the sense of the {math}`\theta` dependence. Both signs are needed to describe
 {math}`\cos m\theta` or {math}`\sin m\theta` dependence that does not rotate in time, and
 they are needed for a static field to be real.
 
-The expansion cannot represent a mode with {math}`\kappa_n = 0`, that is with
-{math}`k_n = \omega / c`, since with {math}`\kappa_n = 0` Eq. [](#cylefield) gives a zero field.
-A source free field with {math}`k_n = \omega / c` is a transverse electromagnetic mode, which
-neither family includes. It is an error for a mode with nonzero coefficient to have
-{math}`k_n = \omega / c`. For a field at frequency {math}`\omega` this means that the period
-{math}`L` must not be an integer multiple of the free space wavelength {math}`2 \pi c / \omega`.
-For a cavity this is not a restriction in practice since the field of a cavity is confined to a
-finite length and {math}`L` is chosen longer than that.
-
 The field of a single mode follows from Eqs. [](#cylfamilies) and [](#cylmodes) by substituting
 ```{math}
 \frac{\partial}{\partial r} \to \kappa_n I_m'(\kappa_n r), \qquad
@@ -371,6 +362,20 @@ and the B family field is obtained from Eq. [](#cylefield) by the substitutions
 {math}`\widehat{\bf B} \to -\widehat{\bf E} / c^2`, and
 {math}`e_{m,n} \to b_{m,n}`.
 
+The expansion cannot represent a mode with {math}`\kappa_n = 0`, that is with
+{math}`k_n = \omega / c`, since with {math}`\kappa_n = 0` Eq. [](#cylefield) gives a zero field.
+A source free field with {math}`k_n = \omega / c` is a transverse electromagnetic field, which
+neither family includes. It is an error for a mode with nonzero coefficient to have
+{math}`k_n = \omega / c`. There are two consequences:
+- For a field at a nonzero frequency {math}`\omega`, the period {math}`L` must not be an integer
+multiple of the free space wavelength {math}`2 \pi c / \omega`. Since {math}`L` can be chosen
+freely, this is easily avoided.
+- For a static field, {math}`\omega = 0`, the mode {math}`n = 0` has {math}`\kappa_0 = 0` and is
+excluded. A static field described by this representation therefore has zero average over the
+period {math}`L`. A static field with a nonzero average, such as the uniform part of the field of
+a solenoid, is described with the [`GENERALIZED_GRADIENT`](#s:field.future) representation or by
+the element's other parameter groups.
+
 For the {math}`m = 0` modes of the E family, Eq. [](#cylefield) gives the longitudinal electric
 field on the reference curve as
 ```{math}
@@ -383,8 +388,9 @@ cavity.
 
 The expansion is periodic in {math}`z` with period {math}`L`. For an element whose field is not
 periodic, such as a single cavity, {math}`L` must be taken large enough that the field has fallen
-to a negligible value at the ends of the period. For an element whose field is periodic, such as
-a wiggler, {math}`L` is the period of the field itself.
+to a negligible value at the ends of the period, or, for a cavity closed by conducting walls at
+its ends, may be the distance between the walls as in the example below. For an element whose
+field is periodic, such as a wiggler, {math}`L` is the period of the field itself.
 
 The coefficients {math}`e_{m,n}` have units of `[V m]` and the coefficients {math}`b_{m,n}` have
 units of `[T m^2]`, which are the units that make {math}`\widehat{\bf E}` come out in `[V/m]` and
@@ -412,8 +418,8 @@ modes:
   - m: 0              # [int] Azimuthal index. Must be set.
     family: null      # [enum] E or B. Must be set.
     coefficients:     # [list] Fourier index and complex coefficient of each term.
-      - [0, 1.3e6, 0]
-      - [1, -2.7e5, 4.1e4]
+      - [1, 1.3e6, 0]
+      - [2, -2.7e5, 4.1e4]
 ```
 The `family` component selects which of the two families of Eq. [](#cylfamilies) the mode belongs
 to:
@@ -423,11 +429,12 @@ B      # Transverse electric. The field derives from chi of Eq. (cylfamilies).
 ```
 Each entry of `coefficients` is a three element list giving the Fourier index {math}`n` and the
 real and imaginary parts of {math}`e_{m,n}` or {math}`b_{m,n}`. For a static field, that is where
-`harmonic` is zero, the imaginary parts must be such that the resulting field is real.
+`harmonic` is zero, the field must be real, which requires
+{math}`e_{-m,-n} = e_{m,n}^*` and {math}`b_{-m,-n} = b_{m,n}^*`.
 
-Example of a 1.3 GHz standing wave cavity whose longitudinal field on the reference curve is
-{math}`E_0 \sin(k_4 z)` with {math}`k_4 = 8 \pi` m{sup}`-1`, which vanishes at both ends of the
-cavity:
+Example of a 1.3 GHz standing wave cavity closed by conducting walls at its ends, whose
+longitudinal field on the reference curve is {math}`E_0 \cos(k_4 z)` with
+{math}`k_4 = 8 \pi` m{sup}`-1`:
 ```{code} yaml
 rf1:
   kind: RFCavity
@@ -450,13 +457,16 @@ rf1:
             - m: 0
               family: E
               coefficients:
-                - [4, 0, -2.856e4]
-                - [-4, 0, 2.856e4]
+                - [4, 2.635e4, 0]
+                - [-4, 2.635e4, 0]
 ```
 Here {math}`\kappa_4^2 = k_4^2 - \omega^2/c^2 = -110.7` m{sup}`-2`, so that by
-Eq. [](#cylonaxis) the two coefficients {math}`e_{0,\pm 4} = \pm i \, E_0 / (2 \kappa_4^2)` give
-{math}`E_0 = 6.32` MV/m. This is the field for which the energy gain of a particle moving at the
-speed of light, at the optimum phase, is the 2.5 MV of `master_value`.
+Eq. [](#cylonaxis) the two coefficients {math}`e_{0,\pm 4} = -E_0 / (2 \kappa_4^2)` give
+{math}`E_0 = 5.83` MV/m. This is the field for which the energy gain of a particle moving at the
+speed of light, at the optimum phase, is the 2.5 MV of `master_value`. The radial electric field
+is proportional to {math}`\sin(k_4 z)` and so vanishes at the end walls, as a conducting wall
+requires. The field is that of the {math}`\text{TM}_{018}` mode of a pillbox cavity of length
+1 m and radius 22.9 cm, the radius at which {math}`E_z` vanishes.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.openpmd)=
