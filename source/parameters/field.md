@@ -14,32 +14,21 @@ represented.
 ```{code} yaml
 FieldP:
   fields:
-    - representation: GRID
-      ...               # Components of the first field source.
-    - representation: GRID
-      ...               # Components of the second field source.
+    - field:
+        ...             # Components of the first field source.
+    - field:
+        ...             # Components of the second field source.
 ```
-A list is used rather than a dictionary since an element may have more than one field source and
-since a given [parameter group may only appear once](#s:param.groups) in an element.
+A list is used since an element may have more than one field source and since a given
+[parameter group may only appear once](#s:param.groups) in an element.
 Examples where multiple sources are needed are an RF cavity represented by several modes and a
 magnet represented by a measured field along with a separately powered correction coil.
-
-The `representation` component selects how a given source is represented. The possible settings are:
-```{code} yaml
-GRID                # Field tabulated on a grid of points.
-MULTIPOLE_PROFILE   # Longitudinal profile applied to the multipole parameters of the element.
-```
-
-```{note}
-Additional settings of `representation` are expected to be added to the standard.
-See the [Field Representations Not Yet in the Standard](#s:field.future) section.
-```
 
 %---------------------------------------------------------------------------------------------------
 (s:field.common)=
 ### Components Common to all Field Sources
 
-Independent of the setting of `representation`, every entry in the `fields` list has the
+Independent of the setting of `representation`, every `field` in the `fields` list has the
 following components:
 ```{code} yaml
 representation: null                  # [enum] How the field is represented. Must be set.
@@ -55,6 +44,19 @@ phase: 0                              # [rad] Phase offset of an oscillating fie
 is_on: true                           # [logical] Turns this field source on or off.
 ```
 %
+- **representation**
+
+  The `representation` component selects how a given source is represented. The possible settings are:
+  ```{code} yaml
+  GRID                # Field tabulated on a grid of points.
+  MULTIPOLE_PROFILE   # Longitudinal profile applied to the multipole parameters of the element.
+  ```
+
+  ```{note}
+  Additional settings of `representation` are expected to be added to the standard.
+  See the [Field Representations Not Yet in the Standard](#s:field.future) section.
+  ```
+%
 - **anchor**
 
   The `anchor` component selects the point of the element that the field source is positioned
@@ -66,7 +68,7 @@ with respect to. Possible settings are:
   ```
 The entrance and exit coordinate frames are discussed in the
 [Element Entrance and Exit Coordinates](#s:ent.exi) section. All three points lie on the
-branch reference curve.
+{math}`x = y = 0` curve of the element body coordinates.
 %
 - **r_origin**
 
@@ -209,9 +211,10 @@ regularly spaced grid. The recommended way to supply the data is to reference an
 ```{code} yaml
 FieldP:
   fields:
-    - representation: GRID
-      file: "q01w-field.h5"           # [string] File holding the field data.
-      path: "/ExternalFieldMesh/01/"  # [string] Path to the field group within the file.
+    - field:
+        representation: GRID
+        file: "q01w-field.h5"           # [string] File holding the field data.
+        path: "/ExternalFieldMesh/01/"  # [string] Path to the field group within the file.
 ```
 The `file` component names a file holding an external field mesh group as defined by the
 openPMD [BeamPhysics extension](#s:field.openpmd). The `path` component gives the path of the
@@ -225,14 +228,15 @@ field shared by many elements is stored once.
 Alternatively, and primarily for small grids such as those used in examples and in test suites,
 the data may be given inline:
 ```{code} yaml
-    - representation: GRID
-      grid_geometry: RECTANGULAR      # [enum] Geometry of the grid.
-      grid_size: [3, 3, 11]           # [int] Number of points along each axis.
-      grid_lower_bound: [1, 1, 1]     # [int] Index of the first point along each axis.
-      grid_spacing: [0.01, 0.01, 0.05]  # [m] Spacing between grid points.
-      axis_labels: [x, y, z]          # [list] Names of the grid axes.
-      magnetic_field: ...             # [list] [T] Field at the grid points.
-      electric_field: ...             # [list] [V/m] Field at the grid points.
+    - field:
+        representation: GRID
+        grid_geometry: RECTANGULAR      # [enum] Geometry of the grid.
+        grid_size: [3, 3, 11]           # [int] Number of points along each axis.
+        grid_lower_bound: [1, 1, 1]     # [int] Index of the first point along each axis.
+        grid_spacing: [0.01, 0.01, 0.05]  # [m] Spacing between grid points.
+        axis_labels: [x, y, z]          # [list] Names of the grid axes.
+        magnetic_field: ...             # [list] [T] Field at the grid points.
+        electric_field: ...             # [list] [V/m] Field at the grid points.
 ```
 %
 - **grid_geometry**
@@ -424,15 +428,16 @@ q01w:
     Kn1: 0.37
   FieldP:
     fields:
-      - representation: MULTIPOLE_PROFILE
-        profile: ENGE
-        anchor: ENTRANCE
-        entrance:
-          z_edge: 0
-          C: [0, 8.3]
-        exit:
-          z_edge: 0.6
-          C: [0, 8.3]
+      - field:
+          representation: MULTIPOLE_PROFILE
+          profile: ENGE
+          anchor: ENTRANCE
+          entrance:
+            z_edge: 0
+            C: [0, 8.3]
+          exit:
+            z_edge: 0.6
+            C: [0, 8.3]
 ```
 Here the field of the quadrupole rises over roughly `1/8.3` meters at each end and the hard edge
 field of `Kn1` is not used. Since the `anchor` is `ENTRANCE`, the `z_edge` values are measured
@@ -565,11 +570,12 @@ parameter group, it can be [named and inherited](#s:inherit.params) like any oth
 - q_field:
     kind: FieldP
     fields:
-      - representation: GRID
-        file: "cesr-quad-field.h5"
-        path: "/ExternalFieldMesh/"
-        master_parameter: MagneticMultipoleP.Kn1
-        master_value: 1.0
+      - field:
+          representation: GRID
+          file: "cesr-quad-field.h5"
+          path: "/ExternalFieldMesh/"
+          master_parameter: MagneticMultipoleP.Kn1
+          master_value: 1.0
 
 - q01w:
     kind: Quadrupole
