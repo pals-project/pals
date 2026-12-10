@@ -17,19 +17,31 @@ Each element of a `BeamLine` is either a lattice element or another `BeamLine`.
 
 The components of a BeamLine are:
 ```{code} yaml
-name:       # [string] Name of the BeamLine.
-multipass:  # [logical] Multipass line or not. Default is false.
-length:     # [m] Length of the BeamLine.
-line:       # [list] List of elements.
-zero_point: # [string] Name of a line item used as a reference point when
-            #  the BeamLine is used as a subline.
-periodic:   # [logical] Are orbit and Twiss parameters periodic? Default is false.
+name:             # [string] Name of the BeamLine.
+multipass: false  # [logical] Multipass line or not. Default is false.
+multipass_ref:    # [dict] Multipass reference energy and species.
+length:           # [m] Length of the BeamLine.
+line:             # [list] List of elements.
+zero_point:       # [string] Name of a line item used as a reference point when
+                  #  the BeamLine is used as a subline.
+periodic: false   # [logical] Are orbit and Twiss parameters periodic? Default is false.
 ```
-
 The `name` component is a string that can be used to reference the `BeamLine`.
 
 The optional `multipass` component is a logical describing whether the `BeamLine` is part of 
 a [multipass construct](#c:multipass). The default is false.
+
+The optional `multipass_ref` component can override the reference energy and/or species used to
+compute the conversion factor between normalized and unnormalized field strengths for the
+elements of a multipass `BeamLine`.
+The components of `multipass_ref` can be:
+```{code} yaml
+pc: null      # [eV] Reference momentum * c_light.
+E_tot: null   # [eV] Reference total energy.
+species: null # [species] Reference species.
+```
+`multipass_ref` is only used if `multipass` is true, and it is an error to set both
+`pc` and `E_tot`. See the [multipass](#c:multipass) chapter for details.
 
 The optional `length` component gives the length of the `BeamLine`. 
 If `length` is not given, the BeamLine ends at the downstream end of the final
