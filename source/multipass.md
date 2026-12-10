@@ -57,8 +57,6 @@ The ERL may then be constructed like:
 - linac_line:
     kind: BeamLine
     multipass: true
-    multipass_ref:
-      E_tot: 1.7e9    # Reference for converting normalized strengths.
     line:
       - cavityA
       - cavityA
@@ -131,7 +129,28 @@ If no such line exists, the default is the reference species and momentum comput
 branch expansion for the element of the set with a `multipass_index` (see below) of 1.
 If `multipass_ref` is set but does not set the species, or sets neither `pc` nor `E_tot`,
 the part not set defaults to the reference species or `pc` computed during branch expansion at
-the upstream end of the instance of the line whose elements have a `multipass_index` of 1.
+the upstream end of the first instance of the line in the branch's element list. If the line
+appears in more than one branch, it is an error if these defaults differ from branch to branch.
+For example:
+```{code} yaml
+- qA:
+    kind: Quadrupole
+    length: 0.3
+    MagneticMultipoleP:
+      Kn1: 0.8
+
+- recirc_line:
+    kind: BeamLine
+    multipass: true
+    multipass_ref:
+      E_tot: 1.7e9    # Reference for converting qA's Kn1 to Bn1.
+    line:
+      - qA
+      - cavityA
+```
+Here the shared `Bn1` of `qA` is computed from `Kn1` using a reference total energy of 1.7 GeV.
+Since `multipass_ref.species` is not set, the reference species is the one computed during
+branch expansion at the upstream end of the first instance of `recirc_line`.
 
 The reference used for converting normalized strengths must be the same for all the elements
 of a physical element set. Any situation where this reference is ambiguous is an error. For example,
@@ -147,8 +166,8 @@ magnetic and electric multipole fields, such as `MagneticMultipoleP.Bn1`, and be
 `BendP.Bn0_ref`. Setting a field in one element of the set sets it in all of them. For example,
 if a quadrupole is in a multipass line, a [`set`](#s:set) of `Bn1` in the quadrupole's second pass
 element also changes `Bn1` in its first pass element. Normalized strengths, such as `MagneticMultipoleP.Kn1`, are not shared.
-They are computed from the shared field and the reference momentum of each element, so they
-will differ from pass to pass when the reference energy differs.
+They are computed from the shared field and the reference species and momentum of each element,
+so they will differ from pass to pass when the reference energy differs.
 Each element in the expanded lattice has its own reference species and momentum, independent of any
 reference set for a multipass `BeamLine`, and that reference is the one used in
 conversions for that element. For example, a `set` of `Kn1` in the quadrupole's second pass

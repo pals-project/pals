@@ -145,9 +145,16 @@ and this process is repeated until there are no new branches to be created.
 
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
-has been set), floor positions, and s-positions. For elements of a [multipass](#c:multipass)
-physical element set, normalized strengths given in element definitions are converted to fields
-using the multipass reference, which need not be the element's own reference.
+has been set), floor positions, and s-positions. Elements of [multipass](#c:multipass)
+physical element sets are an exception: their field and normalized strength conversions are done
+in the next step.
+
+* After the reference parameters of all branches have been calculated, for the elements of
+each multipass physical element set, check that the multipass reference is not ambiguous,
+convert the normalized strengths given in element definitions to the shared fields using the
+multipass reference, and then calculate the normalized strengths of each element from the
+shared fields using the element's own reference. This is done after all branches are calculated
+since a multipass reference may depend upon the reference of an element in another branch.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
