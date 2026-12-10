@@ -23,3 +23,9 @@ horizontal pixel index increases in the {math}`+x` direction. If `mirror_x` is `
 horizontal pixel index increases in the {math}`-x` direction. `mirror_y` does the same for the
 vertical pixel index and the {math}`y` axis. These parameters let a simulated image be compared
 pixel by pixel with a measured one.
+
+The parameters must satisfy the following constraints:
+- `n_pixels_x` and `n_pixels_y` must be nonnegative. If either is zero, the screen records no
+  image. This is not an error.
+- If `n_pixels_x` is positive, `pixel_size_x` must be positive. If `n_pixels_x` is zero,
+  `pixel_size_x` is not used. The same holds for `n_pixels_y` and `pixel_size_y`.

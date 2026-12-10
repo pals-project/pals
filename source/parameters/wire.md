@@ -42,3 +42,9 @@ The wire positions used during a scan can be given in one of two ways:
 It is an error to set both `n_steps` and `positions`. If neither is set, the wire positions are
 not specified. This is the case, for example, with a flying wire, which sweeps continuously
 from `start_offset` to `end_offset`.
+
+The parameters must also satisfy the following constraints:
+- If `n_steps` is set, it must be at least two.
+- If `positions` is set, it must not be empty.
+- `wire_diameter` must be nonnegative. A zero diameter describes an idealized wire of negligible
+  thickness.
