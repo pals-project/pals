@@ -151,7 +151,7 @@ restriction that the definitions agree. Two immediate definitions agree if their
 identical or give the same value. Two deferred definitions agree only if their expressions are
 identical. An immediate definition and a deferred definition never agree. For example, `a: 2` and
 `a: 1 + 1` agree, while `b: expr(c)` and `b: expr(d)` do not, even if `c` and `d` have the same
-value. A later definition that agrees with an earlier one does not change its value: the constant
+value. A later definition that agrees with an earlier one does not change the value: the constant
 or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
 expressions are identical, and `v` keeps the number drawn by the first.
 
