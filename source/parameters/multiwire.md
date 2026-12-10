@@ -30,3 +30,12 @@ If `mirror_x` is `false`, the index of the horizontal profile wires increases in
 direction. If `mirror_x` is `true`, the index increases in the {math}`-x` direction. `mirror_y`
 does the same for the vertical profile wires and the {math}`y`-axis. These parameters let a
 simulated profile be compared wire by wire with a measured one.
+
+The parameters must satisfy the following constraints:
+- `n_wires_x` and `n_wires_y` must be nonnegative. If both are zero, the element has no wires
+  and measures nothing. This is not an error.
+- If `n_wires_x` is greater than one, `wire_spacing_x` must be positive. If `n_wires_x` is zero
+  or one, `wire_spacing_x` is not used. The same holds for `n_wires_y` and `wire_spacing_y`.
+- `wire_diameter` must be nonnegative. A zero diameter describes an idealized wire of negligible
+  thickness. In each set that has more than one wire, `wire_diameter` must be less than the wire
+  spacing of that set, so that the wires do not overlap.
