@@ -125,7 +125,7 @@ Parameters describing the physical body of an element:
 
 Fields in addition to any fields specific to the element kind:
 - [**ElectricMultipoleP**](#s:elec.mult.params): Electric multipoles.
-- [**FieldP**](#s:field.params): Electromagnetic fields that are not longitudinally uniform.
+- [**FieldP**](#s:field.params): Electromagnetic fields that the other field groups cannot describe.
 - [**MagneticMultipoleP**](#s:mag.mult.params): Magnetic multipoles.
 
 (s:output.groups)=
