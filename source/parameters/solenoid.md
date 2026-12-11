@@ -19,9 +19,9 @@ with {math}`q` being the charge of the reference particle and {math}`P_0` being 
 reference momentum.
 
 The field of a solenoid is longitudinally uniform and hard edged unless the optional `profile`
-component is given. The `profile` component is a single `profile` structure of the form described
-in the [Longitudinal Profiles](#s:mag.mult.profiles) section of `MagneticMultipoleP`, without the
-`order` component. With a profile, the longitudinal field on the reference curve is
+component is given. The `profile` component is a single `profile` structure, described in the
+[Longitudinal Field Profiles](#s:field.profiles) section, without the `order` component. With a
+profile, the longitudinal field on the reference curve is
 {math}`g(z) \, B_{sol}`, with {math}`g(z)` the profile function. Example:
 ```{code} yaml
 sol1:
@@ -37,9 +37,5 @@ sol1:
         C: [0, 6.0]
 ```
 
-```{note}
-As for a multipole, a profile does not satisfy Maxwell's equations. A longitudinal field that
-varies with {math}`z` implies a radial field, to lowest order
-{math}`B_r = -\frac{r}{2} \, g'(z) \, B_{sol}`, that the profile does not include, and a
-simulation program may add it.
-```
+The radial field that a longitudinal field varying with {math}`z` implies, and that a profile
+does not include, is to lowest order {math}`B_r = -\frac{r}{2} \, g'(z) \, B_{sol}`.

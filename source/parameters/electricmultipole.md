@@ -61,10 +61,11 @@ parameter group. If `ref_geometry` is set to `ARC`, the `multipole_geometry` par
 (s:elec.mult.profiles)=
 ### Longitudinal Profiles
 
-The field of Eq. [](#exiey) is longitudinally uniform and hard edged. It can be given a
-longitudinal variation with the optional `profiles` component, which has the same form and
-meaning as the [`profiles`](#s:mag.mult.profiles) component of `MagneticMultipoleP`, with the
-electric field of Eq. [](#exiey) in place of the magnetic field of Eq. [](#bbmult). Example:
+The optional `profiles` component gives the field of Eq. [](#exiey) a longitudinal variation. It
+is a list of `profile` structures, described in the
+[Longitudinal Field Profiles](#s:field.profiles) section, each of which multiplies the field of the
+multipoles of the orders it applies to, normal and skew alike, by a profile function
+{math}`g(z)`. Example:
 ```{code} yaml
 ek1:
   kind: Kicker
