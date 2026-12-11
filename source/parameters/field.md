@@ -575,7 +575,6 @@ expensive to use and it does not by itself satisfy Maxwell's equations away from
 The following settings of `representation` are under discussion and are expected to be added:
 
 ```{code} yaml
-MULTIPOLE_PROFILE     # Longitudinal profile applied to the multipole parameters of the element.
 CYLINDRICAL_HARMONIC  # Expansion in cylindrical harmonic modes.
 ```
 
