@@ -160,8 +160,7 @@ the `e1` and `e2` documentation.
 
   Where a [profile](#s:field.profiles) in the `MagneticMultipoleP` group applies to the dipole
   component of a `Bend`, the profile describes the same fringe field as `edge1_int` and
-  `edge2_int`. Their values then follow from the profile through the integral above, and it is an
-  error for a value given in the lattice file to be inconsistent with the profile.
+  `edge2_int`. In this case, `edge1_int` and `edge2_int` are ignored.
 %
 - **g_ref**
 

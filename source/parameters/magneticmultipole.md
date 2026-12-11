@@ -102,11 +102,8 @@ Bs2 (actual) = Bs2 + Bs2_taper
 The optional `profiles` component gives the field of Eq. [](#bbmult) a longitudinal variation. It
 is a list of `profile` structures, described in the
 [Longitudinal Field Profiles](#s:field.profiles) section, each of which multiplies the field of the
-multipoles of the orders it applies to, normal and skew alike, by a profile function
-{math}`g(z)`. The field that
-a profile multiplies is the field of Eq. [](#bbmult) including any tapering field. For a
-[`Bend`](#s:bend), a profile that applies to the dipole component, order 0, also determines the
-[`edge1_int`](#s:bend.params) and `edge2_int` components of `BendP`.
+multipoles of the orders it applies to, normal and skew alike, by a profile function {math}`g(z)`. 
+The function {math}`g(z)` scales the whole field including any tapering shift.
 
 Example of a quadrupole with an Enge profile at both ends, and a faster fall off for its order 5
 component:
@@ -132,6 +129,5 @@ q01w:
           exit:
             C: [0, 14.0]
 ```
-Here the first profile applies to order 1 and the second to order 5. The field of order 1 rises
-over roughly `1/8.3` meters at each end and the field of order 5 over roughly `1/14` meters. The
-`z_edge` components are not given, so each transition is centered on an end of the element.
+Here the first profile applies to order 1 and the second to order 5.
+The `z_edge` components are not given, so each transition is centered on an end of the element.

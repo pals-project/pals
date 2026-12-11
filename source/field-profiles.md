@@ -11,9 +11,7 @@ variation by multiplying it by a **profile function** {math}`g(z)`:
 {\bf F}(x, y, z) = g(z) \, {\bf F}_{hard}(x, y)
 ```
 where {math}`{\bf F}_{hard}` is the hard edge field and {math}`z` is the longitudinal position
-measured along the reference curve from the [entrance end](#s:ent.exi) of the element. This is the
-least expensive way to represent an element whose field is not longitudinally uniform and it is
-the natural way to represent the field at the ends of an element, that is the "fringe field".
+measured along the reference curve from the [entrance end](#s:ent.exi) of the element. 
 
 `MagneticMultipoleP` and `ElectricMultipoleP` have an optional `profiles` component, which is a
 list of `profile` structures, and `SolenoidP` has an optional `profile` component, which is a
@@ -30,12 +28,6 @@ SolenoidP:
     ...                 # Components of the profile.
 ```
 The documentation of each group says which field its profiles multiply and gives an example.
-
-A profile multiplies the field and does not rescale it. Where a group has length integrated
-components, such as the `KnNL` components of `MagneticMultipoleP`, they keep their meaning as
-`length` times the non integrated components. The integral of the field along {math}`z` therefore
-equals the length integrated value only where the integral of {math}`g(z)` along {math}`z` equals
-`length`.
 
 ```{note}
 Eq. [](#profilefield) does not satisfy Maxwell's equations. A multipole coefficient that varies
