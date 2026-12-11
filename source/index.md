@@ -92,6 +92,7 @@ lattice-elements.md
 lattice-element-kinds.md
 lattice-element-parameters.md
 lattice-element-parameter-groups.md
+field-profiles.md
 beamlines.md
 lattice-construction.md
 multipass.md

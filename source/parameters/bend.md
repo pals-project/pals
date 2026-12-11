@@ -157,6 +157,10 @@ the `e1` and `e2` documentation.
   ```{math}
   C_1 = \frac{1}{2 \cdot \text{edge\_int}}
   ```
+
+  Where a [profile](#s:field.profiles) in the `MagneticMultipoleP` group applies to the dipole
+  component of a `Bend`, the profile describes the same fringe field as `edge1_int` and
+  `edge2_int`. In this case, `edge1_int` and `edge2_int` are ignored.
 %
 - **g_ref**
 
