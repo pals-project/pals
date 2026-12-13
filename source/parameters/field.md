@@ -106,7 +106,9 @@ example, with `CHORD` the axis is the chord itself when `anchor` is `ENTRANCE` o
 
   The `VERTICALLY_PURE` and `HORIZONTALLY_PURE` settings characterize a multipole expansion and
 are not applicable to a field tabulated on a grid. It is an error to use either setting with
-`representation` set to `GRID`.
+`representation` set to `GRID`. The expansion used with `representation` set to
+[`GENERALIZED_GRADIENT`](#s:field.gengrad) is horizontally pure, so `HORIZONTALLY_PURE` may be used
+with it but it is an error to use `VERTICALLY_PURE`.
 %
 - **BodyShiftP**
 
@@ -287,91 +289,95 @@ satisfies Maxwell's equations.
 Unlike a field tabulated on a grid, the data is one
 dimensional and so is small enough to be kept in the PALS file itself.
 
-The generalized gradient (GG) representation is appropriate for static magnetic fields only.
-In such a region the field derives from a scalar potential.
-{math}`V` satisfying {math}`\nabla^2 V = 0`, with {math}`{\bf B} = -\nabla V`.
-The `harmonic` component of a `GENERALIZED_GRADIENT` source must therefore be zero.
+The generalized gradient (GG) representation is appropriate only for static magnetic fields in a
+region free of current and of magnetized material. The `harmonic` component of a
+`GENERALIZED_GRADIENT` source must therefore be zero.
+
+The formalism is that of Van der Schueren et al. {footcite:p}`VanderSchueren:Field` with the
+restriction that the curvature of the longitudinal axis is constant.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.expansion)=
 #### The Expansion
 
-The **generalized gradients** of order {math}`N` are the functions {math}`b_N(z)` and
-{math}`a_N(z)` appearing in the expansion of the potential
+The field is expressed in the coordinates {math}`(x, y, z)` of the field source. The longitudinal
+axis, {math}`x = y = 0`, passes through the origin of the field source, and {math}`z` is the
+distance along the axis from the origin. The axis has a constant curvature {math}`g` in the
+{math}`(x, z)` plane, with the same sign convention as [`g_ref`](#s:bend.params). The
+[`field_geometry`](#s:field.common) component sets {math}`g`:
+- {math}`g` is equal to `g_ref` in a [`Bend`](#s:bend) with `field_geometry` set to
+  `HORIZONTALLY_PURE`, or set to `FOLLOWS_REF_GEOMETRY` with `ref_geometry` set to `ARC`.
+- {math}`g` is zero, and the axis is a straight line, in all other cases.
+
+The curvature is the same over the whole of the tabulated range, including any part of the range
+that is beyond the ends of the element.
+
+The field is determined by the **generalized gradients**, which are the functions
 ```{math}
-:label: gengradpot
-V(r, \theta, z) = -\sum_{N = 0}^{\infty} \, \sum_{k = 0}^{\infty} \,
-  \frac{(-1)^k}{4^k \, k! \, (k + N + 1)!} \, r^{2k + N + 1} \,
-  \left[ a_N^{(2k)}(z) \, \cos((N+1) \, \theta) +
-         b_N^{(2k)}(z) \, \sin((N+1) \, \theta) \right]
+:label: gengradfunc
+a_N(z) = \left. \frac{\partial^N B_x}{\partial x^N} \right|_{x = y = 0}, \qquad
+b_N(z) = \left. \frac{\partial^N B_y}{\partial x^N} \right|_{x = y = 0}, \qquad
+b_s(z) = \left. B_z \right|_{x = y = 0}
 ```
-where {math}`(r, \theta, z)` are the polar coordinates of the observation point and a
-parenthesized superscript denotes a derivative with respect to {math}`z`, so that
-{math}`b_N^{(j)} = d^j b_N / dz^j`.
 The multipole order {math}`N` follows the same convention as the
 [`MagneticMultipoleP`](#s:mag.mult.params) group, that is {math}`N = 0` is a dipolar term,
-{math}`N = 1` is a quadrupolar term, and so on. The coefficients
-{math}`a_N` and {math}`b_N` are chosen such that the {math}`k = 0` terms of
-Eq. [](#gengradpot) reproduce Eq. [](#bbmult) with
-```{code} yaml
-  (Bn, Bs) = (b_N(z), a_N(z))
-```
-so that {math}`b_N` is the normal and {math}`a_N` is the skew generalized gradient and both
-reduce to the corresponding component of `MagneticMultipoleP` where the field is longitudinally
-uniform. Their units are those of `BnN` and `BsN`, that is `[T/m^N]`, and the units of
-{math}`b_N^{(j)}` are `[T/m^(N+j)]`.
+{math}`N = 1` is a quadrupolar term, and so on. The paper numbers the orders starting from one, so
+{math}`a_N` and {math}`b_N` here are {math}`a_{N+1}` and {math}`b_{N+1}` in the paper.
+The {math}`b_N` are the normal and the {math}`a_N` are the skew generalized gradients. Where the
+field is longitudinally uniform, they reduce to the `BnN` and `BsN` components of
+`MagneticMultipoleP`, with the multipoles being [horizontally pure](#s:bend.multipoles) if
+{math}`g` is nonzero. For a straight axis, {math}`b_s` similarly reduces to the `Bsol` component of
+[`SolenoidP`](#s:solenoid.params). With a parenthesized superscript denoting a derivative with
+respect to {math}`z`, the units of {math}`a_N^{(i)}` and {math}`b_N^{(i)}` are `[T/m^(N+i)]` and the
+units of {math}`b_s^{(i)}` are `[T/m^i]`.
 
-Each {math}`k` in Eq. [](#gengradpot) is the next term of the expansion of the field in the
-transverse distance from the reference curve, and the {math}`k`-th term requires the
-{math}`2k`-th derivative of the generalized gradient. Truncating the sum over {math}`k` in
-Eq. [](#gengradpot) gives a potential that still satisfies Laplace's equation through the
-corresponding order in the transverse distance, so that the field derived from the truncated
-potential satisfies Maxwell's equations to that order.
-
-The field follows from {math}`{\bf B} = -\nabla V`. With {math}`m = N+1` and
-```{math}
-\alpha_{N,k} = \frac{(-1)^k}{4^k \, k! \, (k + m)!}
-```
-the field components of the order {math}`N` term are
+The field components, along the local {math}`x`, {math}`y`, and {math}`z` axes at the observation
+point, are
 ```{math}
 :label: gengradfield
-B_r      &= \sum_{k} \alpha_{N,k} \, (2k + m) \, r^{2k + m - 1}
-            \left[ a_N^{(2k)} \cos m\theta + b_N^{(2k)} \sin m\theta \right] \\
-B_\theta &= \sum_{k} \alpha_{N,k} \, m \, r^{2k + m - 1}
-            \left[ b_N^{(2k)} \cos m\theta - a_N^{(2k)} \sin m\theta \right] \\
-B_z      &= \sum_{k} \alpha_{N,k} \, r^{2k + m}
-            \left[ a_N^{(2k+1)} \cos m\theta + b_N^{(2k+1)} \sin m\theta \right]
+B_x &= \sum_{n=0}^\infty \sum_{j=0}^\infty C_{n+1,j}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!} \\
+B_y &= \sum_{n=0}^\infty \sum_{j=0}^\infty C_{n,j+1}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!} \\
+B_z &= \frac{1}{1 + g \, x} \,
+       \sum_{n=0}^\infty \sum_{j=0}^\infty C'_{n,j}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!}
 ```
-Note that {math}`B_z` requires the odd derivatives of the generalized gradients. A term of the
-expansion at index {math}`k` therefore needs derivatives through index {math}`2k+1`.
-
-There is in addition an **axisymmetric** term, the term with no {math}`\theta` dependence, which
-describes the field of a solenoid. Writing {math}`b_{sol}(z)` for the longitudinal field on the
-reference curve, the axisymmetric field is
+where a prime denotes a derivative with respect to {math}`z`. The coefficients
+{math}`C_{n,j}` with {math}`j = 0` and {math}`j = 1` are given by the generalized gradients
 ```{math}
-:label: gengradsol
-B_z &= \sum_{k \ge 0} \beta_k \, r^{2k} \, b_{sol}^{(2k)}(z) \\
-B_r &= \sum_{k \ge 1} \beta_k \, 2k \, r^{2k-1} \, b_{sol}^{(2k-1)}(z),
-  \qquad \beta_k = \frac{(-1)^k}{4^k \, (k!)^2}
+:label: gengradstart
+C'_{0,0} = b_s, \qquad C_{n+1,0} = a_n, \qquad C_{n,1} = b_n \qquad (n \ge 0)
 ```
-with {math}`B_\theta = 0`. This is the field {math}`{\bf B} = -\nabla V_0` of the potential
-{math}`V_0 = -\sum_k \beta_k \, r^{2k} \, G^{(2k)}(z)` with {math}`G' = b_{sol}`, and the index
-{math}`k` labels the same term of {math}`V_0` in both components. The {math}`k = 0` term is
-{math}`B_z = b_{sol}(z)` and the {math}`k = 1` term is
-{math}`B_z = -\frac{r^2}{4} b_{sol}''(z)`, {math}`B_r = -\frac{r}{2} b_{sol}'(z)`. The
-{math}`B_r` of the {math}`k = 1` term is the familiar lowest order radial field of a solenoid, and
-{math}`b_{sol}` reduces to the `Bsol` component of [`SolenoidP`](#s:solenoid.params) where the
-field is longitudinally uniform. Its units are `[T]`.
+and the rest are given by the recursion relation
+```{math}
+:label: gengradrecur
+C_{n,j+2} = {} &- C_{n+2,j} - (2n + 1) \, g \, C_{n+1,j} - n^2 g^2 \, C_{n,j} - C''_{n,j} \\
+               &- 2 n \, g \, C_{n-1,j+2} - n \, (n - 1) \, g^2 \, C_{n-2,j+2}
+```
+Only derivatives of {math}`C_{0,0}` appear in these equations, and the terms where an index would be
+negative have a factor of zero. Through second order in {math}`x` and {math}`y` the field is
+```{math}
+:label: gengradlow
+B_x &= a_0 + a_1 \, x + b_1 \, y + \tfrac{1}{2} \, a_2 \, x^2 + b_2 \, x \, y
+       + \tfrac{1}{2} \, C_{1,2} \, y^2 \\
+B_y &= b_0 + b_1 \, x - (a_1 + g \, a_0 + b_s') \, y + \tfrac{1}{2} \, b_2 \, x^2
+       + C_{1,2} \, x \, y - \tfrac{1}{2} \, (b_2 + g \, b_1 + b_0'') \, y^2 \\
+B_z &= b_s + (a_0' - g \, b_s) \, x + b_0' \, y
+       + (\tfrac{1}{2} \, a_1' - g \, a_0' + g^2 \, b_s) \, x^2 \\
+    &\quad + (b_1' - g \, b_0') \, x \, y
+       - \tfrac{1}{2} \, (a_1' + g \, a_0' + b_s'') \, y^2
+```
+with {math}`C_{1,2} = -a_2 - g \, a_1 + g^2 \, a_0 + 2 \, g \, b_s' - a_0''`.
 
-Eqs. [](#gengradpot) through [](#gengradsol) hold in straight, Cartesian coordinates and do not
-satisfy Laplace's equation in the curvilinear coordinates of a curved reference curve.
-For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
-of a `GENERALIZED_GRADIENT` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
-`EXIT_COORDS`. The axis of the expansion, {math}`r = 0`, is then the straight longitudinal axis
-of the field source, which passes through the origin of the field source in the direction that
-the setting selects. A generalized gradient expansion in curvilinear coordinates is not part of
-this standard. A tilt of the expansion as a whole is represented by the `z_rot` component of the
-source's [`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
+```{note}
+The functions of Eq. [](#gengradfunc) are not the generalized gradients of the expansion in
+cylindrical coordinates {footcite:p}`Venturini:magmaps`, where each function gives a field with a
+single azimuthal symmetry. Here, where the field varies with {math}`z`, a field with a given
+symmetry generally needs more than one function. For example, with a straight axis, the field of a
+quadrupole with perfect quadrupole symmetry has {math}`b_3 = -\frac{1}{2} b_1''`, and the field of
+an axisymmetric solenoid has {math}`a_1 = -\frac{1}{2} b_s'`.
+```
+
+A tilt of the expansion as a whole is represented by the `z_rot` component of the source's
+[`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.components)=
@@ -396,46 +402,59 @@ outside the tabulated range.
 Each entry of the `terms` list is one generalized gradient:
 ```{code} yaml
 terms:
-  - order: null         # [int] Multipole order N. Not used for an axisymmetric term.
-    component: null     # [enum] NORMAL, SKEW, or AXISYMMETRIC. Must be set.
+  - order: null         # [int] Multipole order N. Not used with LONGITUDINAL.
+    component: null     # [enum] NORMAL, SKEW, or LONGITUDINAL. Must be set.
     derivatives:        # [list] Derivative index 0 through n_deriv_max at each table point.
       - [ ... ]         # Values at the first table point.
       - [ ... ]         # Values at the second table point.
 ```
 The `component` setting selects which function the entry tabulates:
 ```{code} yaml
-NORMAL          # The normal generalized gradient b_N of Eq. (gengradpot).
-SKEW            # The skew generalized gradient a_N of Eq. (gengradpot).
-AXISYMMETRIC    # The on-axis longitudinal field b_sol of Eq. (gengradsol).
+NORMAL          # The normal generalized gradient b_N.
+SKEW            # The skew generalized gradient a_N.
+LONGITUDINAL    # The longitudinal field b_s on the axis.
 ```
+The functions are defined by Eq. [](#gengradfunc). A function that has no entry is zero.
 The `order` component gives the multipole order {math}`N` and is required for the `NORMAL` and
-`SKEW` settings. It is not used with `AXISYMMETRIC`.
+`SKEW` settings. It is not used with `LONGITUDINAL`.
 
 The `derivatives` component is a list with one entry per table point, each entry being the
-`n_deriv_max` + 1 values {math}`b_N^{(0)}, b_N^{(1)}, \ldots, b_N^{(n\_deriv\_max)}` at that
-point. The derivatives are given rather than computed from the tabulated values of
-{math}`b_N` since numerical differentiation of a table amplifies the noise of the data, and the
-higher derivatives are what set the accuracy of the field away from the reference curve.
-A multipole term {math}`k` of Eq. [](#gengradfield) needs derivatives through index
-{math}`2k+1`, the odd derivative entering through {math}`B_z`. An axisymmetric term {math}`k` of
-Eq. [](#gengradsol) needs derivatives through index {math}`2k` only. The expansion of an entry
-includes every term whose derivatives are supplied, that is the terms {math}`k = 0` through
-{math}`k_{max}`, with {math}`k_{max} = \lfloor (\text{n\_deriv\_max} - 1)/2 \rfloor` for a
-`NORMAL` or `SKEW` entry and {math}`k_{max} = \lfloor \text{n\_deriv\_max}/2 \rfloor` for an
-`AXISYMMETRIC` entry. All of the field components of an entry are truncated at the same
-{math}`k`, which keeps the field of the entry the gradient of a truncated potential. A field built
-from more terms in one field component than in another is not curl free. Since the field of each
-entry is the gradient of a potential of its own, different entries may be truncated at different
-{math}`k`. A `NORMAL` or `SKEW` entry needs at least the first derivative, so `n_deriv_max` must
-be at least 1 if the `terms` list has such an entry.
+`n_deriv_max` + 1 values of the function and its derivatives, for example
+{math}`b_N^{(0)}, b_N^{(1)}, \ldots, b_N^{(n\_deriv\_max)}`, at that point. The derivatives are given
+rather than computed from the tabulated values of the function since numerical differentiation of a
+table amplifies the noise of the data, and the higher derivatives are what set the accuracy of the
+field away from the axis.
+
+The field is linear in the generalized gradients, so the field of the source is the sum of the
+fields of its entries. The derivatives that a given entry contributes are, with
+{math}`k = 0, 1, 2, \ldots`:
+- For a `NORMAL` or `SKEW` entry, the derivatives of index {math}`2k` in {math}`B_x` and
+  {math}`B_y`, and of index {math}`2k+1` in {math}`B_z`.
+- For a `LONGITUDINAL` entry, the derivatives of index {math}`2k` in {math}`B_z`, and, for
+  {math}`k \ge 1`, of index {math}`2k-1` in {math}`B_x` and {math}`B_y`.
+
+The field of an entry includes every {math}`k` whose derivatives are supplied, that is
+{math}`k = 0` through {math}`k_{max}`, with
+{math}`k_{max} = \lfloor (\text{n\_deriv\_max} - 1)/2 \rfloor` for a `NORMAL` or `SKEW` entry and
+{math}`k_{max} = \lfloor \text{n\_deriv\_max}/2 \rfloor` for a `LONGITUDINAL` entry. All of the field
+components of an entry are truncated at the same {math}`k`. The field of the entry is then
+curl free, and its divergence involves only derivatives of higher index than those used for the
+field. A field built from more terms in one field component than in another is not curl free.
+Different entries may be truncated at different {math}`k`. A `NORMAL` or `SKEW` entry needs at least
+the first derivative, so `n_deriv_max` must be at least 1 if the `terms` list has such an entry.
+
+For a straight axis, the sums over {math}`n` and {math}`j` in Eq. [](#gengradfield) have a finite
+number of terms once {math}`k` is truncated. For a curved axis the sums do not terminate, and the
+number of terms to evaluate is an algorithmic choice. These additional terms are of higher order in
+{math}`g \, x` and {math}`g \, y` and do not need any additional data.
 
 Since the `derivatives` lists can be long, it is often convenient to keep them in a separate file
 using an [`include`](#s:includefiles). An included file is inserted verbatim at the point of the
-`include`, so in the example below the file `q01w-gengrad.subpals.yaml` holds the
-`derivatives:` key and its list.
+`include`, so in the example below the files `q01w-b1.subpals.yaml` and `q01w-b3.subpals.yaml` each
+hold a `derivatives:` key and its list.
 
-Example of a quadrupole whose field is given through the second term of the expansion, that is
-through {math}`k = 1`:
+Example of a quadrupole whose field is given through {math}`k = 1`. The {math}`N = 3` entry is
+needed to represent the end fields, as discussed above:
 ```{code} yaml
 q01w:
   kind: Quadrupole
@@ -456,7 +475,10 @@ q01w:
           terms:
             - order: 1
               component: NORMAL
-              include: "q01w-gengrad.subpals.yaml"
+              include: "q01w-b1.subpals.yaml"
+            - order: 3
+              component: NORMAL
+              include: "q01w-b3.subpals.yaml"
 ```
 
 %---------------------------------------------------------------------------------------------------
