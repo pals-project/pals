@@ -307,9 +307,9 @@ equations throughout the interval in which it is defined and the data is small.
 (s:field.cylindrical.expansion)=
 #### The Expansion
 
-Write {math}`\omega` for the angular frequency of the field, which is {math}`2 \pi` times
-`harmonic` times the [`RFP`](#s:rf.params) `frequency` of the element, with
-{math}`\omega = 0` for a static field. Any field in a source free region, apart from the
+Write {math}`\omega` for the angular frequency of the field, which is {math}`2 \pi` times the
+frequency of the field source as set by its [`frequency` or `harmonic`](#s:field.common) component,
+with {math}`\omega = 0` for a static field. Any field in a source free region, apart from the
 exceptions noted below, can be written as the sum of two families of modes, each family derived
 from a scalar function that satisfies the Helmholtz equation
 ```{math}
@@ -460,8 +460,8 @@ E      # Transverse magnetic. The field derives from psi of Eq. (cylfamilies).
 B      # Transverse electric. The field derives from chi of Eq. (cylfamilies).
 ```
 Each entry of `coefficients` is a three element list giving the Fourier index {math}`n` and the
-real and imaginary parts of {math}`e_{m,n}` or {math}`b_{m,n}`. For a static field, that is where
-`harmonic` is zero, the field must be real, which requires
+real and imaginary parts of {math}`e_{m,n}` or {math}`b_{m,n}`. For a static source, the field must
+be real, which requires
 {math}`e_{-m,-n} = e_{m,n}^*` and {math}`b_{-m,-n} = b_{m,n}^*`.
 
 Example of a 1.3 GHz standing wave cavity closed by conducting walls at its ends, whose
