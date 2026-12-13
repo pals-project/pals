@@ -282,13 +282,13 @@ is an algorithmic choice and a program specific setting for it belongs in
 With `representation` set to `GENERALIZED_GRADIENT`, the field is given by the multipole
 coefficients of the element as functions of the longitudinal position {math}`z`, together with as
 many of their {math}`z` derivatives as are needed to reconstruct the field away from the
-reference curve. Unlike a longitudinal profile applied to the multipole parameters, this
-representation satisfies Maxwell's equations within the tabulated range, to the order at which
-the expansion is truncated. Unlike a field tabulated on a grid, the data is one
+reference curve. This representation, up to the order at which the expansion is truncated,
+satisfies Maxwell's equations. 
+Unlike a field tabulated on a grid, the data is one
 dimensional and so is small enough to be kept in the PALS file itself.
 
-This representation is appropriate for a static magnetic field in a region free of current and of
-magnetized material. In such a region the field derives from a scalar potential
+The generalized gradient (GG) representation is appropriate for static magnetic fields only.
+In such a region the field derives from a scalar potential.
 {math}`V` satisfying {math}`\nabla^2 V = 0`, with {math}`{\bf B} = -\nabla V`.
 The `harmonic` component of a `GENERALIZED_GRADIENT` source must therefore be zero.
 
@@ -335,14 +335,12 @@ The field follows from {math}`{\bf B} = -\nabla V`. With {math}`m = N+1` and
 the field components of the order {math}`N` term are
 ```{math}
 :label: gengradfield
-\begin{align}
 B_r      &= \sum_{k} \alpha_{N,k} \, (2k + m) \, r^{2k + m - 1}
             \left[ a_N^{(2k)} \cos m\theta + b_N^{(2k)} \sin m\theta \right] \\
 B_\theta &= \sum_{k} \alpha_{N,k} \, m \, r^{2k + m - 1}
             \left[ b_N^{(2k)} \cos m\theta - a_N^{(2k)} \sin m\theta \right] \\
 B_z      &= \sum_{k} \alpha_{N,k} \, r^{2k + m}
             \left[ a_N^{(2k+1)} \cos m\theta + b_N^{(2k+1)} \sin m\theta \right]
-\end{align}
 ```
 Note that {math}`B_z` requires the odd derivatives of the generalized gradients. A term of the
 expansion at index {math}`k` therefore needs derivatives through index {math}`2k+1`.
@@ -352,11 +350,9 @@ describes the field of a solenoid. Writing {math}`b_{sol}(z)` for the longitudin
 reference curve, the axisymmetric field is
 ```{math}
 :label: gengradsol
-\begin{align}
 B_z &= \sum_{k \ge 0} \beta_k \, r^{2k} \, b_{sol}^{(2k)}(z) \\
 B_r &= \sum_{k \ge 1} \beta_k \, 2k \, r^{2k-1} \, b_{sol}^{(2k-1)}(z),
   \qquad \beta_k = \frac{(-1)^k}{4^k \, (k!)^2}
-\end{align}
 ```
 with {math}`B_\theta = 0`. This is the field {math}`{\bf B} = -\nabla V_0` of the potential
 {math}`V_0 = -\sum_k \beta_k \, r^{2k} \, G^{(2k)}(z)` with {math}`G' = b_{sol}`, and the index
