@@ -305,7 +305,7 @@ from a scalar function that satisfies the Helmholtz equation
 The two families are:
 ```{math}
 :label: cylfamilies
-\begin{align}
+\begin{aligned}
 \text{E family:} \quad
   \widehat{\bf E} &= \nabla \! \left( \frac{\partial \psi}{\partial z} \right)
     + \frac{\omega^2}{c^2} \, \psi \, {\bf \hat z}, &
@@ -314,7 +314,7 @@ The two families are:
   \widehat{\bf B} &= \nabla \! \left( \frac{\partial \chi}{\partial z} \right)
     + \frac{\omega^2}{c^2} \, \chi \, {\bf \hat z}, &
   \widehat{\bf E} &= -i \, \omega \, \nabla \chi \times {\bf \hat z}
-\end{align}
+\end{aligned}
 ```
 where {math}`\widehat{\bf E}` and {math}`\widehat{\bf B}` are the complex fields of
 Eq. [](#fieldosc). The E family has {math}`\widehat B_z = 0` and the B family has
@@ -357,14 +357,14 @@ The field of a single mode follows from Eqs. [](#cylfamilies) and [](#cylmodes) 
 For the E family this gives
 ```{math}
 :label: cylefield
-\begin{align}
+\begin{aligned}
 \widehat E_r &= i \, k_n \, \kappa_n \, e_{m,n} \, I_m'(\kappa_n r) \, e^{i(m\theta + k_n z)} &
 \widehat B_r &= -\frac{\omega \, m}{c^2 \, r} \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} \\
 \widehat E_\theta &= -\frac{k_n \, m}{r} \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} &
 \widehat B_\theta &= -\frac{i \, \omega \, \kappa_n}{c^2} \, e_{m,n} \, I_m'(\kappa_n r) \, e^{i(m\theta + k_n z)} \\
 \widehat E_z &= -\kappa_n^2 \, e_{m,n} \, I_m(\kappa_n r) \, e^{i(m\theta + k_n z)} &
 \widehat B_z &= 0
-\end{align}
+\end{aligned}
 ```
 and the B family field is obtained from Eq. [](#cylefield) by the substitutions
 {math}`\widehat{\bf E} \to \widehat{\bf B}`,
