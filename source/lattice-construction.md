@@ -1,15 +1,21 @@
 (c:lattice-construct)=
 # Lattice Construction
 
+A "lattice" is the root structure in PALS holding the information about a
+"machine". A machine may be as simple as a line of elements (like the elements of a Linac) or
+as complicated as an entire accelerator complex with multiple storage rings, Linacs, transfer
+lines, etc.
+
 %---------------------------------------------------------------------------------------------------
 (s:lattice.construct)=
 ## Constructing a Lattice
 
-A `Lattice` contains a set of branches. The component of `Lattice` is:
-```{code} yaml
-branches:       # [list] List of branches.
-```
-Each branch is instantiated from a `BeamLine` that is called the `root BeamLine`.
+A lattice contains a set of "branches". 
+A branch holds an ordered array of lattice elements
+that gives the sequence of elements to be tracked through. 
+A branch can represent something like a storage ring, transfer line or Linac.
+
+A lattice is instantiated using `Lattice` as a `kind` with a `branches` list of branches.
 Example:
 ```{code} yaml
 - my_lattice:
@@ -20,6 +26,7 @@ Example:
           inherit: that_ring    # Inherit from that_ring BeamLine
           periodic: true
 ```
+Each branch is instantiated from a [`BeamLine`](#s:beamline.components) that is called the `root BeamLine`.
 In this example, two `Branches` named `line1` and `line2` will be created when the lattice
 is [expanded](#s:expansion.intro). The root beamline of `line1` is the `BeamLine` named `line1`
 and the root beamline of `line2` is the `BeamLine` named `that_ring`.
@@ -49,7 +56,8 @@ is repeated until there are no sublines left.
 The first lattice element of a branch must be a `BeginningEle` element and the 
 branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
 if a subline contains a `BeginningEle`
-element, this element is dropped from the branch line. The one exception that a `BeginningEle` 
+element, this element is dropped from the branch line if it is not the first element of the branch. 
+The one exception that a `BeginningEle` 
 element must be at the start of a branch is if there is a `Fork` element forking to the beginning of the
 branch and `ForkP.propagate_reference` of the fork element is `true`. In this case, a `BeginningEle`
 element is not needed to set the beginning reference parameters of the branch but the first element
@@ -57,7 +65,7 @@ must be an element that can be pointed to by a `Fork` element (see [](#s:forking
 
 After a branch is expanded, a PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`.
+This element will be named `branch_end`.
 
 During branch expansion, a PALS compliant parser also marks the elements of multipass lines with
 their `multipass_index` (see [](#c:multipass)).
@@ -90,7 +98,7 @@ The lattice expansion procedure is:
 any [`include`](#s:includefiles) and [`load`](#s:load) files.
 This is the base tree for the lattice expansion.
 
-* Go through the `facility` list in order and node-by-node evaluate 
+* Go through the `facility` list in order and evaluate 
   [immediate expressions](#s:expressions) and execute any `set` commands.
   [Deferred expressions](#s:expressions) (including controller expressions) are not evaluated
   as part of this walk. Instead, they are evaluated lazily: a deferred expression is evaluated
