@@ -309,9 +309,9 @@ The field is expressed in the coordinates {math}`(x, y, z)` of the field source.
 axis, {math}`x = y = 0`, passes through the origin of the field source, and {math}`z` is the
 distance along the axis from the origin. The shape of the axis is set by the
 [`field_geometry`](#s:field.common) component:
-- In a [`Bend`](#s:bend) with `field_geometry` set to `HORIZONTALLY_PURE`, or set to
-  `FOLLOWS_REF_GEOMETRY` with `ref_geometry` set to `ARC`, the axis is an arc in the
-  {math}`(x, z)` plane whose curvature is the `g_ref` component of [`BendP`](#s:bend.params).
+- In a [`Bend`](#s:bend) with `ref_geometry` set to `ARC` and `field_geometry` set to
+  `FOLLOWS_REF_GEOMETRY`, which are the defaults, the axis is an arc in the {math}`(x, z)` plane
+  whose curvature is the `g_ref` component of [`BendP`](#s:bend.params).
 - In all other cases the axis is a straight line, and the equations below hold with the terms in
   `g_ref` dropped.
 
