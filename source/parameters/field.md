@@ -304,8 +304,8 @@ Unlike a field tabulated on a grid, the data is one
 dimensional and so is small enough to be kept in the PALS file itself.
 
 The generalized gradient (GG) representation is appropriate only for static magnetic fields in a
-region free of current and of magnetized material. The `harmonic` component of a
-`GENERALIZED_GRADIENT` source must therefore be zero.
+region free of current and of magnetized material. The `frequency` and `harmonic` components of a
+`GENERALIZED_GRADIENT` source must therefore be zero or not set.
 
 The formalism is that of Van der Schueren et al. {footcite:p}`VanderSchueren:Field` with the
 restriction that the curvature of the longitudinal axis is constant.
