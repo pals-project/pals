@@ -81,12 +81,9 @@ itself is expressed in a non-Cartesian geometry.
 - **field_geometry**
 
   The `field_geometry` component selects the coordinate system that the field of the source is
-expressed in. The possible settings are the same as for the
-[`multipole_geometry`](#s:bend.params) component of `BendP`:
+expressed in. The possible settings are:
   ```{code} yaml
   FOLLOWS_REF_GEOMETRY  # Default. Use geometry equivalent to the setting of `ref_geometry`.
-  VERTICALLY_PURE       # Vertically pure multipoles with arc geometry.
-  HORIZONTALLY_PURE     # Horizontally pure multipoles with arc geometry.
   CHORD                 # Z-axis along the chord connecting the entrance origin point to the exit origin point.
   ENTRANCE_COORDS       # Rectangular coordinates commensurate with the entrance coordinates.
   EXIT_COORDS           # Rectangular coordinates commensurate with the exit coordinates.
@@ -94,8 +91,7 @@ expressed in. The possible settings are the same as for the
 For an element whose reference curve is a straight line, all settings are equivalent and
 `field_geometry` may be ignored. For a [`Bend`](#s:bend) with `ref_geometry` set to `ARC`, a
 setting of `FOLLOWS_REF_GEOMETRY` means that the longitudinal axis of the field source follows
-the reference arc. This differs from `multipole_geometry`, for which `FOLLOWS_REF_GEOMETRY` in such
-a bend is equivalent to `VERTICALLY_PURE`.
+the reference arc.
 
   With the `CHORD`, `ENTRANCE_COORDS`, and `EXIT_COORDS` settings, the longitudinal axis of the
 field source is the straight line through the origin of the field source, that is through the
@@ -104,12 +100,6 @@ the entrance coordinates, or of the {math}`z` axis of the exit coordinates respe
 example, with `CHORD` the axis is the chord itself when `anchor` is `ENTRANCE` or `EXIT` and
 `r_origin` is zero, and is parallel to the chord and displaced from it by the sagitta when
 `anchor` is `CENTER` and `r_origin` is zero.
-
-  The `VERTICALLY_PURE` and `HORIZONTALLY_PURE` settings characterize a multipole expansion and
-are not applicable to a field tabulated on a grid. It is an error to use either setting with
-`representation` set to `GRID`. The expansion used with `representation` set to
-[`GENERALIZED_GRADIENT`](#s:field.gengrad) is horizontally pure, so `HORIZONTALLY_PURE` may be used
-with it but it is an error to use `VERTICALLY_PURE`.
 %
 - **BodyShiftP**
 
