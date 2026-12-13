@@ -39,7 +39,8 @@ BodyShiftP: null                      # [struct] Orientation of the field source
 field_scale: 1                        # [-] Scale factor applied to the field.
 master_parameter: null                # [string] Element parameter that scales the field.
 master_value: null                    # [real] Value of `master_parameter` the field corresponds to.
-harmonic: 0                           # [int] Harmonic of the RF frequency. Zero for a static field.
+frequency: null                       # [Hz] Frequency of an oscillating field.
+harmonic: null                        # [int] Harmonic of the RF frequency.
 phase: 0                              # [rad] Phase offset of an oscillating field.
 is_on: true                           # [logical] Turns this field source on or off.
 ```
@@ -148,25 +149,38 @@ field and is independent of the element's other parameters.
 what the element's other parameter groups contribute. See the
 [Field Superposition](#s:field.superposition) section.
 %
-- **harmonic**, **phase**
+- **frequency**, **harmonic**
 
-  A `harmonic` of zero, the default, signifies a static field. A nonzero `harmonic` signifies a
-field oscillating at `harmonic` times the [`RFP`](#s:rf.params) `frequency` of the element.
-With {math}`n` being the value of `harmonic`, the field at time {math}`t` is
+  The frequency at which the field of the source oscillates may be set using either `frequency` or
+`harmonic` but not both. The `frequency` component gives the frequency directly. The `harmonic`
+component gives the frequency in terms of the [`RFP`](#s:rf.params) `frequency` of the element:
+  ```{code} yaml
+  frequency = harmonic * RFP.frequency
+  ```
+The field is static if neither `frequency` nor `harmonic` is set, which is the default, or if the
+one that is set is zero. The field of a static source must be real.
+
+  A nonzero `harmonic` requires the element to have an `RFP` parameter group with the RF
+frequency set. It is an error if this is not the case. There is no such requirement when
+`frequency` is used, so `frequency` can be used with an element that does not have an `RFP` group,
+such as an [`ACKicker`](#s:ackicker), or for a cavity mode whose frequency is not a harmonic of the
+RF frequency.
+%
+- **phase**
+
+  The `phase` component is the phase offset of an oscillating field. With {math}`f` being the
+frequency of the source, the field at time {math}`t` is
   ```{math}
   :label: fieldosc
   {\bf F}({\bf r}, t) = \text{Re} \left[ \widehat{\bf F}({\bf r}) \,
-    e^{i (2 \pi \, n \, f \, t \, + \, \text{phase} \, + \, \text{phase}_{RF})} \right]
+    e^{i (2 \pi \, f \, t \, + \, \text{phase} \, + \, \phi_{RF})} \right]
   ```
-where {math}`\widehat{\bf F}` is the complex field of the source, {math}`f` is the `RFP`
-`frequency`, and {math}`\text{phase}_{RF}` is the RF phase of the element as defined in the
-[`RFP`](#s:rf.params) section. The `phase` component of the field source is thus an offset
-added to the phase of the element as a whole, so that the relative phase of several sources of
-one cavity is preserved when the cavity phase is changed.
-
-  A nonzero `harmonic` requires the element to have an `RFP` parameter group with the RF
-frequency set. It is an error if this is not the case.
-With `harmonic` set to zero, the field of the source must be real.
+where {math}`\widehat{\bf F}` is the complex field of the source and {math}`\phi_{RF}` is the value
+at {math}`t = 0` of the RF phase `phase_RF` of the element as defined in the [`RFP`](#s:rf.params)
+section. If the element does not have an `RFP` group, {math}`\phi_{RF}` is zero. The `phase`
+component of the field source is thus an offset added to the phase of the element as a whole, so
+that the relative phase of several sources of one cavity is preserved when the cavity phase is
+changed.
 %
 - **is_on**
 
@@ -262,7 +276,7 @@ three field components at a point. The components are
 {math}`(B_x, B_y, B_z)` or {math}`(B_r, B_\theta, B_z)` for `magnetic_field`, and
 {math}`(E_x, E_y, E_z)` or {math}`(E_r, E_\theta, E_z)` for `electric_field`, according to the
 setting of `grid_geometry`. A component that is not present is zero everywhere.
-Where `harmonic` is nonzero, each field component is a two element list `[re, im]` giving the
+Where the field is oscillating, each field component is a two element list `[re, im]` giving the
 real and imaginary parts of the complex field of Eq. [](#fieldosc).
 
 The field components of a grid are expressed in the coordinate system of the grid itself, that is
@@ -514,6 +528,9 @@ describe the same thing and the components correspond as follows:
 * - `field_scale`
   - `fieldScale`
   - Dimensionless in both standards.
+* - `frequency`
+  - `harmonic`, `fundamentalFrequency`
+  - `frequency` is the product of the two openPMD attributes. See point 3 below.
 * - `harmonic`
   - `harmonic`
   - Zero signifies a static field in both standards.
@@ -566,9 +583,10 @@ be exchanged unambiguously:
    correspond to a `gridCurvatureRadius` of zero.
 
 3. **Phase and frequency.** The openPMD extension does not state how the oscillation frequency is
-   related to the `harmonic` and `fundamentalFrequency` attributes. In PALS the frequency is
-   `harmonic` times the `RFP` `frequency` of the element, and there is no separate component
-   corresponding to `fundamentalFrequency`.
+   related to the `harmonic` and `fundamentalFrequency` attributes. PALS takes it to be the product
+   of the two. In a PALS field source, this product is the value of `frequency`. Alternatively,
+   the PALS `harmonic` is equal to the openPMD `harmonic` if `fundamentalFrequency` is equal to the
+   `RFP` `frequency` of the element.
 
    The two standards use different conventions for the phase of an oscillating field. openPMD
    takes the physical field to be the real part of
@@ -576,12 +594,12 @@ be exchanged unambiguously:
    {math}`2\pi`, while PALS uses Eq. [](#fieldosc) with `phase` in radians. The same physical
    field is therefore obtained by taking the complex conjugate of the field data and setting
    ```{code} yaml
-   phase = -2*pi*RFphase - phase_RF
+   phase = 2*pi*RFphase - phi_RF
    ```
-   Writing data in the other direction reverses both steps. Note that a field read from an
-   openPMD file without conjugating the data will have the wrong sign of its imaginary part, and
-   hence the wrong sign of time dependence, while remaining correct at the phase where the field
-   is purely real.
+   where `phi_RF` is the {math}`\phi_{RF}` of Eq. [](#fieldosc). Writing data in the other direction
+   reverses both steps. Note that a field read from an openPMD file without conjugating the data
+   will have the wrong sign of its imaginary part, and hence the wrong sign of time dependence,
+   while remaining correct at the phase where the field is purely real.
 
 4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
    values at the grid points or averages over a cell. In PALS they are the values at the points.
