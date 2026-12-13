@@ -308,7 +308,8 @@ region free of current and of magnetized material. The `frequency` and `harmonic
 `GENERALIZED_GRADIENT` source must therefore be zero or not set.
 
 The formalism is that of Van der Schueren et al. {footcite:p}`VanderSchueren:Field` with the
-restriction that the curvature of the longitudinal axis is constant.
+restriction that the curvature of the longitudinal axis, which is {math}`h` in the paper and is
+`g_ref` here, is constant.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.expansion)=
@@ -316,15 +317,16 @@ restriction that the curvature of the longitudinal axis is constant.
 
 The field is expressed in the coordinates {math}`(x, y, z)` of the field source. The longitudinal
 axis, {math}`x = y = 0`, passes through the origin of the field source, and {math}`z` is the
-distance along the axis from the origin. The axis has a constant curvature {math}`g` in the
-{math}`(x, z)` plane, with the same sign convention as [`g_ref`](#s:bend.params). The
-[`field_geometry`](#s:field.common) component sets {math}`g`:
-- {math}`g` is equal to `g_ref` in a [`Bend`](#s:bend) with `field_geometry` set to
-  `HORIZONTALLY_PURE`, or set to `FOLLOWS_REF_GEOMETRY` with `ref_geometry` set to `ARC`.
-- {math}`g` is zero, and the axis is a straight line, in all other cases.
+distance along the axis from the origin. The shape of the axis is set by the
+[`field_geometry`](#s:field.common) component:
+- In a [`Bend`](#s:bend) with `field_geometry` set to `HORIZONTALLY_PURE`, or set to
+  `FOLLOWS_REF_GEOMETRY` with `ref_geometry` set to `ARC`, the axis is an arc in the
+  {math}`(x, z)` plane whose curvature is the `g_ref` component of [`BendP`](#s:bend.params).
+- In all other cases the axis is a straight line, and the equations below hold with the terms in
+  `g_ref` dropped.
 
-The curvature is the same over the whole of the tabulated range, including any part of the range
-that is beyond the ends of the element.
+The curvature of an arc is the same over the whole of the tabulated range, including any part of the
+range that is beyond the ends of the element.
 
 The field is determined by the **generalized gradients**, which are the functions
 ```{math}
@@ -340,7 +342,7 @@ The multipole order {math}`N` follows the same convention as the
 The {math}`b_N` are the normal and the {math}`a_N` are the skew generalized gradients. Where the
 field is longitudinally uniform, they reduce to the `BnN` and `BsN` components of
 `MagneticMultipoleP`, with the multipoles being [horizontally pure](#s:bend.multipoles) if
-{math}`g` is nonzero. For a straight axis, {math}`b_s` similarly reduces to the `Bsol` component of
+the axis is an arc. For a straight axis, {math}`b_s` similarly reduces to the `Bsol` component of
 [`SolenoidP`](#s:solenoid.params). With a parenthesized superscript denoting a derivative with
 respect to {math}`z`, the units of {math}`a_N^{(i)}` and {math}`b_N^{(i)}` are `[T/m^(N+i)]` and the
 units of {math}`b_s^{(i)}` are `[T/m^i]`.
@@ -351,7 +353,7 @@ point, are
 :label: gengradfield
 B_x &= \sum_{n=0}^\infty \sum_{j=0}^\infty C_{n+1,j}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!} \\
 B_y &= \sum_{n=0}^\infty \sum_{j=0}^\infty C_{n,j+1}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!} \\
-B_z &= \frac{1}{1 + g \, x} \,
+B_z &= \frac{1}{1 + \text{g\_ref} \, x} \,
        \sum_{n=0}^\infty \sum_{j=0}^\infty C'_{n,j}(z) \, \frac{x^n}{n!} \, \frac{y^j}{j!}
 ```
 where a prime denotes a derivative with respect to {math}`z`. The coefficients
@@ -363,8 +365,10 @@ C'_{0,0} = b_s, \qquad C_{n+1,0} = a_n, \qquad C_{n,1} = b_n \qquad (n \ge 0)
 and the rest are given by the recursion relation
 ```{math}
 :label: gengradrecur
-C_{n,j+2} = {} &- C_{n+2,j} - (2n + 1) \, g \, C_{n+1,j} - n^2 g^2 \, C_{n,j} - C''_{n,j} \\
-               &- 2 n \, g \, C_{n-1,j+2} - n \, (n - 1) \, g^2 \, C_{n-2,j+2}
+C_{n,j+2} = {} &- C_{n+2,j} - (2n + 1) \, \text{g\_ref} \, C_{n+1,j}
+                - n^2 \, \text{g\_ref}^2 \, C_{n,j} - C''_{n,j} \\
+               &- 2 n \, \text{g\_ref} \, C_{n-1,j+2}
+                - n \, (n - 1) \, \text{g\_ref}^2 \, C_{n-2,j+2}
 ```
 Only derivatives of {math}`C_{0,0}` appear in these equations, and the terms where an index would be
 negative have a factor of zero. Through second order in {math}`x` and {math}`y` the field is
@@ -372,14 +376,17 @@ negative have a factor of zero. Through second order in {math}`x` and {math}`y` 
 :label: gengradlow
 B_x &= a_0 + a_1 \, x + b_1 \, y + \tfrac{1}{2} \, a_2 \, x^2 + b_2 \, x \, y
        + \tfrac{1}{2} \, C_{1,2} \, y^2 \\
-B_y &= b_0 + b_1 \, x - (a_1 + g \, a_0 + b_s') \, y + \tfrac{1}{2} \, b_2 \, x^2
-       + C_{1,2} \, x \, y - \tfrac{1}{2} \, (b_2 + g \, b_1 + b_0'') \, y^2 \\
-B_z &= b_s + (a_0' - g \, b_s) \, x + b_0' \, y
-       + (\tfrac{1}{2} \, a_1' - g \, a_0' + g^2 \, b_s) \, x^2 \\
-    &\quad + (b_1' - g \, b_0') \, x \, y
-       - \tfrac{1}{2} \, (a_1' + g \, a_0' + b_s'') \, y^2
+B_y &= b_0 + b_1 \, x - (a_1 + \text{g\_ref} \, a_0 + b_s') \, y + \tfrac{1}{2} \, b_2 \, x^2 \\
+    &\quad + C_{1,2} \, x \, y - \tfrac{1}{2} \, (b_2 + \text{g\_ref} \, b_1 + b_0'') \, y^2 \\
+B_z &= b_s + (a_0' - \text{g\_ref} \, b_s) \, x + b_0' \, y
+       + (\tfrac{1}{2} \, a_1' - \text{g\_ref} \, a_0' + \text{g\_ref}^2 \, b_s) \, x^2 \\
+    &\quad + (b_1' - \text{g\_ref} \, b_0') \, x \, y
+       - \tfrac{1}{2} \, (a_1' + \text{g\_ref} \, a_0' + b_s'') \, y^2
 ```
-with {math}`C_{1,2} = -a_2 - g \, a_1 + g^2 \, a_0 + 2 \, g \, b_s' - a_0''`.
+with
+```{math}
+C_{1,2} = -a_2 - \text{g\_ref} \, a_1 + \text{g\_ref}^2 \, a_0 + 2 \, \text{g\_ref} \, b_s' - a_0''
+```
 
 ```{note}
 The functions of Eq. [](#gengradfunc) are not the generalized gradients of the expansion in
@@ -460,7 +467,7 @@ the first derivative, so `n_deriv_max` must be at least 1 if the `terms` list ha
 For a straight axis, the sums over {math}`n` and {math}`j` in Eq. [](#gengradfield) have a finite
 number of terms once {math}`k` is truncated. For a curved axis the sums do not terminate, and the
 number of terms to evaluate is an algorithmic choice. These additional terms are of higher order in
-{math}`g \, x` and {math}`g \, y` and do not need any additional data.
+{math}`\text{g\_ref} \, x` and {math}`\text{g\_ref} \, y` and do not need any additional data.
 
 Since the `derivatives` lists can be long, it is often convenient to keep them in a separate file
 using an [`include`](#s:includefiles). An included file is inserted verbatim at the point of the
