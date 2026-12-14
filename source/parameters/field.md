@@ -380,7 +380,7 @@ periodic magnetic field such as that of a [`Wiggler`](#s:wiggler).
 
 This representation can describe a general source free field, apart from the exceptions noted
 below, and unlike the [`GRID`](#s:field.grid) representation the field satisfies Maxwell's
-equations throughout the interval in which it is defined and the data is small.
+equations throughout the interval in which it is defined.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.cylindrical.expansion)=
