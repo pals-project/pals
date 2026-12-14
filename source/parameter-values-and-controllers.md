@@ -686,8 +686,9 @@ controller, or a parameter that is interdependent with a controlled parameter. T
 use through a deferred expression that is evaluated because the immediate expression needs it.
 Likewise, it is an error for the initial value of a controller variable to use another variable
 of the same controller that is controlled by an `ABSOLUTE` controller.
-A deferred expression evaluated at the end of lattice expansion may use a controlled parameter.
-It is evaluated after the controllers that control that parameter, so it sees the controlled value.
+A deferred expression evaluated at the end of lattice expansion may use a controlled parameter,
+or a parameter interdependent with one. It is evaluated after the controllers that control that
+parameter, so it sees the controlled value.
 Parameters controlled by `RELATIVE` controllers may be used by any expression, since
 `RELATIVE` controllers do not change parameter values during lattice expansion.
 Since controllers may be defined in any order, a PALS compliant parser checks for these errors
