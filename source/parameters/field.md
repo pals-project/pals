@@ -193,13 +193,10 @@ The total field of an element at a given point and time is the sum of:
    [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
    [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params).
 
-A field source never removes a field that the element's other parameter groups give. In
+A field source always adds to the fields that the element's other parameter groups give. In
 particular, a parameter named by the `master_parameter` component of a field source scales that
 source as in Eq. [](#fieldmaster) and otherwise contributes exactly as it would if the source
-were not present. Whether the field of a parameter that is also represented by a field source
-should be counted is a question for the lattice designer, who answers it by what is put in the
-file, in the same way as for the normalized and length integrated multipole components of
-[`MagneticMultipoleP`](#s:mag.mult.params).
+were not present.
 
 If the element's `is_on` parameter is `false`, all of the fields of the element are zero
 irrespective of the settings of the individual field sources.
@@ -278,9 +275,7 @@ in {math}`(x, y, z)` for `RECTANGULAR` geometry and in {math}`(r, \theta, z)` fo
 geometry. The position and the longitudinal axis of that coordinate system are as described in the
 [Field Source Coordinates](#s:field.geometry) section.
 
-The values on the grid are the field at the grid points and are not averages over a cell.
-How the field is evaluated away from the grid points is not part of this standard. Interpolation
-is an algorithmic choice and a program specific setting for it belongs in
+Interpolation of the field is a program specific choice and a setting for it belongs in
 [`TrackingP`](#s:tracking.params).
 
 %---------------------------------------------------------------------------------------------------
@@ -600,18 +595,6 @@ be exchanged unambiguously:
 
 The openPMD extension describes field data on a grid only. The field representations that PALS
 expects to add, listed in the next section, have no openPMD equivalent at present.
-
-%---------------------------------------------------------------------------------------------------
-(s:field.future)=
-### Field Representations Not Yet in the Standard
-
-The `GRID` representation is the most general way to describe a field but it is also the most
-expensive to use and it does not by itself satisfy Maxwell's equations away from the grid points.
-The following settings of `representation` are under discussion and are expected to be added:
-
-```{code} yaml
-CYLINDRICAL_HARMONIC  # Expansion in cylindrical harmonic modes.
-```
 
 %---------------------------------------------------------------------------------------------------
 (s:field.sharing)=
