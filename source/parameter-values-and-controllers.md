@@ -711,11 +711,12 @@ facility:
       variables:
         - time: 0.5
         - cur: 12.0
-      interpolation: AKIMA                 # Or LINEAR.
+      interpolation: AKIMA                 # Default interpolation. Or LINEAR.
       x_knot: [0.0, 1.0, 2.0, 4.0]         # Default variable values at the knots.
       controls:
         - parameter: Qa.*>MagneticMultipoleP.Kn1L    # Uses the x_knot of the controller.
           variable: time
+          interpolation: LINEAR                      # Used in place of AKIMA.
           y_knot: [0.10, 0.15, 0.30, 0.32]
         - parameter: Qb1>MagneticMultipoleP.Kn1L     # Uses its own x_knot.
           variable: cur
@@ -726,11 +727,12 @@ facility:
 ```
 The components used with knots are:
 ```{code} yaml
-interpolation: AKIMA    # [enum] Interpolation method: AKIMA or LINEAR.
+interpolation: AKIMA    # [enum] Default interpolation for the controls entries.
 x_knot:                 # [list] Default x_knot for the controls entries.
 controls:
   - parameter:          # [string] Parameter(s) to control.
     variable:           # [string] Variable the knots are a function of. Optional if only one.
+    interpolation:      # [enum] AKIMA or LINEAR. Default is the controller interpolation.
     x_knot:             # [list] Variable values at the knots. Default is the controller x_knot.
     y_knot:             # [list] Values at the knots. Used in place of expression.
 ```
@@ -738,8 +740,10 @@ The `x_knot` list of the controller is used by all `controls` entries that have 
 not have an `x_knot` list of their own. The {math}`i`-th knot of an entry is {math}`(x_i, y_i)` where
 {math}`x_i` and {math}`y_i` are the {math}`i`-th values in the `x_knot` list used by the entry and in
 the `y_knot` list of the entry. In the above example, the knots for the `Qa.*` entry are (0.0, 0.10),
-(1.0, 0.15), (2.0, 0.30), and (4.0, 0.32). The `interpolation` setting applies to all entries that use
-knots.
+(1.0, 0.15), (2.0, 0.30), and (4.0, 0.32).
+
+Similarly, the `interpolation` setting of the controller is used by all entries that use knots but do
+not have an `interpolation` setting of their own.
 
 The `variable` component gives the name of the controller variable that the knots of the entry are a
 function of. This is the plain name of the variable as it appears in the `variables` list, such as
@@ -752,7 +756,7 @@ The rules for using knots are:
 - An entry with a `y_knot` list must have an `x_knot` list, either its own or that of the controller.
 - If the controller has more than one variable, an entry with a `y_knot` list must have a `variable`
   component. The variable named must be in the `variables` list of the controller.
-- An entry with an `expression` may not have a `variable` component nor an `x_knot` list.
+- An entry with an `expression` may not have a `variable`, `interpolation`, or `x_knot` component.
 - An entry that uses knots must have at least two, and its `y_knot` list must have the same number of
   values as the `x_knot` list that it uses. Entries that use different `x_knot` lists may have different
   numbers of knots.
@@ -812,12 +816,12 @@ LINEAR            # Straight line between neighboring knots.
   With three knots, {math}`y(x)` is the parabola that passes through the knots. With two knots,
   {math}`y(x)` is the straight line that passes through the knots.
 
-When the variable used by an entry is outside of the range of the `x_knot` values of the entry, {math}`y(x)` is
-extrapolated using the function for the interval at that end. With `LINEAR`, there is no limit to
-the extrapolation. With `AKIMA`, where extrapolation quickly becomes unreliable, it is an error for
-the variable to be outside of the range by more than the length of the interval at that end. In the
-example above, `time` must be in the range from -1.0 to 6.0 due to the `Qa.*` entry, and `cur` must be
-in the range from -8.0 to 50.0 due to the `Qb1` entry.
+When the variable used by an entry is outside of the range of the `x_knot` values of the entry,
+{math}`y(x)` is extrapolated using the function for the interval at that end. With `LINEAR`, there
+is no limit to the extrapolation. With `AKIMA`, where extrapolation quickly becomes unreliable, it is
+an error for the variable to be outside of the range by more than the length of the interval at that
+end. In the example above, `cur` must be in the range from -8.0 to 50.0 due to the `Qb1` entry, and
+there is no limit on `time` since the `Qa.*` entry uses `LINEAR` interpolation.
 
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=

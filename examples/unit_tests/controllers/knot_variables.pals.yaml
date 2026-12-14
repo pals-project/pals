@@ -5,7 +5,7 @@
 # Kn1L = 0.11354166666666668 for Qa1, Kn1L = -0.1513301842159367 for Qb1, and
 # Kn1L = 0.059 for Qc1.
 #
-# From the Control Using Knots section of the standard.
+# Adapted from the Control Using Knots section of the standard.
 PALS:
   facility:
     - ramp1:
