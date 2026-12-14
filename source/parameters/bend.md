@@ -180,8 +180,7 @@ mirrors the setting of `ref_geometry`. Since `field_geometry` has no `ARC` setti
 equivalent to `VERTICALLY_PURE`.
 
   The distinction between `VERTICALLY_PURE` and `HORIZONTALLY_PURE` only concerns multipoles. For the
-field sources of `FieldP`, both settings simply mean arc geometry. See the
-[Field Source Coordinates](#s:field.geometry) section.
+field sources of `FieldP`, both settings simply mean arc geometry.
 %
 - **g_ref**
 
