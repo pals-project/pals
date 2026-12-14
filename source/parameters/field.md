@@ -415,12 +415,12 @@ units of `[T m^2]`, which are the units that make {math}`\widehat{\bf E}` come o
 
 Eqs. [](#cylhelm) through [](#cylonaxis) hold in straight, cylindrical coordinates and do not
 satisfy Maxwell's equations in the curvilinear coordinates of a curved reference curve.
-For an element whose reference curve is curved, the [`field_geometry`](#s:field.common) component
-of a `CYLINDRICAL_HARMONIC` source must therefore be set to `CHORD`, `ENTRANCE_COORDS`, or
-`EXIT_COORDS`. The axis of the expansion, {math}`r = 0`, is then the straight longitudinal axis
-of the field source, which passes through the origin of the field source in the direction that
-the setting selects. A cylindrical harmonic expansion in curvilinear coordinates is not part of
-this standard.
+The [longitudinal axis](#s:field.geometry) of a `CYLINDRICAL_HARMONIC` source, which is the
+{math}`r = 0` axis of the expansion, must therefore be a straight line. In a [`Bend`](#s:bend), this
+requires the `field_geometry` component of [`BendP`](#s:bend.params) to be set to `CHORD`,
+`ENTRANCE_COORDS`, or `EXIT_COORDS`, or to be set to `FOLLOWS_REF_GEOMETRY` with `ref_geometry` being
+one of these three. A cylindrical harmonic expansion in curvilinear coordinates is not part of this
+standard.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.cylindrical.components)=
