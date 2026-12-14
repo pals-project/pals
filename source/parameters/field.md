@@ -53,7 +53,6 @@ is_on: true             # [logical] Turns this field source on or off.
 
   ```{note}
   Additional settings of `representation` are expected to be added to the standard.
-  See the [Field Representations Not Yet in the Standard](#s:field.future) section.
   ```
 %
 - **anchor**
@@ -380,8 +379,8 @@ be exchanged unambiguously:
 4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
    values at the grid points or averages over a cell. In PALS they are the values at the points.
 
-The openPMD extension describes field data on a grid only. The field representations that PALS
-expects to add, listed in the next section, have no openPMD equivalent at present.
+The openPMD extension describes field data on a grid only, so `GRID` is the only setting of
+`representation` that has an openPMD equivalent at present.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.sharing)=
