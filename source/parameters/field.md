@@ -309,11 +309,11 @@ restriction that the curvature of the longitudinal axis, which is {math}`h` in t
 
 The field is expressed in the coordinates {math}`(x, y, z)` of the field source. The longitudinal
 axis, {math}`x = y = 0`, passes through the origin of the field source, and {math}`z` is the
-distance along the axis from the origin. The shape of the axis is set by the
-[`field_geometry`](#s:field.common) component:
-- In a [`Bend`](#s:bend) with `ref_geometry` set to `ARC` and `field_geometry` set to
-  `FOLLOWS_REF_GEOMETRY`, which are the defaults, the axis is an arc in the {math}`(x, z)` plane
-  whose curvature is the `g_ref` component of [`BendP`](#s:bend.params).
+distance along the axis from the origin. As described in the
+[Field Source Coordinates](#s:field.geometry) section, the axis is either an arc or a straight line:
+- In a [`Bend`](#s:bend) whose `field_geometry` gives an axis that follows the reference arc, which is
+  the default, the axis is an arc in the {math}`(x, z)` plane whose curvature is the `g_ref` component
+  of [`BendP`](#s:bend.params).
 - In all other cases the axis is a straight line, and the equations below hold with the terms in
   `g_ref` dropped.
 
@@ -334,7 +334,8 @@ The multipole order {math}`N` follows the same convention as the
 The {math}`b_N` are the normal and the {math}`a_N` are the skew generalized gradients. Where the
 field is longitudinally uniform, they reduce to the `BnN` and `BsN` components of
 `MagneticMultipoleP`, with the multipoles being [horizontally pure](#s:bend.multipoles) if
-the axis is an arc. For a straight axis, {math}`b_s` similarly reduces to the `Bsol` component of
+the axis is an arc. This is true whether `field_geometry` is `VERTICALLY_PURE` or
+`HORIZONTALLY_PURE`. For a straight axis, {math}`b_s` similarly reduces to the `Bsol` component of
 [`SolenoidP`](#s:solenoid.params). With a parenthesized superscript denoting a derivative with
 respect to {math}`z`, the units of {math}`a_N^{(i)}` and {math}`b_N^{(i)}` are `[T/m^(N+i)]` and the
 units of {math}`b_s^{(i)}` are `[T/m^i]`.
