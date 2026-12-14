@@ -54,7 +54,6 @@ is_on: true             # [logical] Turns this field source on or off.
 
   ```{note}
   Additional settings of `representation` are expected to be added to the standard.
-  See the [Field Representations Not Yet in the Standard](#s:field.future) section.
   ```
 %
 - **anchor**
@@ -385,8 +384,8 @@ freely, this is easily avoided.
 - For a static field, {math}`\omega = 0`, the mode {math}`n = 0` has {math}`\kappa_0 = 0` and is
 excluded. A static field described by this representation therefore has zero average over the
 period {math}`L`. A static field with a nonzero average, such as the uniform part of the field of
-a solenoid, is described with the [`GENERALIZED_GRADIENT`](#s:field.future) representation or by
-the element's other parameter groups.
+a solenoid, is described with another representation, such as [`GRID`](#s:field.grid), or by the
+element's other parameter groups.
 
 For the {math}`m = 0` modes of the E family, Eq. [](#cylefield) gives the longitudinal electric
 field on the reference curve as
@@ -592,8 +591,8 @@ be exchanged unambiguously:
 4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
    values at the grid points or averages over a cell. In PALS they are the values at the points.
 
-The openPMD extension describes field data on a grid only. The field representations that PALS
-expects to add, listed in the next section, have no openPMD equivalent at present.
+The openPMD extension describes field data on a grid only. The [`CYLINDRICAL_HARMONIC`](#s:field.cylindrical)
+representation has no openPMD equivalent at present.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.sharing)=
