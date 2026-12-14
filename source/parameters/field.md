@@ -263,6 +263,112 @@ Interpolation of the field is a program specific choice and a setting for it bel
 [`TrackingP`](#s:tracking.params).
 
 %---------------------------------------------------------------------------------------------------
+(s:field.openpmd)=
+### Correspondence with the openPMD BeamPhysics Extension
+
+External field meshes are also described by the
+[BeamPhysics extension](https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_BeamPhysics.md)
+of the openPMD standard. A PALS `GRID` field source and an openPMD external field mesh group
+describe the same thing and the components correspond as follows:
+
+```{list-table} Correspondence between PALS and openPMD field mesh components
+:width: 100%
+:header-rows: 1
+
+* - PALS
+  - openPMD
+  - Notes
+* - `anchor`
+  - `eleAnchorPt`
+  - `ENTRANCE`, `CENTER`, `EXIT` correspond to `beginning`, `center`, `end`.
+* - `r_origin`
+  - `gridOriginOffset`
+  - Cartesian in both standards.
+* - `field_geometry` of `BendP`
+  - `gridCurvatureRadius`
+  - Not equivalent. See point 2 below.
+* - `field_scale`
+  - `fieldScale`
+  - Dimensionless in both standards.
+* - `frequency`
+  - `harmonic`, `fundamentalFrequency`
+  - `frequency` is the product of the two openPMD attributes. See point 3 below.
+* - `harmonic`
+  - `harmonic`
+  - Zero signifies a static field in both standards.
+* - `phase`
+  - `RFphase`
+  - Different units and sign convention. See point 3 below.
+* - `grid_geometry`
+  - `gridGeometry`
+  - `RECTANGULAR` and `CYLINDRICAL` correspond to `rectangular` and `cylindrical`.
+* - `grid_size`
+  - `gridSize`
+  - Direct correspondence.
+* - `grid_lower_bound`
+  - `gridLowerBound`
+  - Direct correspondence.
+* - `grid_spacing`
+  - `gridSpacing`
+  - Direct correspondence.
+* - `axis_labels`
+  - `axisLabels`
+  - openPMD orders the labels according to the data order of the file.
+* - `magnetic_field`
+  - `magneticField`
+  - Complex valued in both standards.
+* - `electric_field`
+  - `electricField`
+  - Complex valued in both standards.
+* - `master_parameter`, `master_value`
+  - None
+  - No openPMD equivalent.
+```
+
+The openPMD extension leaves several points open that PALS must settle in order for field data to
+be exchanged unambiguously:
+
+1. **Units.** The openPMD extension does not give units for the field values, the grid spacing, or
+   the frequency. PALS uses the units of the [Units](#s:units) section throughout, that is Tesla,
+   Volts/m, meters, and Hz. Field data in an openPMD file is expected to carry the `unitSI` and
+   `unitDimension` attributes of the core openPMD standard, and these must be consistent with the
+   PALS units.
+
+2. **The coordinate system of the field vectors.** The openPMD extension does not state whether
+   the field components of a mesh are expressed in a curvilinear or in a Cartesian frame. In PALS
+   the components are expressed in the coordinate system of the grid, which is described in the
+   [Field Source Coordinates](#s:field.geometry) section. The openPMD `gridCurvatureRadius`
+   attribute covers the case of a grid curved in the {math}`(x, z)` plane only. A grid in a `Bend`
+   whose longitudinal axis follows the reference arc corresponds to a `gridCurvatureRadius` equal to
+   the [`radius_ref`](#s:bend.params) of the bend, and a grid whose longitudinal axis is straight
+   corresponds to a `gridCurvatureRadius` of zero.
+
+3. **Phase and frequency.** The openPMD extension does not state how the oscillation frequency is
+   related to the `harmonic` and `fundamentalFrequency` attributes. PALS takes it to be the product
+   of the two. In a PALS field source, this product is the value of `frequency`. Alternatively,
+   the PALS `harmonic` is equal to the openPMD `harmonic` if `fundamentalFrequency` is equal to the
+   `RFP` `frequency` of the element.
+
+   The two standards use different conventions for the phase of an oscillating field. openPMD
+   takes the physical field to be the real part of
+   {math}`\widehat{\bf F} \, e^{-2 \pi i (f t + \text{RFphase})}` with `RFphase` in units of
+   {math}`2\pi`, while PALS uses Eq. [](#fieldosc) with `phase` in radians. The same physical
+   field is therefore obtained by taking the complex conjugate of the field data and setting
+   ```{code} yaml
+   phase = 2*pi*RFphase - phi_RF
+   ```
+   where `phi_RF` is the {math}`\phi_{RF}` of Eq. [](#fieldosc). Writing data in the other direction
+   reverses both steps. Note that a field read from an openPMD file without conjugating the data
+   will have the wrong sign of its imaginary part, and hence the wrong sign of time dependence,
+   while remaining correct at the phase where the field is purely real.
+
+4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
+   values at the grid points or averages over a cell. In PALS they are the values at the points.
+
+The openPMD extension describes field data on a grid only, so `GRID` is the only setting of
+`representation` that has an openPMD equivalent at present.
+
+%---------------------------------------------------------------------------------------------------
 (s:field.cylindrical)=
 ### CYLINDRICAL_HARMONIC: Expansion in Cylindrical Harmonic Modes
 
@@ -472,112 +578,6 @@ speed of light, at the optimum phase, is the 2.5 MV of `master_value`. The radia
 is proportional to {math}`\sin(k_4 z)` and so vanishes at the end walls, as a conducting wall
 requires. The field is that of the {math}`\text{TM}_{018}` mode of a pillbox cavity of length
 1 m and radius 22.9 cm, the radius at which {math}`E_z` vanishes.
-
-%---------------------------------------------------------------------------------------------------
-(s:field.openpmd)=
-### Correspondence with the openPMD BeamPhysics Extension
-
-External field meshes are also described by the
-[BeamPhysics extension](https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_BeamPhysics.md)
-of the openPMD standard. A PALS `GRID` field source and an openPMD external field mesh group
-describe the same thing and the components correspond as follows:
-
-```{list-table} Correspondence between PALS and openPMD field mesh components
-:width: 100%
-:header-rows: 1
-
-* - PALS
-  - openPMD
-  - Notes
-* - `anchor`
-  - `eleAnchorPt`
-  - `ENTRANCE`, `CENTER`, `EXIT` correspond to `beginning`, `center`, `end`.
-* - `r_origin`
-  - `gridOriginOffset`
-  - Cartesian in both standards.
-* - `field_geometry` of `BendP`
-  - `gridCurvatureRadius`
-  - Not equivalent. See point 2 below.
-* - `field_scale`
-  - `fieldScale`
-  - Dimensionless in both standards.
-* - `frequency`
-  - `harmonic`, `fundamentalFrequency`
-  - `frequency` is the product of the two openPMD attributes. See point 3 below.
-* - `harmonic`
-  - `harmonic`
-  - Zero signifies a static field in both standards.
-* - `phase`
-  - `RFphase`
-  - Different units and sign convention. See point 3 below.
-* - `grid_geometry`
-  - `gridGeometry`
-  - `RECTANGULAR` and `CYLINDRICAL` correspond to `rectangular` and `cylindrical`.
-* - `grid_size`
-  - `gridSize`
-  - Direct correspondence.
-* - `grid_lower_bound`
-  - `gridLowerBound`
-  - Direct correspondence.
-* - `grid_spacing`
-  - `gridSpacing`
-  - Direct correspondence.
-* - `axis_labels`
-  - `axisLabels`
-  - openPMD orders the labels according to the data order of the file.
-* - `magnetic_field`
-  - `magneticField`
-  - Complex valued in both standards.
-* - `electric_field`
-  - `electricField`
-  - Complex valued in both standards.
-* - `master_parameter`, `master_value`
-  - None
-  - No openPMD equivalent.
-```
-
-The openPMD extension leaves several points open that PALS must settle in order for field data to
-be exchanged unambiguously:
-
-1. **Units.** The openPMD extension does not give units for the field values, the grid spacing, or
-   the frequency. PALS uses the units of the [Units](#s:units) section throughout, that is Tesla,
-   Volts/m, meters, and Hz. Field data in an openPMD file is expected to carry the `unitSI` and
-   `unitDimension` attributes of the core openPMD standard, and these must be consistent with the
-   PALS units.
-
-2. **The coordinate system of the field vectors.** The openPMD extension does not state whether
-   the field components of a mesh are expressed in a curvilinear or in a Cartesian frame. In PALS
-   the components are expressed in the coordinate system of the grid, which is described in the
-   [Field Source Coordinates](#s:field.geometry) section. The openPMD `gridCurvatureRadius`
-   attribute covers the case of a grid curved in the {math}`(x, z)` plane only. A grid in a `Bend`
-   whose longitudinal axis follows the reference arc corresponds to a `gridCurvatureRadius` equal to
-   the [`radius_ref`](#s:bend.params) of the bend, and a grid whose longitudinal axis is straight
-   corresponds to a `gridCurvatureRadius` of zero.
-
-3. **Phase and frequency.** The openPMD extension does not state how the oscillation frequency is
-   related to the `harmonic` and `fundamentalFrequency` attributes. PALS takes it to be the product
-   of the two. In a PALS field source, this product is the value of `frequency`. Alternatively,
-   the PALS `harmonic` is equal to the openPMD `harmonic` if `fundamentalFrequency` is equal to the
-   `RFP` `frequency` of the element.
-
-   The two standards use different conventions for the phase of an oscillating field. openPMD
-   takes the physical field to be the real part of
-   {math}`\widehat{\bf F} \, e^{-2 \pi i (f t + \text{RFphase})}` with `RFphase` in units of
-   {math}`2\pi`, while PALS uses Eq. [](#fieldosc) with `phase` in radians. The same physical
-   field is therefore obtained by taking the complex conjugate of the field data and setting
-   ```{code} yaml
-   phase = 2*pi*RFphase - phi_RF
-   ```
-   where `phi_RF` is the {math}`\phi_{RF}` of Eq. [](#fieldosc). Writing data in the other direction
-   reverses both steps. Note that a field read from an openPMD file without conjugating the data
-   will have the wrong sign of its imaginary part, and hence the wrong sign of time dependence,
-   while remaining correct at the phase where the field is purely real.
-
-4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
-   values at the grid points or averages over a cell. In PALS they are the values at the points.
-
-The openPMD extension describes field data on a grid only, so `GRID` is the only setting of
-`representation` that has an openPMD equivalent at present.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.sharing)=
