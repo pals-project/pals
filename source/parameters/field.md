@@ -264,7 +264,7 @@ Interpolation of the field is a program specific choice and a setting for it bel
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad)=
-### GENERALIZED_GRADIENT: Multipole Coefficients as Functions of z
+### GENERALIZED_GRADIENT representation
 
 With `representation` set to `GENERALIZED_GRADIENT`, the field is given by the multipole
 coefficients of the element as functions of the longitudinal position {math}`z`, together with as
@@ -284,7 +284,7 @@ restriction that the curvature of the longitudinal axis, which is {math}`h` in t
 
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.expansion)=
-#### The Expansion
+#### Generalized Gradient Expansion
 
 The field is expressed in the coordinates {math}`(x, y, z)` of the field source. The longitudinal
 axis, {math}`x = y = 0`, passes through the origin of the field source, and {math}`z` is the
@@ -360,21 +360,9 @@ with
 C_{1,2} = -a_2 - \text{g\_ref} \, a_1 + \text{g\_ref}^2 \, a_0 + 2 \, \text{g\_ref} \, b_s' - a_0''
 ```
 
-```{note}
-The functions of Eq. [](#gengradfunc) are not the generalized gradients of the expansion in
-cylindrical coordinates {footcite:p}`Venturini:magmaps`, where each function gives a field with a
-single azimuthal symmetry. Here, where the field varies with {math}`z`, a field with a given
-symmetry generally needs more than one function. For example, with a straight axis, the field of a
-quadrupole with perfect quadrupole symmetry has {math}`b_3 = -\frac{1}{2} b_1''`, and the field of
-an axisymmetric solenoid has {math}`a_1 = -\frac{1}{2} b_s'`.
-```
-
-A tilt of the expansion as a whole is represented by the `z_rot` component of the source's
-[`BodyShiftP`](#s:bodyshift.params) group and not by a `tilt` component.
-
 %---------------------------------------------------------------------------------------------------
 (s:field.gengrad.components)=
-#### Components
+#### Generalized Gradient Components
 
 The components of a `GENERALIZED_GRADIENT` source, in addition to the
 [components common to all field sources](#s:field.common), are:
