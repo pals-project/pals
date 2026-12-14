@@ -159,27 +159,12 @@ contributes no field. This is independent of the element's own
 (s:field.geometry)=
 ### Field Source Coordinates
 
-The field of a source is expressed in the {math}`(x, y, z)` coordinates of the source. The origin of
-these coordinates is the point located by `anchor` and `r_origin`, and the longitudinal axis is the
-curve {math}`x = y = 0`, which passes through the origin. If the source has a `BodyShiftP` group, the
-coordinates are then shifted accordingly.
-
-Except in a [`Bend`](#s:bend), the longitudinal axis is a straight line in the direction of the
-{math}`z` axis of the element body coordinates. In a `Bend`, the longitudinal axis is determined by
-the `field_geometry` component of [`BendP`](#s:bend.params):
-- With `VERTICALLY_PURE` or `HORIZONTALLY_PURE`, the axis follows the reference arc. The two settings
-  are equivalent for a field source since the distinction between them only concerns multipoles.
-- With `CHORD`, `ENTRANCE_COORDS`, or `EXIT_COORDS`, the axis is the straight line through the origin
-  in the direction of the chord, of the {math}`z` axis of the entrance coordinates, or of the
-  {math}`z` axis of the exit coordinates respectively. For example, with `CHORD` the axis is the
-  chord itself when `anchor` is `ENTRANCE` or `EXIT` and `r_origin` is zero, and is parallel to the
-  chord and displaced from it by the sagitta when `anchor` is `CENTER` and `r_origin` is zero.
-- With `FOLLOWS_REF_GEOMETRY`, which is the default, the axis follows the reference arc if
-  `ref_geometry` is `ARC`. Otherwise, the axis is the same as when `field_geometry` has the same
-  setting as `ref_geometry`.
-
-The `field_geometry` setting applies to the bend as a whole, so all of the field sources of a bend, as
-well as its multipoles, have the same geometry.
+The field of a source is expressed in {math}`(x, y, z)` coordinates whose origin is the point located
+by `anchor` and `r_origin`. In a [`Bend`](#s:bend), the geometry of the coordinates is the same as for
+multipoles and is set by the `field_geometry` component of [`BendP`](#s:bend.params). In all other
+elements, the longitudinal axis is a straight line in the direction of the {math}`z` axis of the
+element body coordinates. If the source has a `BodyShiftP` group, the coordinates are then shifted
+accordingly.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.superposition)=
