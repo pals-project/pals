@@ -1,7 +1,7 @@
-# A knot controller with LINEAR interpolation. Expansion gives Kn1L = 0.125
+# Control using knots with LINEAR interpolation. Expansion gives Kn1L = 0.125
 # for Qa1 and Qa2 and Kn1L = -0.145 for Qb1.
 #
-# Adapted from the Knot Controllers section of the standard.
+# Adapted from the Control Using Knots section of the standard.
 PALS:
   facility:
     - ramp1:

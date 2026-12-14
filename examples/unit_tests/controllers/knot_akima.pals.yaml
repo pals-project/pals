@@ -1,9 +1,9 @@
-# A knot controller with AKIMA interpolation (the default). The controller
+# Control using knots with AKIMA interpolation (the default). The controller
 # variable is between the first two knots, where the slopes at the ends of the
 # knot range enter. Expansion gives Kn1L = 0.11354166666666668 for Qa1 and Qa2
 # and Kn1L = -0.1323076923076923 for Qb1.
 #
-# From the Knot Controllers section of the standard.
+# Adapted from the Control Using Knots section of the standard.
 PALS:
   facility:
     - ramp1:

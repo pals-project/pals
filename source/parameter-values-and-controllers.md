@@ -554,8 +554,8 @@ match parameters to and an `expression` component that gives the arithmetic expr
 used in setting the parameters matched to. 
 In the above example, the first `controls` entry will match to the `Ks2L` 
 component of all elements whose name begins with `Qa`, and the associated expression
-is `0.075*sin(cur1) + 0.3*cur2`. A controller may also use a table of points with interpolation
-in place of the expressions. This is described in [](#s:controller.knots).
+is `0.075*sin(cur1) + 0.3*cur2`. In place of an `expression`, an
+entry may use a table of points with interpolation. This is described in [](#s:controller.knots).
 
 All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
@@ -696,56 +696,64 @@ after both the `facility` and `post_expansion` lists are processed.
 
 %---------------------------------------------------------------------------------------------------
 (s:controller.knots)=
-### Knot Controllers
+### Control Using Knots
 
-Instead of using expressions, a controller may define the dependence of the controlled parameters on
-the controller variable using a set of points, called **knots**, with interpolation in between.
-This is useful, for example, for a measured magnet excitation curve or for a ramp as a function
-of time. Example:
+Instead of using an expression, a `controls` entry may define the dependence of the controlled
+parameters on the controller variable using a set of points, called **knots**, with interpolation in
+between. This is useful, for example, for a measured magnet excitation curve or for a ramp as a
+function of time. A controller may have both entries that use knots and entries that use an
+expression. Example:
 ```{code} yaml
 facility:
   - ramp1:
       kind: Controller
-      control_type: ABSOLUTE           # Or RELATIVE.
+      control_type: ABSOLUTE               # Or RELATIVE.
       variables:
-        - time: 0.5                    # Must have exactly one variable.
-      interpolation: AKIMA             # Or LINEAR.
-      x_knot: [0.0, 1.0, 2.0, 4.0]     # Variable values at the knots.
+        - time: 0.5                        # Must have exactly one variable.
+      interpolation: AKIMA                 # Or LINEAR.
+      x_knot: [0.0, 1.0, 2.0, 4.0]         # Default variable values at the knots.
       controls:
-        - parameter: Qa.*>MagneticMultipoleP.Kn1L
+        - parameter: Qa.*>MagneticMultipoleP.Kn1L    # Uses the x_knot of the controller.
           y_knot: [0.10, 0.15, 0.30, 0.32]
-        - parameter: Qb1>MagneticMultipoleP.Kn1L
-          y_knot: [-0.12, -0.17, -0.33, -0.35]
+        - parameter: Qb1>MagneticMultipoleP.Kn1L     # Uses its own x_knot.
+          x_knot: [0.0, 0.8, 1.5, 3.0, 4.0]
+          y_knot: [-0.12, -0.15, -0.26, -0.34, -0.35]
+        - parameter: Qc1>MagneticMultipoleP.Kn1L     # Uses an expression.
+          expression: 0.02 + 0.07*time
 ```
-A controller with an `x_knot` component is a knot controller. The components specific to knot
-controllers are:
+The components used with knots are:
 ```{code} yaml
 interpolation: AKIMA    # [enum] Interpolation method: AKIMA or LINEAR.
-x_knot:                 # [list] Variable values at the knots.
+x_knot:                 # [list] Default x_knot for the controls entries.
 controls:
   - parameter:          # [string] Parameter(s) to control.
+    x_knot:             # [list] Variable values at the knots. Default is the controller x_knot.
     y_knot:             # [list] Values at the knots. Used in place of expression.
 ```
-The `x_knot` list is shared by all of the `controls` entries. The {math}`i`-th knot of an entry is
-{math}`(x_i, y_i)` where {math}`x_i` and {math}`y_i` are the {math}`i`-th values in the `x_knot`
-list and in the `y_knot` list of the entry. In the above example, the knots for the `Qb1` entry are
-(0.0, -0.12), (1.0, -0.17), (2.0, -0.33), and (4.0, -0.35).
+The `x_knot` list of the controller is used by all `controls` entries that have a `y_knot` list but do
+not have an `x_knot` list of their own. The {math}`i`-th knot of an entry is {math}`(x_i, y_i)` where
+{math}`x_i` and {math}`y_i` are the {math}`i`-th values in the `x_knot` list used by the entry and in
+the `y_knot` list of the entry. In the above example, the knots for the `Qa.*` entry are (0.0, 0.10),
+(1.0, 0.15), (2.0, 0.30), and (4.0, 0.32). The `interpolation` setting applies to all entries that use
+knots.
 
-The rules for a knot controller are:
-- There must be exactly one variable in the `variables` list.
-- Every `controls` entry must have a `y_knot` list and may not have an `expression`. Conversely,
-  `interpolation` and `y_knot` may not be used in a controller without `x_knot`.
-- There must be at least two knots, and every `y_knot` list must have the same number of values as
-  the `x_knot` list.
-- The `x_knot` values must be strictly increasing. They do not have to be equally spaced.
+The rules for using knots are:
+- Every `controls` entry must have either an `expression` or a `y_knot` list but not both.
+- An entry with a `y_knot` list must have an `x_knot` list, either its own or that of the controller.
+  An entry with an `expression` may not have an `x_knot` list.
+- If any entry uses knots, there must be exactly one variable in the `variables` list.
+- An entry must have at least two knots, and its `y_knot` list must have the same number of values
+  as the `x_knot` list that it uses. Entries that use different `x_knot` lists may have different
+  numbers of knots.
+- The values in an `x_knot` list must be strictly increasing. They do not have to be equally spaced.
 - The `x_knot` and `y_knot` values may be expressions. Like the initial values of controller
   variables, these are [immediate expressions](#s:expressions), and wrapping one with `expr(...)`
   is an error. Unlike initial values, they may not use the variable of the controller.
 
-In all other respects, a knot controller is like any other controller, with the interpolated
-function {math}`y(x)` of an entry, where {math}`x` is the value of the controller variable, taking
-the place of the entry's `expression`. For example, with a `RELATIVE` knot controller, if the
-variable is changed from {math}`v_1` to {math}`v_2`, the change in a controlled parameter is
+In all other respects, an entry that uses knots is like an entry that uses an expression, with the
+interpolated function {math}`y(x)`, where {math}`x` is the value of the controller variable, taking
+the place of the `expression`. For example, with a `RELATIVE` controller, if the variable is
+changed from {math}`v_1` to {math}`v_2`, the change in a parameter controlled using knots is
 {math}`y(v_2) - y(v_1)`.
 
 The possible settings of `interpolation` are:
@@ -793,11 +801,12 @@ LINEAR            # Straight line between neighboring knots.
   With three knots, {math}`y(x)` is the parabola that passes through the knots. With two knots,
   {math}`y(x)` is the straight line that passes through the knots.
 
-When the variable is outside of the range of the `x_knot` values, {math}`y(x)` is extrapolated using
-the function for the interval at that end. With `LINEAR`, there is no limit to the
-extrapolation. With `AKIMA`, where extrapolation quickly becomes unreliable, it is an error for the
-variable to be outside of the range by more than the length of the interval at that end. With the
-example above, `time` must be in the range from -1.0 to 6.0.
+When the variable is outside of the range of the `x_knot` values used by an entry, {math}`y(x)` is
+extrapolated using the function for the interval at that end. With `LINEAR`, there is no limit to
+the extrapolation. With `AKIMA`, where extrapolation quickly becomes unreliable, it is an error for
+the variable to be outside of the range by more than the length of the interval at that end. In the
+example above, `time` must be in the range from -1.0 to 6.0 for the `Qa.*` entry and from -0.8 to 5.0
+for the `Qb1` entry, so `time` must be in the range from -0.8 to 5.0.
 
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=
