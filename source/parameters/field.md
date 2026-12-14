@@ -367,7 +367,6 @@ C_{1,2} = -a_2 - \text{g\_ref} \, a_1 + \text{g\_ref}^2 \, a_0 + 2 \, \text{g\_r
 The components of a `GENERALIZED_GRADIENT` source, in addition to the
 [components common to all field sources](#s:field.common), are:
 ```{code} yaml
-n_deriv_max: null     # [int] Highest derivative index supplied. Must be set.
 z0: 0                 # [m] Position of the first table point from the field origin.
 dz: null              # [m] Spacing of the table points.
 n_z: null             # [int] Number of table points.
@@ -385,7 +384,7 @@ Each entry of the `terms` list is one generalized gradient:
 terms:
   - order: null         # [int] Multipole order N. Not used with LONGITUDINAL.
     component: null     # [enum] NORMAL, SKEW, or LONGITUDINAL. Must be set.
-    derivatives:        # [list] Derivative index 0 through n_deriv_max at each table point.
+    derivatives:        # [list] The function and its derivatives at each table point.
       - [ ... ]         # Values at the first table point.
       - [ ... ]         # Values at the second table point.
 ```
@@ -399,12 +398,14 @@ The functions are defined by Eq. [](#gengradfunc). A function that has no entry 
 The `order` component gives the multipole order {math}`N` and is required for the `NORMAL` and
 `SKEW` settings. It is not used with `LONGITUDINAL`.
 
-The `derivatives` component is a list with one entry per table point, each entry being the
-`n_deriv_max` + 1 values of the function and its derivatives, for example
-{math}`b_N^{(0)}, b_N^{(1)}, \ldots, b_N^{(n\_deriv\_max)}`, at that point. The derivatives are given
-rather than computed from the tabulated values of the function since numerical differentiation of a
-table amplifies the noise of the data, and the higher derivatives are what set the accuracy of the
-field away from the axis.
+The `derivatives` component is a list with one entry per table point. Each entry is itself a list of
+the values of the function and its derivatives at that point, for example
+{math}`b_N^{(0)}, b_N^{(1)}, \ldots, b_N^{(M)}`. The index {math}`M` of the highest derivative is thus
+one less than the length of the list. {math}`M` must be the same at all of the table points of a given
+`terms` entry but may differ from one `terms` entry to another. The derivatives are given rather than
+computed from the tabulated values of the function since numerical differentiation of a table
+amplifies the noise of the data, and the higher derivatives are what set the accuracy of the field
+away from the axis.
 
 The field is linear in the generalized gradients, so the field of the source is the sum of the
 fields of its entries. The derivatives that a given entry contributes are, with
@@ -416,13 +417,13 @@ fields of its entries. The derivatives that a given entry contributes are, with
 
 The field of an entry includes every {math}`k` whose derivatives are supplied, that is
 {math}`k = 0` through {math}`k_{max}`, with
-{math}`k_{max} = \lfloor (\text{n\_deriv\_max} - 1)/2 \rfloor` for a `NORMAL` or `SKEW` entry and
-{math}`k_{max} = \lfloor \text{n\_deriv\_max}/2 \rfloor` for a `LONGITUDINAL` entry. All of the field
+{math}`k_{max} = \lfloor (M - 1)/2 \rfloor` for a `NORMAL` or `SKEW` entry and
+{math}`k_{max} = \lfloor M/2 \rfloor` for a `LONGITUDINAL` entry. All of the field
 components of an entry are truncated at the same {math}`k`. The field of the entry is then
 curl free, and its divergence involves only derivatives of higher index than those used for the
 field. A field built from more terms in one field component than in another is not curl free.
 Different entries may be truncated at different {math}`k`. A `NORMAL` or `SKEW` entry needs at least
-the first derivative, so `n_deriv_max` must be at least 1 if the `terms` list has such an entry.
+the first derivative, so {math}`M` must be at least 1 for such an entry.
 
 For a straight axis, the sums over {math}`n` and {math}`j` in Eq. [](#gengradfield) have a finite
 number of terms once {math}`k` is truncated. For a curved axis the sums do not terminate, and the
@@ -434,8 +435,9 @@ using an [`include`](#s:includefiles). An included file is inserted verbatim at 
 `include`, so in the example below the files `q01w-b1.subpals.yaml` and `q01w-b3.subpals.yaml` each
 hold a `derivatives:` key and its list.
 
-Example of a quadrupole whose field is given through {math}`k = 1`. The {math}`N = 3` entry is
-needed to represent the end fields, as discussed above:
+Example of a quadrupole whose field is given through {math}`k = 1`, so that the included files have
+four values, {math}`M = 3`, at each table point. The {math}`N = 3` entry is needed to represent the
+end fields:
 ```{code} yaml
 q01w:
   kind: Quadrupole
@@ -449,7 +451,6 @@ q01w:
           anchor: CENTER
           master_parameter: MagneticMultipoleP.Kn1
           master_value: 0.37
-          n_deriv_max: 3
           z0: -0.4
           dz: 0.01
           n_z: 81
