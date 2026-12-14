@@ -554,7 +554,8 @@ match parameters to and an `expression` component that gives the arithmetic expr
 used in setting the parameters matched to. 
 In the above example, the first `controls` entry will match to the `Ks2L` 
 component of all elements whose name begins with `Qa`, and the associated expression
-is `0.075*sin(cur1) + 0.3*cur2`.
+is `0.075*sin(cur1) + 0.3*cur2`. A controller may also use a table of points with interpolation
+in place of the expressions. This is described in [](#s:controller.knots).
 
 All variable names in the `variables` list must be unique.
 Initial values for controller variables may be expressions. These are
@@ -692,6 +693,111 @@ Parameters controlled by `RELATIVE` controllers may be used by any expression, s
 `RELATIVE` controllers do not change parameter values during lattice expansion.
 Since controllers may be defined in any order, a PALS compliant parser checks for these errors
 after both the `facility` and `post_expansion` lists are processed.
+
+%---------------------------------------------------------------------------------------------------
+(s:controller.knots)=
+### Knot Controllers
+
+Instead of using expressions, a controller may define the dependence of the controlled parameters on
+the controller variable using a set of points, called **knots**, with interpolation in between.
+This is useful, for example, for a measured magnet excitation curve or for a ramp as a function
+of time. Example:
+```{code} yaml
+facility:
+  - ramp1:
+      kind: Controller
+      control_type: ABSOLUTE           # Or RELATIVE.
+      variables:
+        - time: 0.5                    # Must have exactly one variable.
+      interpolation: AKIMA             # Or LINEAR.
+      x_knot: [0.0, 1.0, 2.0, 4.0]     # Variable values at the knots.
+      controls:
+        - parameter: Qa.*>MagneticMultipoleP.Kn1L
+          y_knot: [0.10, 0.15, 0.30, 0.32]
+        - parameter: Qb1>MagneticMultipoleP.Kn1L
+          y_knot: [-0.12, -0.17, -0.33, -0.35]
+```
+A controller with an `x_knot` component is a knot controller. The components specific to knot
+controllers are:
+```{code} yaml
+interpolation: AKIMA    # [enum] Interpolation method: AKIMA or LINEAR.
+x_knot:                 # [list] Variable values at the knots.
+controls:
+  - parameter:          # [string] Parameter(s) to control.
+    y_knot:             # [list] Values at the knots. Used in place of expression.
+```
+The `x_knot` list is shared by all of the `controls` entries. The {math}`i`-th knot of an entry is
+{math}`(x_i, y_i)` where {math}`x_i` and {math}`y_i` are the {math}`i`-th values in the `x_knot`
+list and in the `y_knot` list of the entry. In the above example, the knots for the `Qb1` entry are
+(0.0, -0.12), (1.0, -0.17), (2.0, -0.33), and (4.0, -0.35).
+
+The rules for a knot controller are:
+- There must be exactly one variable in the `variables` list.
+- Every `controls` entry must have a `y_knot` list and may not have an `expression`. Conversely,
+  `interpolation` and `y_knot` may not be used in a controller without `x_knot`.
+- There must be at least two knots, and every `y_knot` list must have the same number of values as
+  the `x_knot` list.
+- The `x_knot` values must be strictly increasing. They do not have to be equally spaced.
+- The `x_knot` and `y_knot` values may be expressions. Like the initial values of controller
+  variables, these are [immediate expressions](#s:expressions), and wrapping one with `expr(...)`
+  is an error. Unlike initial values, they may not use the variable of the controller.
+
+In all other respects, a knot controller is like any other controller, with the interpolated
+function {math}`y(x)` of an entry, where {math}`x` is the value of the controller variable, taking
+the place of the entry's `expression`. For example, with a `RELATIVE` knot controller, if the
+variable is changed from {math}`v_1` to {math}`v_2`, the change in a controlled parameter is
+{math}`y(v_2) - y(v_1)`.
+
+The possible settings of `interpolation` are:
+```{code} yaml
+AKIMA             # Default. Akima cubic spline.
+LINEAR            # Straight line between neighboring knots.
+```
+%
+- **LINEAR**
+
+  In the interval between knots {math}`i` and {math}`i+1`:
+  ```{math}
+  :label: knotlinear
+  y(x) = y_i + m_i \, (x - x_i), \qquad m_i = \frac{y_{i+1} - y_i}{x_{i+1} - x_i}
+  ```
+%
+- **AKIMA**
+
+  The Akima spline {footcite:p}`Akima:Spline` is a piecewise cubic that passes through all of the
+  knots and has a continuous first derivative. It is local, in that moving a knot only affects
+  the curve near that knot, and it is less prone to overshoot than a cubic spline with a continuous
+  second derivative. With {math}`N` knots, where {math}`N` is four or more, the slope {math}`t_i`
+  of the curve at knot {math}`i` is
+  ```{math}
+  :label: knotslope
+  t_i = \frac{|m_{i+1} - m_i| \, m_{i-1} + |m_{i-1} - m_{i-2}| \, m_i}
+             {|m_{i+1} - m_i| + |m_{i-1} - m_{i-2}|}
+  ```
+  where {math}`m_i` is given in Eq. [](#knotlinear). If the denominator is zero,
+  {math}`t_i = (m_{i-1} + m_i)/2`. The {math}`m_i` that are needed beyond the ends of the knots are
+  ```{math}
+  :label: knotends
+  \begin{aligned}
+    m_0 &= 2 \, m_1 - m_2, & m_{-1} &= 2 \, m_0 - m_1, \\
+    m_N &= 2 \, m_{N-1} - m_{N-2}, \quad & m_{N+1} &= 2 \, m_N - m_{N-1}
+  \end{aligned}
+  ```
+  In the interval between knots {math}`i` and {math}`i+1`, with {math}`h = x_{i+1} - x_i` and
+  {math}`u = x - x_i`:
+  ```{math}
+  :label: knotakima
+  y(x) = y_i + t_i \, u + \frac{3 \, m_i - 2 \, t_i - t_{i+1}}{h} \, u^2 +
+         \frac{t_i + t_{i+1} - 2 \, m_i}{h^2} \, u^3
+  ```
+  With three knots, {math}`y(x)` is the parabola that passes through the knots. With two knots,
+  {math}`y(x)` is the straight line that passes through the knots.
+
+When the variable is outside of the range of the `x_knot` values, {math}`y(x)` is extrapolated using
+the function for the interval at that end. With `LINEAR`, there is no limit to the
+extrapolation. With `AKIMA`, where extrapolation quickly becomes unreliable, it is an error for the
+variable to be outside of the range by more than the length of the interval at that end. With the
+example above, `time` must be in the range from -1.0 to 6.0.
 
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=
