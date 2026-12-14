@@ -31,18 +31,17 @@ magnet represented by a measured field along with a separately powered correctio
 Independent of the setting of `representation`, every `field` in the `fields` list has the
 following components:
 ```{code} yaml
-representation: null                  # [enum] How the field is represented. Must be set.
-anchor: CENTER                        # [enum] Element point the field is positioned with respect to.
-r_origin: [0, 0, 0]                   # [m] Vector from the anchor point to the field origin.
-field_geometry: FOLLOWS_REF_GEOMETRY  # [enum] Coordinates the field is expressed in.
-BodyShiftP: null                      # [struct] Orientation of the field source.
-field_scale: 1                        # [-] Scale factor applied to the field.
-master_parameter: null                # [string] Element parameter that scales the field.
-master_value: null                    # [real] Value of `master_parameter` the field corresponds to.
-frequency: null                       # [Hz] Frequency of an oscillating field.
-harmonic: null                        # [int] Harmonic of the RF frequency.
-phase: 0                              # [rad] Phase offset of an oscillating field.
-is_on: true                           # [logical] Turns this field source on or off.
+representation: null    # [enum] How the field is represented. Must be set.
+anchor: CENTER          # [enum] Element point the field is positioned with respect to.
+r_origin: [0, 0, 0]     # [m] Vector from the anchor point to the field origin.
+BodyShiftP: null        # [struct] Orientation of the field source.
+field_scale: 1          # [-] Scale factor applied to the field.
+master_parameter: null  # [string] Element parameter that scales the field.
+master_value: null      # [real] Value of `master_parameter` the field corresponds to.
+frequency: null         # [Hz] Frequency of an oscillating field.
+harmonic: null          # [int] Harmonic of the RF frequency.
+phase: 0                # [rad] Phase offset of an oscillating field.
+is_on: true             # [logical] Turns this field source on or off.
 ```
 %
 - **representation**
@@ -76,29 +75,6 @@ The entrance and exit coordinate frames are discussed in the
 source, expressed in [element body coordinates](#s:coords).
 Like all position vectors in PALS, `r_origin` is Cartesian. This is true even when the field
 itself is expressed in a non-Cartesian geometry.
-%
-- **field_geometry**
-
-  The `field_geometry` component selects the coordinate system that the field of the source is
-expressed in. The possible settings are:
-  ```{code} yaml
-  FOLLOWS_REF_GEOMETRY  # Default. Use geometry equivalent to the setting of `ref_geometry`.
-  CHORD                 # Z-axis along the chord connecting the entrance origin point to the exit origin point.
-  ENTRANCE_COORDS       # Rectangular coordinates commensurate with the entrance coordinates.
-  EXIT_COORDS           # Rectangular coordinates commensurate with the exit coordinates.
-  ```
-For an element whose reference curve is a straight line, all settings are equivalent and
-`field_geometry` may be ignored. For a [`Bend`](#s:bend) with `ref_geometry` set to `ARC`, a
-setting of `FOLLOWS_REF_GEOMETRY` means that the longitudinal axis of the field source follows
-the reference arc.
-
-  With the `CHORD`, `ENTRANCE_COORDS`, and `EXIT_COORDS` settings, the longitudinal axis of the
-field source is the straight line through the origin of the field source, that is through the
-point located by `anchor` and `r_origin`, in the direction of the chord, of the {math}`z` axis of
-the entrance coordinates, or of the {math}`z` axis of the exit coordinates respectively. For
-example, with `CHORD` the axis is the chord itself when `anchor` is `ENTRANCE` or `EXIT` and
-`r_origin` is zero, and is parallel to the chord and displaced from it by the sagitta when
-`anchor` is `CENTER` and `r_origin` is zero.
 %
 - **BodyShiftP**
 
@@ -178,6 +154,32 @@ changed.
   The `is_on` component turns the individual field source on or off. When off, the source
 contributes no field. This is independent of the element's own
 [`is_on`](#s:non.params) parameter, which turns off all of the fields of the element.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.geometry)=
+### Field Source Coordinates
+
+The field of a source is expressed in the {math}`(x, y, z)` coordinates of the source. The origin of
+these coordinates is the point located by `anchor` and `r_origin`, and the longitudinal axis is the
+curve {math}`x = y = 0`, which passes through the origin. If the source has a `BodyShiftP` group, the
+coordinates are then shifted accordingly.
+
+Except in a [`Bend`](#s:bend), the longitudinal axis is a straight line in the direction of the
+{math}`z` axis of the element body coordinates. In a `Bend`, the longitudinal axis is determined by
+the `field_geometry` component of [`BendP`](#s:bend.params):
+- With `VERTICALLY_PURE` or `HORIZONTALLY_PURE`, the axis follows the reference arc. The two settings
+  are equivalent for a field source since the distinction between them only concerns multipoles.
+- With `CHORD`, `ENTRANCE_COORDS`, or `EXIT_COORDS`, the axis is the straight line through the origin
+  in the direction of the chord, of the {math}`z` axis of the entrance coordinates, or of the
+  {math}`z` axis of the exit coordinates respectively. For example, with `CHORD` the axis is the
+  chord itself when `anchor` is `ENTRANCE` or `EXIT` and `r_origin` is zero, and is parallel to the
+  chord and displaced from it by the sagitta when `anchor` is `CENTER` and `r_origin` is zero.
+- With `FOLLOWS_REF_GEOMETRY`, which is the default, the axis follows the reference arc if
+  `ref_geometry` is `ARC`. Otherwise, the axis is the same as when `field_geometry` has the same
+  setting as `ref_geometry`.
+
+The `field_geometry` setting applies to the bend as a whole, so all of the field sources of a bend, as
+well as its multipoles, have the same geometry.
 
 %---------------------------------------------------------------------------------------------------
 (s:field.superposition)=
@@ -272,8 +274,8 @@ real and imaginary parts of the complex field of Eq. [](#fieldosc).
 
 The field components of a grid are expressed in the coordinate system of the grid itself, that is
 in {math}`(x, y, z)` for `RECTANGULAR` geometry and in {math}`(r, \theta, z)` for `CYLINDRICAL`
-geometry. That coordinate system is positioned by `anchor`, `r_origin`, and any `BodyShiftP`
-group of the source, and its longitudinal axis is set by `field_geometry`.
+geometry. The position and the longitudinal axis of that coordinate system are as described in the
+[Field Source Coordinates](#s:field.geometry) section.
 
 The values on the grid are the field at the grid points and are not averages over a cell.
 How the field is evaluated away from the grid points is not part of this standard. Interpolation
@@ -302,7 +304,7 @@ describe the same thing and the components correspond as follows:
 * - `r_origin`
   - `gridOriginOffset`
   - Cartesian in both standards.
-* - `field_geometry`
+* - `field_geometry` of `BendP`
   - `gridCurvatureRadius`
   - Not equivalent. See point 2 below.
 * - `field_scale`
@@ -354,13 +356,12 @@ be exchanged unambiguously:
 
 2. **The coordinate system of the field vectors.** The openPMD extension does not state whether
    the field components of a mesh are expressed in a curvilinear or in a Cartesian frame. In PALS
-   the components are expressed in the coordinate system of the grid, which is positioned by
-   `anchor`, `r_origin`, and `BodyShiftP` and whose longitudinal axis is set by `field_geometry`.
-   The openPMD `gridCurvatureRadius` attribute covers the case of a grid curved in the
-   {math}`(x, z)` plane only. A PALS `field_geometry` of `FOLLOWS_REF_GEOMETRY` in a `Bend` whose
-   `ref_geometry` is `ARC` corresponds to a `gridCurvatureRadius` equal to the
-   [`radius_ref`](#s:bend.params) of the bend, and all other settings of `field_geometry`
-   correspond to a `gridCurvatureRadius` of zero.
+   the components are expressed in the coordinate system of the grid, which is described in the
+   [Field Source Coordinates](#s:field.geometry) section. The openPMD `gridCurvatureRadius`
+   attribute covers the case of a grid curved in the {math}`(x, z)` plane only. A grid in a `Bend`
+   whose longitudinal axis follows the reference arc corresponds to a `gridCurvatureRadius` equal to
+   the [`radius_ref`](#s:bend.params) of the bend, and a grid whose longitudinal axis is straight
+   corresponds to a `gridCurvatureRadius` of zero.
 
 3. **Phase and frequency.** The openPMD extension does not state how the oscillation frequency is
    related to the `harmonic` and `fundamentalFrequency` attributes. PALS takes it to be the product
