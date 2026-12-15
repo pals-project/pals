@@ -56,7 +56,7 @@ The components here are:
   lattice structure defined by the parser. This code will be program specific and outside the
   scope of the standard. However, structure conversion should (hopefully) be 
   relatively straightforward.
-- **Parser:** Package supplied with PALS. A [parser](#s:parser.intro) reads and writes PALS files
+- **Parser:** A [parser](#s:parser.intro) is a package that reads and writes PALS files
   and puts information into an "expanded form".
   This includes expanding beam lines, evaluating expressions, etc.
 - **Reader / Writer:** Package to read/write files in a common file format (YAML, JSON, TOML, etc.).
