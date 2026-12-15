@@ -53,10 +53,10 @@ That is, the definitions
 of any sublines are substituted into the branch and if the sublines have sublines, this process
 is repeated until there are no sublines left.
 
-The first lattice element of a branch must be a `BeginningEle` element and the 
-branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
-if a subline contains a `BeginningEle`
-element, this element is dropped from the branch line if it is not the first element of the branch. 
+The first element of a branch must be a `BeginningEle` element, and the expanded branch contains
+only this one `BeginningEle`. When expanding to form a branch, a `BeginningEle` that ends up as
+the first element of the branch is kept, whether it comes from the root `BeamLine` or from a
+subline. Every other `BeginningEle` is dropped.
 The one exception that a `BeginningEle` 
 element must be at the start of a branch is if there is a `Fork` element forking to the beginning of the
 branch and `ForkP.propagate_reference` of the fork element is `true`. In this case, a `BeginningEle`
