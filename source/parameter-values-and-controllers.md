@@ -155,8 +155,8 @@ value. A later definition that agrees with an earlier one does not change the va
 or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
 expressions are identical, and `v` keeps the number drawn by the first.
 
-Circular definitions are not allowed. For example, if constant `a` is defined in terms of constant
-`b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
+Circular definitions are not allowed (see [circular dependencies](#s:circular)). For example, if
+constant `a` is defined in terms of constant `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
 involve `a` nor `b`.
 
 %---------------------------------------------------------------------------------------------------
@@ -345,8 +345,17 @@ After branch expansion, if an element name in an expression matches multiple ele
 the matched elements must have the same value for the referenced parameter. Otherwise it is
 an error.
 
-Any cycle in the dependencies between expressions is an error. For example, `q1` cannot have
+(s:circular)=
+Circular dependencies are not allowed. This covers every way one value can depend on another,
+not only expressions that name each other. For example, `q1` cannot have
 `Kn1: expr(q2>MagneticMultipoleP.Kn1)` while `q2` has `Kn1: expr(q1>MagneticMultipoleP.Kn1)`.
+A value also depends on everything used to calculate it, so a dependency may run through the
+calculations of [lattice expansion](#s:lattice.expand). A dependent parameter depends on the
+parameters it is calculated from. A reference parameter, floor position, or s-position depends on
+the parameters of the elements before it in the branch, and a value at the exit of an element also
+depends on the parameters of that element. For example, the reference energy at the exit of an
+`RFCavity` depends on the cavity's `voltage`, so an expression for that `voltage` may not use the
+reference energy at the exit of the cavity or anywhere after it.
 
 In the value of an element parameter, `SELF` names the element holding that value, so
 `SELF>length` is that element's length. Example:
@@ -589,7 +598,7 @@ its plain name (`cur1`) in the `controls` expressions and in the initial values 
 other variables.
 
 While controllers can control the variables of other controllers,
-circular definitions are not allowed. The controllers therefore form a hierarchy. A controller
+[circular dependencies](#s:circular) are not allowed. The controllers therefore form a hierarchy. A controller
 that does not control the variables of any other controller is at the bottom, and a controller is
 above every controller whose variables it controls. Controllers are evaluated from the top down:
 a controller is evaluated only after every controller that controls its variables has been

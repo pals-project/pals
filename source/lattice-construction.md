@@ -171,7 +171,7 @@ deferred expressions it depends upon. This includes the expressions of any `ABSO
 that controls a parameter it uses, or that controls a parameter [interdependent](#s:set) with one
 it uses. For example, if a controller controls `Ks2L` of an element, an expression that uses `Ks2`
 of that element is evaluated after the controller's expressions, since `Ks2` is calculated from
-`Ks2L`. Since circular dependencies are forbidden, and deferred
+`Ks2L`. Since [circular dependencies](#s:circular) are forbidden, and deferred
 expressions may not use random number functions (see [](#s:random.seed)), any such order gives
 the same results.
 Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
@@ -181,11 +181,13 @@ recalculated at the same time. The expressions of a `RELATIVE` controller are ev
 the baseline that later changes of the controller's variables are measured from, but they do
 not change the parameters they control.
 
-* Recalculate floor and reference parameters as needed.
-Deferred expressions are not re-evaluated after this recalculation. Therefore it is an error if
-the recalculation changes the value of any reference parameter, dependent parameter, floor position,
-or s-position that a deferred expression depends upon, since the value of that expression would
-then be stale.
+* Recalculate floor and reference parameters as needed. If this changes the value of any
+reference parameter, dependent parameter, floor position, or s-position that a deferred expression
+depends upon, re-evaluate that expression and every deferred expression that depends on it, then
+recalculate again. Repeat until no value changes. Since [circular dependencies](#s:circular) are
+forbidden, this ends after at most N+1 recalculations, where N is the number of deferred
+expressions. If values are still changing after that many recalculations, there is a circular
+dependency, and a PALS compliant parser will flag it.
 
 Notes:
 - All branches must have unique names. However, different branches may use the same root `BeamLine`.
