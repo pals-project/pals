@@ -122,6 +122,9 @@ To be compliant, the constructed information tree must contain the information t
 original PALS files. 
 The information tree must also contain the [expanded lattice](#s:expanded.lat.intro).
 
+A construct that the parser does not recognize is an error, whatever the file's `version`.
+[Extension](#c:extension) data, which is declared as such, is not part of PALS and is excluded.
+
 
 %---------------------------------------------------------------------------------------------------
 (s:translator.intro)=
