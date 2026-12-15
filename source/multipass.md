@@ -123,12 +123,15 @@ fields, such as `MagneticMultipoleP.Bn1`, that are shared by the elements of eac
 This reference has no other effect on the lattice. The reference set is for the upstream end
 of the line. Within the line it is propagated from element to element in the same way as during
 branch expansion, so it can change at elements such as an `RFCavity` or a `ReferenceChange`.
-For a given element, the reference is taken from the first line in the chain
-{math}`L_0`, {math}`L_1`, ... that is marked `multipass` and has `multipass_ref` set.
-If no such line exists, the default is the reference species and momentum computed during
-branch expansion for the element of the set with a `multipass_index` (see below) of 1. This element
-is called the **fiducial** element of the set. The reference used for an element in either case is
-called its **multipass reference**.
+The reference used for the conversions of a physical element set is called the
+**multipass reference** of the set. It is chosen for the set as a whole and not element by element.
+For each element of the set, the first line in the element's chain {math}`L_0`, {math}`L_1`, ...
+that is marked `multipass` and has `multipass_ref` set gives a reference at the element. If any
+element of the set gets a reference in this way, that reference is the multipass reference of the
+whole set, including the elements whose chains have no line with `multipass_ref` set. If no element
+of the set gets a reference in this way, the multipass reference is the reference species and
+momentum computed during branch expansion for the element of the set with a `multipass_index`
+(see below) of 1. This element is called the **fiducial** element of the set.
 If `multipass_ref` is set but does not set the species, or sets neither `pc` nor `E_tot`,
 the part not set defaults to the reference species or `pc` computed during branch expansion at
 the upstream end of the first instance of the line in the branch's element list. If the line
@@ -153,8 +156,9 @@ Here the shared `Bn1` of `qA` is computed from `Kn1` using a reference total ene
 Since `multipass_ref.species` is not set, the reference species is the one computed during
 branch expansion at the upstream end of the first instance of `recirc_line`.
 
-The reference used for converting normalized strengths must be the same for all the elements
-of a physical element set. Any situation where this reference is ambiguous is an error. For example,
+A physical element set has a single conversion factor between normalized strengths and fields.
+That is, the multipass reference must be the same for all the elements of the set, including
+elements in different branches. Any situation where this reference is ambiguous is an error. For example,
 if the line that sets the reference contains two copies of the {math}`L_m` line with an `RFCavity`
 in between that changes the reference energy, the two copies of an element of the {math}`L_m` line
 get different references and this is an error. Similarly, it is an error if different lines in the
