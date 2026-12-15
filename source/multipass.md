@@ -126,7 +126,9 @@ branch expansion, so it can change at elements such as an `RFCavity` or a `Refer
 For a given element, the reference is taken from the first line in the chain
 {math}`L_0`, {math}`L_1`, ... that is marked `multipass` and has `multipass_ref` set.
 If no such line exists, the default is the reference species and momentum computed during
-branch expansion for the element of the set with a `multipass_index` (see below) of 1.
+branch expansion for the element of the set with a `multipass_index` (see below) of 1. This element
+is called the **fiducial** element of the set. The reference used for an element in either case is
+called its **multipass reference**.
 If `multipass_ref` is set but does not set the species, or sets neither `pc` nor `E_tot`,
 the part not set defaults to the reference species or `pc` computed during branch expansion at
 the upstream end of the first instance of the line in the branch's element list. If the line
@@ -176,10 +178,14 @@ If the bend's [`Kn0_from_g_ref`](#s:bend.params) is `true` and neither `Kn0` nor
 the default `Kn0` is computed from `g_ref` using the multipass reference, the same reference used
 to convert normalized strengths to fields. That `Kn0` is converted to the shared `Bn0`, and the
 `Kn0` of each element is then computed from `Bn0` like any other normalized strength.
-Each element in the expanded lattice has its own reference species and momentum, independent of any
-reference set for a multipass `BeamLine`, and that reference is the one used in
-conversions for that element. For example, a `set` of `Kn1` in the quadrupole's second pass
-element is converted to `Bn1` using the reference species and momentum of the second pass element.
+A normalized strength set in any element of a physical element set, whether by a [`set`](#s:set)
+or by a [controller](#s:controller), is converted to the shared field using the multipass
+reference. For example, a `set` of `qA>Kn1` sets the shared `Bn1` to the field that gives that
+`Kn1` at the multipass reference, which, without `multipass_ref`, is the reference of the fiducial
+element. The `Kn1` of each element of the set is then computed from `Bn1` and that element's own
+reference. Each element in the expanded lattice has its own reference species and momentum,
+independent of any reference set for a multipass `BeamLine`, and that reference is the one used
+for all other conversions for that element.
 
 During branch expansion, a PALS compliant parser marks each element of a physical element set
 with a `multipass_index` component. The elements of a set are grouped by branch, and within each

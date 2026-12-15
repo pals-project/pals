@@ -162,6 +162,8 @@ elements under the `girders` node.
 
 * Using the `post_expansion` list, node-by-node from the list beginning, 
 evaluate any expressions and execute any `set` commands. Controllers are ignored here.
+As in the multipass step above, a normalized strength set in an element of a multipass physical
+element set is converted to the shared field using the multipass reference.
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
