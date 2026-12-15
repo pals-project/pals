@@ -165,6 +165,8 @@ evaluate any expressions and execute any `set` commands. Controllers are ignored
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
+As in the multipass step above, a normalized strength that a controller sets in an element of a
+multipass physical element set is converted to the shared field using the multipass reference.
 
 * Recalculate floor and reference parameters as needed.
 
