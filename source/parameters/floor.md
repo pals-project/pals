@@ -23,6 +23,7 @@ FloorP:
 When this group is contained in an element, the placement can either be set by the creator
 of the lattice if `user_set` is set to `true`, or can be computed based upon the placement
 of the upstream lattice elements of the branch the element is in. That is, `user_set`
-determines whether the `FloorP` parameters are inputs or outputs.
+determines whether the `FloorP` parameters are inputs or outputs. It is an error for an element to
+have a value for any of the placement parameters while its `user_set` is `false`.
 
 Also see [`ShiftedFloorP`](#s:shifted.floor.params) parameter group.
