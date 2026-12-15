@@ -153,8 +153,9 @@ not agree with `a: 1 + 1` or with `a: 2.0`, and `b: expr(c)` does not agree with
 even if `c` and `d` have the same value. An immediate definition and a deferred definition never
 agree, since only one of them is wrapped with `expr(...)`. Deciding whether two definitions agree
 therefore never requires evaluating them. A later definition that agrees with an earlier one
-does not change the value: the constant or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
-expressions are identical, and `v` keeps the number drawn by the first.
+is not evaluated and does not change the value: the constant or variable keeps its first value.
+So two definitions of `v` as `random()` agree, since the expressions are identical; `v` keeps
+the number drawn by the first, and the second definition draws no number.
 
 Circular definitions are not allowed (see [circular dependencies](#s:circular)). For example, if
 constant `a` is defined in terms of constant `b`, and constant `b` is defined in terms of constant `c`, then the expression for `c` cannot
