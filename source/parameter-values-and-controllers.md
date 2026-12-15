@@ -494,7 +494,8 @@ these errors after both the `facility` and `post_expansion` lists are processed.
 A `set` may also target a single [controller](#s:controller) variable, named exactly by its
 `{controller-name}>{variable-name}` name, without wildcards. Such a `set` replaces the variable's
 initial value, and `PARAMETER` is the initial value being replaced. Since initial values are
-immediate expressions, the `set` value may not be a deferred expression. It is an error to set a
+immediate expressions, the `set` value may not be a deferred expression, and since a controller
+variable belongs to no element, the `set` value may not use `SELF`. It is an error to set a
 controller variable that is controlled by an `ABSOLUTE` controller.
 
 For sets that only have a value, an alternative compact form has the syntax:
