@@ -80,8 +80,8 @@ Each entry has the components:
   authors:      # [list] Names of the authors who made the change. Optional.
   change:       # [string] Description of the change. Required.
 ```
-The `date` should be quoted in YAML. Unquoted, many YAML parsers read a value like `2026-02-25` as
-a date type and not as a string.
+The `date` must be quoted in YAML. Unquoted, many YAML parsers read a value like `2026-02-25` as
+a date type and not as a string. A `date` that is not a string is an error.
 
 Each name in an entry's `authors` list must match the `name` of an entry in the `authors` list.
 Names are used instead of list positions since [loading](#s:load) files combines their `authors` lists.
