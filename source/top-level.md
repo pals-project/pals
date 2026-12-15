@@ -64,7 +64,7 @@ to be outside of PALS and will be ignored by a PALS parser.
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
 
-This document describes version `0.1.0` of the PALS standard.
+This document describes version {{ pals_version }} of the PALS standard.
 
 The `version` is a string of the form `MAJOR.MINOR.PATCH`, for example `"1.4.2"`, following
 [Semantic Versioning](https://semver.org). `MAJOR`, `MINOR`, and `PATCH` are non-negative

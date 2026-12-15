@@ -10,11 +10,17 @@ project = 'Particle Accelerator Language Standard (PALS)'
 copyright = '2025, under CC-BY 4.0 License'
 author = 'The PALS team'
 
+# The version of the PALS standard that these documents describe. It is written into the text
+# as {{ pals_version }}, so bumping the standard's version needs only this line changed.
+release = '0.1.0'
+version = release
+
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = ['myst_parser', 'sphinx_design', 'sphinxcontrib.bibtex', 'sphinxcontrib.cairosvgconverter', 'sphinx_copybutton']
-myst_enable_extensions = ["colon_fence", "amsmath", "attrs_block"]
+myst_enable_extensions = ["colon_fence", "amsmath", "attrs_block", "substitution"]
+myst_substitutions = {"pals_version": release}
 numfig = True
 
 templates_path = ['_templates']

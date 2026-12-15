@@ -10,7 +10,7 @@ creation through to the dump lines, enabling start-to-end simulations built on a
 lattice. PALS itself does not perform simulations or tracking; it is the standardized
 *description* that simulation programs read from and write to.
 
-This documentation describes version `0.1.0` of PALS. The version rules are given in
+This documentation describes version {{ pals_version }} of PALS. The version rules are given in
 section [](#s:palsroot).
 
 ```{admonition} Why PALS?
