@@ -1,15 +1,15 @@
-# Constants and variables in their long form, with `kind: constant` and
-# `kind: variable`. Here my_const = 1.45 * c_light and my_var = 37; d1 has
+# Constants and variables in their long form, with `kind: Constant` and
+# `kind: Variable`. Here my_const = 1.45 * c_light and my_var = 37; d1 has
 # length my_var / 37 * 2 = 2.
 #
 # From the Constants and Variables section of the standard.
 PALS:
   facility:
     - my_const:
-        kind: constant
+        kind: Constant
         value: 1.45 * c_light
     - my_var:
-        kind: variable
+        kind: Variable
         value: 37
     - begin:
         kind: BeginningEle
