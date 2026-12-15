@@ -42,6 +42,9 @@ See the [Element Parameters](#s:ele.params) section for documentation on element
 ```{include} parameters/forkfrom.md
 ```
 
+```{include} parameters/fringe.md
+```
+
 ```{include} parameters/girder.md
 ```
 
