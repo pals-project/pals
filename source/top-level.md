@@ -10,6 +10,7 @@ The root of the PALS schema is given by a `PALS` node. Possible subnodes are:
 PALS:
   adjustments:              # [list] Lattice parameter adjustments after lattice expansion.
   authors:                  # [list] Authors associated with this file.
+  changelog:                # [list] Optional record of changes made to this file.
   extension_labels:         # [dict] Optional declaration of extension names, prefixes, and suffixes.
   facility:                 # [list] lattice elements, beamlines, lattices, parameter set commands, etc.
   girders:                  # [dict] Girder elements.
@@ -54,6 +55,14 @@ PALS:
       affiliation: Affiliation2 Long Name
       email: lastname2@university.edu
 
+  changelog:
+    - date: 2026-02-25
+      authors: ["Lastname, Firstname"]
+      change: "Upgraded the magnets to include fringe field effects."
+    - date: 2026-01-10
+      authors: ["Lastname, Firstname", "Lastname2, Firstname2"]
+      change: "Added the booster."
+
   facility:
     - ...  # lattice elements, beamlines, lattices, parameter set commands, etc.
 ```
@@ -62,6 +71,18 @@ to be outside of PALS and will be ignored by a PALS parser.
 
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
+
+The optional `changelog` records the history of changes to a file. It is meant to replace the
+free-form history comments often found at the top of lattice files and does not replace version control.
+Each entry has the components:
+```{code} yaml
+- date:         # [string] Date of the change in ISO 8601 format (YYYY-MM-DD). Required.
+  authors:      # [list] Names of the authors who made the change. Optional.
+  change:       # [string] Description of the change. Required.
+```
+Each name in an entry's `authors` list must match the `name` of an entry in the `authors` list.
+Names are used instead of list positions since [loading](#s:load) files combines their `authors` lists.
+A long changelog can be put in a separate file using [`include`](#s:includefiles).
 
 %---------------------------------------------------------------------------------------------------
 (s:facility)=
