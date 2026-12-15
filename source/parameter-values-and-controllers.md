@@ -322,6 +322,8 @@ That is, a deferred expression is evaluated when its value is needed, for exampl
 expression, and all deferred expressions are evaluated at the end of lattice expansion.
 A deferred expression may therefore name a construct that is defined later than it is.
 It is only an error if the deferred expression is evaluated before that construct has been defined.
+A parameter controlled by an `ABSOLUTE` [controller](#s:controller) is treated the same way: its
+controllers are evaluated when its value is needed (see [controlled parameters](#s:controlled.use)).
 Example:
 ```{code} yaml
 - variables:
@@ -687,21 +689,33 @@ controllers but may not (because it does not make sense) be controlled by both `
 A given lattice parameter may not be assigned a deferred evaluation expression and be controlled 
 by a controller.
 
-An `ABSOLUTE` controller sets the parameters it controls only when deferred expressions are
-evaluated at the end of [lattice expansion](#s:lattice.expand). Until then, a controlled
-parameter holds a value that the expanded lattice will not have. Therefore it is an error for an
-[immediate expression](#s:expressions) to use a parameter that is controlled by an `ABSOLUTE`
-controller, or a parameter that is interdependent with a controlled parameter. This includes a
-use through a deferred expression that is evaluated because the immediate expression needs it.
-Likewise, it is an error for the initial value of a controller variable to use another variable
-of the same controller that is controlled by an `ABSOLUTE` controller.
-A deferred expression evaluated at the end of lattice expansion may use a controlled parameter,
-or a parameter interdependent with one. It is evaluated after the controllers that control that
-parameter, so it sees the controlled value.
+(s:controlled.use)=
+Controllers are evaluated together with [deferred expressions](#s:expressions) during
+[lattice expansion](#s:lattice.expand). Whenever a parameter controlled by `ABSOLUTE` controllers,
+or a parameter interdependent with one, is used by an expression, by branch expansion, or by the
+reference parameter calculations, the expressions of those controllers are evaluated at that point.
+The controlled parameter is set to their sum, and the parameters interdependent with it are
+recalculated. A controlled parameter therefore behaves like a parameter defined by a deferred
+expression. In particular, an [immediate expression](#s:expressions) may use a controlled
+parameter. It keeps the value that the controllers give when it is evaluated, even if a variable
+of one of those controllers is later changed by a [`set`](#s:set). The same holds for a controller
+variable that is controlled by an `ABSOLUTE` controller.
+
+A use of a controlled parameter sees only the controllers defined up to that point in lattice
+expansion, where a controller in the `post_expansion` list is defined when the walk of that list
+reaches it. The evaluation of deferred expressions and the reference parameter calculations are
+redone at the end of lattice expansion, so a use by them before a controller is defined is not an
+error. Any other use is an error if it comes before the definition of an `ABSOLUTE` controller
+that controls the parameter or a parameter interdependent with it. Such uses are uses by immediate
+expressions, including the initial values of controller variables, directly or through a deferred
+expression that is evaluated because the immediate expression needs it, and uses by branch
+expansion. For example, a value needed for branch expansion may not use a parameter that is
+controlled by an `ABSOLUTE` controller in the `post_expansion` list.
+Since controllers may be defined in any order, a PALS compliant parser checks for this error
+after both the `facility` and `post_expansion` lists are processed.
+
 Parameters controlled by `RELATIVE` controllers may be used by any expression, since
 `RELATIVE` controllers do not change parameter values during lattice expansion.
-Since controllers may be defined in any order, a PALS compliant parser checks for these errors
-after both the `facility` and `post_expansion` lists are processed.
 
 %---------------------------------------------------------------------------------------------------
 (s:adjust)=

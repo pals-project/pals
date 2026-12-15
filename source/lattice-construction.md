@@ -105,6 +105,9 @@ This is the base tree for the lattice expansion.
   only when its value is needed, for example by an immediate expression that names a variable or
   element parameter defined with a deferred expression. Such an evaluation sees the lattice as
   it stands at that point in the walk (see [](#s:expressions)).
+  Controllers are evaluated together with deferred expressions. When a parameter controlled
+  by `ABSOLUTE` controllers is used, the controllers defined up to that point that control it
+  are evaluated and the parameter is set from them (see [controlled parameters](#s:controlled.use)).
 
   Set commands can only act on the parameters that have been defined up to that point in the 
   `facility` list. For example:
@@ -156,7 +159,8 @@ and this process is repeated until there are no new branches to be created.
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
 has been set), floor positions, and s-positions.
 Any deferred expression whose value is needed for these calculations or for branch expansion
-is evaluated at the point it is needed.
+is evaluated at the point it is needed. Likewise, the `ABSOLUTE` controllers of any controlled
+parameter that is needed are evaluated at that point.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
