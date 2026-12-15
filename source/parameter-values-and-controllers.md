@@ -736,24 +736,26 @@ controls:
     x_knot:             # [list] Variable values at the knots. Default is the controller x_knot.
     y_knot:             # [list] Values at the knots. Used in place of expression.
 ```
-The `x_knot` list of the controller is used by all `controls` entries that have a `y_knot` list but do
+The `x_knot` list outside of the `controls` node
+is used by all `controls` entries that have a `y_knot` list but do
 not have an `x_knot` list of their own. The {math}`i`-th knot of an entry is {math}`(x_i, y_i)` where
 {math}`x_i` and {math}`y_i` are the {math}`i`-th values in the `x_knot` list used by the entry and in
 the `y_knot` list of the entry. In the above example, the knots for the `Qa.*` entry are (0.0, 0.10),
 (1.0, 0.15), (2.0, 0.30), and (4.0, 0.32).
 
-Similarly, the `interpolation` setting of the controller is used by all entries that use knots but do
-not have an `interpolation` setting of their own.
+Similarly, the `interpolation` setting outside of the `controls` node is used by all entries 
+that use knots but do not have an `interpolation` setting of their own.
 
 The `variable` component gives the name of the controller variable that the knots of the entry are a
-function of. This is the plain name of the variable as it appears in the `variables` list, such as
-`cur`, and not `ramp1>cur`. An entry that uses knots is a function of this one variable only. Different
+function of. This is the name of the variable as it appears in the `variables` list, such as
+`cur` (and not `ramp1>cur`). An entry that uses knots is a function of this one variable only. Different
 entries may use different variables. If the controller has only one variable, `variable` may be
 omitted.
 
 The rules for using knots are:
 - Every `controls` entry must have either an `expression` or a `y_knot` list but not both.
-- An entry with a `y_knot` list must have an `x_knot` list, either its own or that of the controller.
+- An entry with a `y_knot` list must have an `x_knot` list, either its own or `x_knot` defined outside
+  of the `controls` node.
 - If the controller has more than one variable, an entry with a `y_knot` list must have a `variable`
   component. The variable named must be in the `variables` list of the controller.
 - An entry with an `expression` may not have a `variable`, `interpolation`, or `x_knot` component.
