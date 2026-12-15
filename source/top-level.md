@@ -214,9 +214,11 @@ Other file endings indicate non-PALS data.
 An include statement can appear at any level of the information tree but must be within the `PALS` root node.
 Note: with YAML files, the overall indentation of the included file is ignored.
 
-Once all includes are resolved, it is an error for a node to contain the same key twice, as YAML
-already requires. For example, the `PALS` node has at most one `version`, whether it is written in
-the file itself or supplied by an included file.
+Once all includes are resolved, it is an error for a node to contain the same key twice.
+YAML requires this within a single file, but a key can also appear twice when an included file
+supplies a key that the including node already has, so a parser checks for this after inserting
+the included contents. For example, the `PALS` node has at most one `version`, whether it is
+written in the file itself or supplied by an included file.
 
 A file path in an `include` is interpreted relative to the location of the file that contains the
 `include` node.
