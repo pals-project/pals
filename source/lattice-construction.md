@@ -202,7 +202,8 @@ Notes:
 - A deferred expression may name constructs defined later in the list it is in.
   Thus controller `expression`s and [variables](#s:constants) that are defined with deferred
   expressions may name constructs defined after them. A controller's variable initial values
-  are immediate expressions, so they may not (see [](#s:controller)). However, it is an error
+  are immediate expressions, so apart from the controller's own variables, they may only name
+  constructs defined before the controller (see [](#s:controller)). However, it is an error
   if a deferred expression is evaluated during the walk, because some value depends upon it,
   and a construct that it names is not yet defined.
   Additionally, an immediate expression that names a construct must still come after the definition
