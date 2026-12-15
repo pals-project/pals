@@ -161,12 +161,21 @@ elements of a set that spans several branches and have a `multipass_index` of 1 
 reference species or momenta.
 
 The elements of a physical element set share their physical fields. These include the
-magnetic and electric multipole fields, such as `MagneticMultipoleP.Bn1`, and bend fields, such as
-`BendP.Bn0_ref`. Setting a field in one element of the set sets it in all of them. For example,
+magnetic and electric multipole fields, such as `MagneticMultipoleP.Bn1`. Setting a field in one
+element of the set sets it in all of them. For example,
 if a quadrupole is in a multipass line, a [`set`](#s:set) of `Bn1` in the quadrupole's second pass
 element also changes `Bn1` in its first pass element. Normalized strengths, such as `MagneticMultipoleP.Kn1`, are not shared.
 They are computed from the shared field and the reference species and momentum of each element,
 so they will differ from pass to pass when the reference energy differs.
+A bend is the reverse case. Its reference geometry, given by `BendP.g_ref`, `BendP.angle_ref`, and
+`BendP.radius_ref`, is the physical geometry of the element and is shared by the elements of the
+set. `BendP.Bn0_ref` is not shared. It is computed from the shared `g_ref` and the reference species
+and momentum of each element, so it will differ from pass to pass when the reference energy
+differs. A `Bn0_ref` given in the definition is converted to `g_ref` using the multipass reference.
+If the bend's [`Kn0_from_g_ref`](#s:bend.params) is `true` and neither `Kn0` nor `Bn0` is set,
+the default `Kn0` is computed from `g_ref` using the multipass reference, the same reference used
+to convert normalized strengths to fields. That `Kn0` is converted to the shared `Bn0`, and the
+`Kn0` of each element is then computed from `Bn0` like any other normalized strength.
 Each element in the expanded lattice has its own reference species and momentum, independent of any
 reference set for a multipass `BeamLine`, and that reference is the one used in
 conversions for that element. For example, a `set` of `Kn1` in the quadrupole's second pass
