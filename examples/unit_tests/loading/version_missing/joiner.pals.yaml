@@ -1,0 +1,10 @@
+# Files combined by load where one file states no version: that file takes no
+# part in combining versions, so the combined file has version 0.1.0 and no
+# version_lowest.
+# From the Load Files section of the standard (source/top-level.md).
+PALS:
+  version: "0.1.0"
+  notes:
+    - "joiner"
+  load:
+    - a.pals.yaml

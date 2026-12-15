@@ -2,6 +2,6 @@
 # version and no version_lowest.
 # From pals-cpp tests/lattices/load_version_same.
 PALS:
-  version: "1.0.0"
+  version: "0.1.0"
   load:
     - a.pals.yaml
