@@ -184,10 +184,8 @@ not change the parameters they control.
 * Recalculate floor and reference parameters as needed. If this changes the value of any
 reference parameter, dependent parameter, floor position, or s-position that a deferred expression
 depends upon, re-evaluate that expression and every deferred expression that depends on it, then
-recalculate again. Repeat until no value changes. Since [circular dependencies](#s:circular) are
-forbidden, this ends after at most N+1 recalculations, where N is the number of deferred
-expressions. If values are still changing after that many recalculations, there is a circular
-dependency, and a PALS compliant parser will flag it.
+recalculate again. Repeat until no value changes. A PALS compliant parser will flag a circular
+dependency.
 
 Notes:
 - All branches must have unique names. However, different branches may use the same root `BeamLine`.
