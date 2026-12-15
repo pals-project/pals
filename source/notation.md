@@ -27,8 +27,8 @@ Special values used in this document:
 
 2. Symbols that can be used in place of a real or integer value:
 - `null`: Value has not been set.
-- `Inf`: Infinity.
-- `-Inf`: Negative infinity.
+- `Inf`: Infinity. A [reserved word](#s:reserved).
+- `-Inf`: Negative infinity. A [reserved word](#s:reserved).
 
 3. In general, `null` can be used to signify that any parameter does not have a specific default value.
 
@@ -42,6 +42,8 @@ SELF
 PARAMETER
 GLOBAL_ORIGIN
 PREVIOUS_ELEMENT
+Inf
+-Inf
 ```
 
 %---------------------------------------------------------------------------------------------------

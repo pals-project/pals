@@ -77,7 +77,7 @@ Since energy is in eV, `e_charge` is also the number of Joules in one eV.
 The `degrees` constant converts an angle in degrees to radians. For example, `angle: 15*degrees`.
 The `amu` constant can be used to specify masses of ions. For example, `208*amu`.
 
-Other constants and variables may be defined using `constant` or `variable` as the `kind`.
+Other constants and variables may be defined using `Constant` or `Variable` as the `kind`.
 The parameters associated with a constant or variable are:
 ```{code} yaml
   absolute_error: 0       # Absolute error.       
@@ -93,11 +93,11 @@ Example:
 PALS:
   facility:
     - my_const:
-        kind: constant
+        kind: Constant
         value: 1.45 * c_light
         relative_error: 0.02
     - my_var:
-        kind: variable
+        kind: Variable
         value: 37
     ...
 ```
@@ -346,6 +346,11 @@ there are four interdependent parameters: `Ks2`, `Ks2L`, `Bs2`, `Bs2L`.
 
 Note: Pattern matching is not supported in the `value` expression.
 
+It is an error for a `set` to target a parameter that is controlled by an `ABSOLUTE`
+[controller](#s:controller), or a parameter that is interdependent with a controlled parameter.
+For example, if `Ks2L` is controlled, a `set` of `Ks2`, `Bs2`, or `Bs2L` is an error.
+A `set` of a parameter controlled by `RELATIVE` controllers is allowed.
+
 For sets that only have a value, an alternative compact form has the syntax:
 ```{code} yaml
 - sets:
@@ -372,9 +377,9 @@ facility:
       MetaP:
         description: Model Mitsubishi 800KL
       variables:
-        cur1: 0.023
-        cur2: 1e8 / c_light
-        ...
+        - cur1: 0.023
+        - cur2: 1e8 / c_light
+        - ...
       controls:
         - parameter: Qa.*>MagneticMultipoleP.Ks2L  # Parameter control specification.
           expression: 0.075*sin(cur1) + 0.3*cur2
@@ -383,7 +388,10 @@ facility:
         ...
 ```
 In this example, a controller called `ps27` has two variables, named
-`cur1` and `cur2`, used to control parameters. Initial values can be set for variables. The default value of a variable is zero.
+`cur1` and `cur2`, used to control parameters. The `variables` component is a list in the same
+form as the compact [`variables` list](#s:constants): each item is a single-key map whose key is a
+variable name and whose value is its initial value. 
+If the value is omitted (e.g. `- cur3:`), the initial value defaults to zero.
 The parameters controlled are set by the `controls` component. Each entry has a 
 `parameter` component giving the [name match string](#s:parameter.matching) to 
 match parameters to and an `expression` component that gives the arithmetic expression
@@ -392,6 +400,7 @@ In the above example, the first `controls` entry will match to the `Ks2L`
 component of all elements whose name begins with `Qa`, and the associated expression
 is `0.075*sin(cur1) + 0.3*cur2`.
 
+All variable names in the `variables` list must be unique.
 Initial values for controller variables may be equations. These equations and the equations
 used for `expression`s are not allowed
 to contain lattice parameters nor variables as this could greatly complicate the problem of 
@@ -430,7 +439,7 @@ facility:
       kind: Controller
       control_type: RELATIVE
       variables:
-        command: 0.4
+        - command: 0.4
       controls:
         - parameter: S1>MagneticMultipoleP.Kn2L
           expression: 5.62 * command + 0.02 * command^2
@@ -464,7 +473,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.023
+        - cur: 0.023
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.075*sin(cur)
@@ -474,7 +483,7 @@ facility:
       kind: Controller
       control_type: ABSOLUTE
       variables:
-        cur: 0.044
+        - cur: 0.044
       controls:
         - parameter: a_kicker>MagneticMultipoleP.Kn0
           expression: 0.123*cur

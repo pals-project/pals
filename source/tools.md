@@ -30,8 +30,8 @@ This work is supported by the U.S. Department of Energy SBIR program.
 
 ## Translators
 
-Conversion between PALS and other lattice formats, including Bmad, SciBmad, and MAD-X, is
-documented in [](#s:language.convert).
+Conversion between PALS and other lattice formats, is
+documented in the [Language Converters](#s:language.convert) section.
 
 ## Schema Files
 
@@ -41,3 +41,4 @@ A validation tool based on pydantic is in development.
 ## List of Simulation Codes Interfaced to PALS
 
 - [BLAST ImpactX](https://impactx.readthedocs.io)
+- [COSY INFINITY](https://cosyinfinity.org), through [pals2cosy](https://github.com/evvaletov/pals2cosy)
