@@ -68,7 +68,7 @@ This document describes version `0.1.0` of the PALS standard.
 
 The `version` is a string of the form `MAJOR.MINOR.PATCH`, for example `"1.4.2"`, following
 [Semantic Versioning](https://semver.org). `MAJOR`, `MINOR`, and `PATCH` are non-negative
-integers. Changes to the standard increment them as follows:
+integers written without leading zeros, so `1.01.0` is not a valid `version`. Changes to the standard increment them as follows:
 - `MAJOR`: A change after which files written for the old version may no longer be valid.
 - `MINOR`: An addition to the standard, such as a new element kind or parameter.
 - `PATCH`: A correction or clarification that does not change what is valid.
@@ -88,10 +88,19 @@ are not part of a PALS `version`.
 Versions are ordered by comparing their parts as integers, `MAJOR` first, then `MINOR`, then
 `PATCH`. For example, `1.10.0` is higher than `1.9.3`.
 
-A program that writes a PALS file must write the `version`. A file may still lack a `version`,
-or have `version: null`, for example when it is written by hand. A parser reading such a file
-treats it as written for the highest version the parser implements, and may warn that the
+A file may lack a `version`, or have `version: null` or `version: ""`, for example when it is
+written by hand. All three mean the version is missing. A [parser](#s:parser.intro) reading such
+a file treats it as written for the highest version the parser implements, and may warn that the
 version is missing.
+
+A program that writes a PALS file must write the `version`. If the content it writes has no
+version, as when it was read from a file with a missing version, or from files combined by
+`load` none of which states a version, the program writes the version it treated the content as.
+
+A parser given a file whose `version` is higher than the highest version the parser implements
+must reject the file if the two versions are not compatible, and may warn if they are.
+For example, a parser that implements version `1.4.0` rejects a file with version `2.0.0` and
+may warn about a file with version `1.5.0`, which may use additions it does not know.
 
 The `version_lowest` node records the lowest version of the files combined using
 [`load`](#s:load) when it differs from the combined `version`. It only records where the parts
@@ -286,9 +295,11 @@ is last on the `load` list.
 highest of the versions of the files and the combined `version_lowest` is the lowest, where any
 `version_lowest` of the files also counts toward the lowest. For example, combining files with
 versions `1.2.0`, `1.4.1`, and `1.3.5` gives `version: "1.4.1"` and `version_lowest: "1.2.0"`.
-If the lowest version equals the highest, `version_lowest` is not set. A file with no `version`,
-or with `version: null`, takes no part in this: the combined values come from the files that
-state a version, and if no file states one, the combined file has no `version`. It is an error
+If the lowest version equals the highest, `version_lowest` is not set. A file with a missing
+`version` takes no part in this: the combined values come from the files that state a version,
+and the contents of the file with the missing version are read as written for the combined
+`version`. If no file states a version, the combined file has a missing `version` and is read as
+described in section [](#s:palsroot). It is an error
 to combine files whose versions, including any `version_lowest`, are not all
 [compatible](#s:palsroot). For example, version `1.4.2` cannot be combined with `2.0.1`.
 - For other scalar `PALS` nodes (e.g., [`phase_space_coordinates`](#s:phase.space)) the values
