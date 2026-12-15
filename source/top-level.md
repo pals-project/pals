@@ -79,6 +79,8 @@ a `MINOR` change may also make files written for the old version invalid. Two ve
 *compatible* if their `MAJOR` parts are equal and, when `MAJOR` is `0`, their `MINOR` parts are
 also equal. For example, `1.2.0` and `1.4.1` are compatible, `1.4.2` and `2.0.1` are not, and
 `0.1.0` and `0.2.0` are not.
+It is an error if the `version` of a file is not compatible with any version that the parser
+implements.
 
 All three parts must be present. A short form such as `1.0` or `1` is not a valid `version`.
 Besides lacking parts, a short form is read by YAML as a number, so that `1.10` becomes `1.1`.
