@@ -40,8 +40,8 @@ pc: null      # [eV] Reference momentum * c_light.
 E_tot: null   # [eV] Reference total energy.
 species: null # [species] Reference species.
 ```
-`multipass_ref` is only used if `multipass` is true, and it is an error to set both
-`pc` and `E_tot`. See the [multipass](#c:multipass) chapter for details.
+`multipass_ref` is ignored if `multipass` is false. It is an error to set both `pc` and `E_tot`.
+See the [multipass](#c:multipass) chapter for details.
 
 The optional `length` component gives the length of the `BeamLine`. 
 If `length` is not given, the BeamLine ends at the downstream end of the final
