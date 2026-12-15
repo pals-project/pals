@@ -28,6 +28,8 @@ SolenoidP:
     ...                 # Components of the profile.
 ```
 The documentation of each group says which field its profiles multiply and gives an example.
+The same `profile` structure, without `order`, gives the density profile of a plasma in the
+[`PlasmaP`](#s:plasma.params) group.
 
 ```{note}
 Eq. [](#profilefield) does not satisfy Maxwell's equations. A multipole coefficient that varies
