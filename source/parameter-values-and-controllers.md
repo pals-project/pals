@@ -701,7 +701,8 @@ recalculated. A controlled parameter therefore behaves like a parameter defined 
 expression. In particular, an [immediate expression](#s:expressions) may use a controlled
 parameter. It keeps the value that the controllers give when it is evaluated, even if a variable
 of one of those controllers is later changed by a [`set`](#s:set). The same holds for a controller
-variable that is controlled by an `ABSOLUTE` controller.
+variable that is controlled by an `ABSOLUTE` controller, where it is used within its own
+controller, the only place a controller variable may be used in an expression.
 
 A use of a controlled parameter sees only the controllers defined up to that point in lattice
 expansion, where a controller in the `post_expansion` list is defined when the walk of that list
