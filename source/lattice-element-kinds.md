@@ -31,6 +31,7 @@ along with the field-free `Drift`.
 The following element kinds involve interactions with the mean field of a particle distribution.
 
 - [BeamBeam](#s:beambeam)
+- [Plasma](#s:plasma)
 
 %---------------------------------------------------------------------------------------------------
 (s:sources)=
@@ -652,6 +653,33 @@ Except for `branch_end`, the `Placeholder` element does not have any associated 
 The `branch_end` element has [`FloorP`](#s:floor.params) and [`ReferenceP`](#s:ref.params)
 groups to hold the final floor position and reference parameters.
 For other purposes, for example, to mark reference points, [Marker](#s:marker) elements may be used.
+
+
+%---------------------------------------------------------------------------------------------------
+(s:plasma)=
+### Plasma Element
+
+A `Plasma` element is a region of gas or plasma, such as a plasma accelerating stage, a plasma
+ramp, or a passive plasma lens. The density, its longitudinal and transverse profiles, the gas and
+plasma species, and the wakefield model are given by the [`PlasmaP`](#s:plasma.params) group.
+
+Element parameter groups associated with this element kind are:
+- [**Floor-Tracking-Meta parameter groups**](#s:ftm.groups): [`FloorP`](#s:floor.params), [`MetaP`](#s:meta.params), 
+  [`ShiftedFloorP`](#s:shifted.floor.params), [`TrackingP`](#s:tracking.params).
+- [**Body parameter groups**](#s:body.groups): [`ApertureP`](#s:aperture.params), [`BodyShiftP`](#s:bodyshift.params).
+- Plasma parameters: [`PlasmaP`](#s:plasma.params).
+- [**Output parameter groups**](#s:output.groups): [`ParticleP`](#s:particle.params), [`ReferenceP`](#s:ref.params), [`TwissP`](#s:twiss.params).
+
+Example:
+```{code} yaml
+stage1:
+  kind: Plasma
+  length: 0.1
+  PlasmaP:
+    electron_density: 1.0e23
+    wakefield_model: BLOWOUT
+    dE_ref: 1.0e9
+```
 
 
 %---------------------------------------------------------------------------------------------------
