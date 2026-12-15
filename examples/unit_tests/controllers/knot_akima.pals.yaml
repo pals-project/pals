@@ -1,0 +1,47 @@
+# Control using knots with AKIMA interpolation (the default). The controller
+# variable is between the first two knots, where the slopes at the ends of the
+# knot range enter. Expansion gives Kn1L = 0.11354166666666668 for Qa1 and Qa2
+# and Kn1L = -0.1323076923076923 for Qb1.
+#
+# Adapted from the Control Using Knots section of the standard.
+PALS:
+  facility:
+    - ramp1:
+        kind: Controller
+        control_type: ABSOLUTE
+        variables:
+          - time: 0.5
+        interpolation: AKIMA
+        x_knot: [0.0, 1.0, 2.0, 4.0]
+        controls:
+          - parameter: Qa.*>MagneticMultipoleP.Kn1L
+            y_knot: [0.10, 0.15, 0.30, 0.32]
+          - parameter: Qb1>MagneticMultipoleP.Kn1L
+            y_knot: [-0.12, -0.17, -0.33, -0.35]
+    - main:
+        kind: BeamLine
+        line:
+          - begin:
+              kind: BeginningEle
+              ReferenceP:
+                species_ref: "electron"
+                E_tot_ref: 1.0e9
+          - Qa1:
+              kind: Quadrupole
+              MagneticMultipoleP:
+                Kn1L: 0.11
+          - Qa2:
+              kind: Quadrupole
+              MagneticMultipoleP:
+                Kn1L: 0.22
+          - Qb1:
+              kind: Quadrupole
+              MagneticMultipoleP:
+                Kn1L: 0.33
+          - fin:
+              kind: Marker
+    - lat1:
+        kind: Lattice
+        branches:
+          - main
+    - use: "lat1"
