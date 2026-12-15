@@ -64,7 +64,7 @@ to be outside of PALS and will be ignored by a PALS parser.
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
 
-This document describes version {{ pals_version }} of the PALS standard.
+This document describes version `0.1.0` of the PALS standard.
 
 The `version` is a string of the form `MAJOR.MINOR.PATCH`, for example `"1.4.2"`, following
 [Semantic Versioning](https://semver.org). `MAJOR`, `MINOR`, and `PATCH` are non-negative
@@ -90,32 +90,18 @@ Versions are ordered by comparing their parts as integers, `MAJOR` first, then `
 `PATCH`. For example, `1.10.0` is higher than `1.9.3`.
 
 A file may lack a `version`, or have `version: null` or `version: ""`, for example when it is
-written by hand. All three mean the version is missing. A [parser](#s:parser.intro) reading such
-a file treats it as written for the highest version the parser implements, and may warn that the
-version is missing.
+written by hand. All three mean the version is missing. A parser reading such a file treats it
+as written for the highest version the parser implements, and may warn that the version is
+missing.
 
 A program that writes a PALS file must write the `version`. If the content it writes has no
-version, as when it was read from a file with a missing version, or from files combined by
-`load` none of which states a version, the program writes the version it treated the content as.
-The written `version` must be at least the lowest version that defines everything the content
-uses. For example, a program that reads a file with version `1.2.0` and adds an element kind first
-defined in version `1.4.0` writes a `version` of at least `1.4.0`.
-
-A parser must reject a file whose `version` is not compatible with any version the parser
-implements, whether the file's version is older or newer. A parser given a file whose `version`
-is higher than the highest version the parser implements, but compatible with it, may warn,
-since the file may use additions the parser does not know. For example, a parser that implements
-only version `1.4.0` rejects files with versions `0.9.0` and `2.0.0`, accepts a file with version
-`1.2.0`, and may warn about a file with version `1.5.0`.
+version, as when it was read from a file with a missing version, the program writes the version
+it treated the content as.
 
 The `version_lowest` node records the lowest version of the files combined using
-[`load`](#s:load) when it differs from the combined `version`. It only records where the parts
-of the file came from. It is set by a parser when files are combined, but it may also appear in
-a file that a program wrote after such a combination, and is then counted when that file is
-itself loaded. If present, `version_lowest` must be lower than `version` and compatible with it,
-and `version` must also be present. A file that breaks these rules is invalid, and a parser
-reading it reports an error. Otherwise, a parser may ignore `version_lowest` except when
-combining files with `load`.
+[`load`](#s:load), when that differs from the combined `version`. It only records where the parts
+of the file came from, and a parser may ignore it except when combining files with `load`. If
+present, it must be lower than `version` and compatible with it.
 
 %---------------------------------------------------------------------------------------------------
 (s:facility)=
@@ -213,12 +199,6 @@ Other file endings indicate non-PALS data.
 
 An include statement can appear at any level of the information tree but must be within the `PALS` root node.
 Note: with YAML files, the overall indentation of the included file is ignored.
-
-Once all includes are resolved, it is an error for a node to contain the same key twice.
-YAML requires this within a single file, but a key can also appear twice when an included file
-supplies a key that the including node already has, so a parser checks for this after inserting
-the included contents. For example, the `PALS` node has at most one `version`, whether it is
-written in the file itself or supplied by an included file.
 
 A file path in an `include` is interpreted relative to the location of the file that contains the
 `include` node.
