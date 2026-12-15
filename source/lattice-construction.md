@@ -180,10 +180,12 @@ Controllers are ignored here.
 * Remove all `Placeholder` elements from the branches except the `branch_end` elements.
 This is done after the `post_expansion` list is processed so that a `Placeholder` can be used
 as the `placement.base_item` of a superposition in either list. When a `Placeholder` is removed,
-any element whose base element is the `Placeholder` is given the `base_item` and `from_point`
+any element whose base element is the `Placeholder` is given the base element and `from_point`
 of the [`PlacementP`](#s:placement.params) of the `Placeholder`, and its `offset` is increased
-by the `offset` of the `Placeholder`. Since a `Placeholder` has zero length,
-the {math}`s`-positions of the remaining elements do not change.
+by the `offset` of the `Placeholder`. If the `Placeholder` has the default base element, that is
+the element preceding it, that element is written explicitly as the new `base_item`, since the
+default would otherwise refer to the element preceding the element being rebased. Since a
+`Placeholder` has zero length, the {math}`s`-positions of the remaining elements do not change.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
