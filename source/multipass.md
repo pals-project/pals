@@ -146,7 +146,6 @@ For example:
       E_tot: 1.7e9    # Reference for converting qA's Kn1 to Bn1.
     line:
       - qA
-      - cavityA
 ```
 Here the shared `Bn1` of `qA` is computed from `Kn1` using a reference total energy of 1.7 GeV.
 Since `multipass_ref.species` is not set, the reference species is the one computed during
