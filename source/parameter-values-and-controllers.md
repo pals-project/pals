@@ -147,12 +147,13 @@ That is, the following is not valid:
 ```
 It is sometimes convenient when there are included PALS files, to define the same constant or variable
 in multiple files. Multiple definitions of the same constant or variable are allowed with the 
-restriction that the definitions agree. Two immediate definitions agree if their expressions are
-identical or give the same value. Two deferred definitions agree only if their expressions are
-identical. An immediate definition and a deferred definition never agree. For example, `a: 2` and
-`a: 1 + 1` agree, while `b: expr(c)` and `b: expr(d)` do not, even if `c` and `d` have the same
-value. A later definition that agrees with an earlier one does not change the value: the constant
-or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
+restriction that the definitions agree. Two definitions agree only if their expressions are
+identical, character for character. Giving the same value is not enough. For example, `a: 2` does
+not agree with `a: 1 + 1` or with `a: 2.0`, and `b: expr(c)` does not agree with `b: expr(d)`,
+even if `c` and `d` have the same value. An immediate definition and a deferred definition never
+agree, since only one of them is wrapped with `expr(...)`. Deciding whether two definitions agree
+therefore never requires evaluating them. A later definition that agrees with an earlier one
+does not change the value: the constant or variable keeps its first value. So two definitions of `v` as `random()` agree, since the
 expressions are identical, and `v` keeps the number drawn by the first.
 
 Circular definitions are not allowed (see [circular dependencies](#s:circular)). For example, if
