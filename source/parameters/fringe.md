@@ -1,11 +1,11 @@
 (s:fringe.params)=
 ## FringeP: Fringe Field Parameters
 
-The fields of an element are, unless otherwise described, hard edged: they start and stop
-abruptly at the element ends. A real field falls off over a finite distance, and the field in
-this fringe region affects the particle in a way that the hard edged field does not. A full
-description of a magnet is a body model plus a fringe model at each end. The `FringeP` group
-sets the fringe model. There are many fringe models in use, and `FringeP` gives a few standard
+A "hard edged" fringe have zero length. It starts and stops abruptly at the element ends. 
+A "soft edge" fringe has a more realistic field that falls off over a finite distance. A full
+description of a magnet is a body model plus a fringe model at each end. 
+The `FringeP` group sets the fringe model. 
+There are many fringe models in use among programs, and `FringeP` gives a few standard
 ones and allows programs to add their own.
 
 A fringe model applies to the fields in the [`MagneticMultipoleP`](#s:mag.mult.params),
@@ -15,7 +15,7 @@ A fringe model applies to the fields in the [`MagneticMultipoleP`](#s:mag.mult.p
 The components of this group and their defaults are:
 ```{code} yaml
 FringeP:
-  fringe_at: BOTH_ENDS     # [enum] Ends of the element that have a fringe.
+  fringe_at: NO_END        # [enum] Where fringe is applied. Default for Bends is BOTH_ENDS.
   model: HARD_EDGE         # [enum] Fringe model.
   entrance:                # Model parameters for the entrance end.
   exit:                    # Model parameters for the exit end.
