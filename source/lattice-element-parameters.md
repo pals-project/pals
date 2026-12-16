@@ -147,6 +147,8 @@ The groups that can have an `ErrorP` subgroup, and the parameters that can have 
 
 * - Group
   - Parameters
+* - [`BendP`](#s:bend.params)
+  - `e1`, `e2`, `e1_rect`, `e2_rect`, `edge1_int`, `edge2_int`, `h1`, and `h2`.
 * - [`BodyShiftP`](#s:bodyshift.params)
   - All parameters. Not allowed for `Fiducial` and `FloorShift` elements.
 * - [`ElectricMultipoleP`](#s:elec.mult.params)
@@ -154,7 +156,7 @@ The groups that can have an `ErrorP` subgroup, and the parameters that can have 
 * - [`MagneticMultipoleP`](#s:mag.mult.params)
   - All parameters except tapering parameters.
 * - [`RFP`](#s:rf.params)
-  - `gradient`, `phase`, and `voltage`.
+  - `frequency`, `gradient`, `harmonic_number`, `L_active`, `multipass_phase`, `phase`, and `voltage`.
 * - [`SolenoidP`](#s:solenoid.params)
   - All parameters.
 ```
@@ -163,7 +165,8 @@ have errors. Thus errors never affect the [`FloorP`](#s:floor.params) or [`Refer
 parameters, nor the `s_position`, of any element.
 This is why `BodyShiftP` errors are not allowed for `Fiducial` and `FloorShift` elements.
 For a bend, an error in the bending field is specified using the `Kn0` or `Bn0` error of
-`MagneticMultipoleP` since `BendP` does not have an `ErrorP` subgroup.
+`MagneticMultipoleP` since the `BendP` parameters that set the bend strength, such as `g_ref`,
+affect the reference orbit and cannot have errors.
 
 Rules for using errors:
 - The default value of an error is zero.
@@ -179,7 +182,9 @@ Rules for using errors:
   and `Bn1L` are related by the same equations that relate the parameters themselves. Only one of these
   errors should be set and the others are calculated from it. The error that is set does not have to
   correspond to the nominal parameter that is set. For example, `Kn1L` can be set along with an error
-  for `Bn1`.
+  for `Bn1`. Parameters that cannot have errors are treated as having zero error in these equations.
+  For example, since `angle_ref` cannot have an error, the error of `e1` in a bend is equal to the error
+  of `e1_rect`.
 - The rule that [setting](#s:set) one member of a group of interdependent parameters nullifies
   previous settings of the other members applies separately to nominal values and to errors.
   Setting a nominal value does not change any error, and setting an error does not change any nominal value.

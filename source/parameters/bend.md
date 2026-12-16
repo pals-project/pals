@@ -73,6 +73,21 @@ D) Bend geometry for `ref_geometry` set to `EXIT_COORDS`.
 2. Once the above parameters are computed, `e1_rect` can be computed from `e1` or vice versa
 as appropriate (see below). Similarly for `e2_rect` and `e2`.
 
+The parameters `e1`, `e2`, `e1_rect`, `e2_rect`, `edge1_int`, `edge2_int`, `h1`, and `h2` can have
+[errors](#s:error.params). These parameters describe the pole faces and do not affect the reference orbit.
+Since `angle_ref` cannot have an error, the error of `e1` is equal to the error of `e1_rect`, and only one of
+these two errors should be set. Similarly for `e2` and `e2_rect`. For example:
+```{code} yaml
+BendP:
+  g_ref: 0.1
+  e1: 0.05
+  ErrorP:
+    e1: 2.0e-4      # [radian] Entrance face angle error.
+```
+The other `BendP` parameters cannot have errors since they either affect the reference orbit or are not
+real-valued. An error in the bending field is specified using the `Kn0` or `Bn0` error of
+[`MagneticMultipoleP`](#s:mag.mult.params).
+
 ### `BendP` parameters
 
 **Note:** In the equations below, {math}`q` is the charge of the reference particle 
