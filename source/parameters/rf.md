@@ -50,8 +50,7 @@ where `phi0` is a phase determined by the setting of `zero_phase`.
 The reference energy at the downstream end of the RF element will be `E_tot_ref + dE_ref`
 where `E_tot_ref` is the upstream reference energy.
 
-The `frequency`, `gradient`, `harmonic_number`, `L_active`, `multipass_phase`, `phase`, and `voltage`
-parameters can have [errors](#s:error.params). These errors do not affect `dE_ref` or the reference time.
+[Errors](#s:error.params) do not affect `dE_ref` or the reference time.
 The errors of `frequency` and `harmonic_number` are related by `frequency = harmonic_number / t1_ref`
 with `t1_ref` being the nominal change in reference time. Only one of these two errors should be set.
 

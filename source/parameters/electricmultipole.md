@@ -57,5 +57,4 @@ may be curved. This is set by the `ref_geometry` parameter of the [`BendP`](#s:b
 parameter group. If `ref_geometry` is set to `ARC`, the `multipole_geometry` parameter of
 `BendP` will set how the multipoles are evaluated. See the `BendP` documentation for more details.
 
-All parameters in this group can have [errors](#s:error.params). As with the parameters themselves,
-the two strength errors of a given order must be of the same type.
+As with the parameters themselves, the two strength [errors](#s:error.params) of a given order must be of the same type.

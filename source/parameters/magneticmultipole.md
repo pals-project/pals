@@ -95,5 +95,4 @@ the tapering field plus any [error](#s:error.params). For example:
 Bs2 (actual) = Bs2 + Bs2_taper + ErrorP.Bs2
 ```
 
-All parameters in this group, except for the tapering parameters, can have [errors](#s:error.params).
-As with the parameters themselves, the two strength errors of a given order must be of the same type.
+Tapering parameters cannot have errors. As with the parameters themselves, the two strength [errors](#s:error.params) of a given order must be of the same type.

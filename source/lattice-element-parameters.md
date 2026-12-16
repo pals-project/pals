@@ -121,7 +121,7 @@ For an element to inherit all parameter groups from another element, just inheri
 (s:error.params)=
 ## ErrorP: Parameter Errors
 
-Some parameter groups may have an `ErrorP` subgroup which holds the errors of parameters in the group.
+A parameter group may have an `ErrorP` subgroup which holds the errors of parameters in the group.
 Errors are used to simulate the difference between a machine as designed and a machine as built.
 Example:
 ```{code} yaml
@@ -141,27 +141,13 @@ Kn1 (actual) = 0.375 + 2.1e-4
 For magnetic multipoles, any [tapering](#s:mag.mult.params) is also added. The actual value is not itself a
 lattice parameter.
 
-The groups that can have an `ErrorP` subgroup, and the parameters that can have an error, are:
-```{list-table} Parameters that can have errors
-:header-rows: 1
+Any parameter can have an error except:
+- Parameters that affect the reference orbit, the reference energy, or the length of an element.
+- Parameters that are not real-valued, since an error is added to the nominal value.
+  Parameters that are logical, enumerated, integer-valued, or a string cannot have errors.
+- Output parameters and [tapering](#s:mag.mult.params) parameters.
 
-* - Group
-  - Parameters
-* - [`BendP`](#s:bend.params)
-  - `e1`, `e2`, `e1_rect`, `e2_rect`, `edge1_int`, `edge2_int`, `h1`, and `h2`.
-* - [`BodyShiftP`](#s:bodyshift.params)
-  - All parameters. Not allowed for `Fiducial` and `FloorShift` elements.
-* - [`ElectricMultipoleP`](#s:elec.mult.params)
-  - All parameters.
-* - [`MagneticMultipoleP`](#s:mag.mult.params)
-  - All parameters except tapering parameters.
-* - [`RFP`](#s:rf.params)
-  - `frequency`, `gradient`, `harmonic_number`, `L_active`, `multipass_phase`, `phase`, and `voltage`.
-* - [`SolenoidP`](#s:solenoid.params)
-  - All parameters.
-```
-Parameters that affect the reference orbit, the reference energy, or the length of an element cannot
-have errors. Thus errors never affect the [`FloorP`](#s:floor.params) or [`ReferenceP`](#s:ref.params)
+Thus errors never affect the [`FloorP`](#s:floor.params) or [`ReferenceP`](#s:ref.params)
 parameters, nor the `s_position`, of any element.
 This is why `BodyShiftP` errors are not allowed for `Fiducial` and `FloorShift` elements.
 For a bend, an error in the bending field is specified using the `Kn0` or `Bn0` error of
@@ -170,8 +156,6 @@ affect the reference orbit and cannot have errors.
 
 Rules for using errors:
 - The default value of an error is zero.
-- Only real-valued parameters can have errors, since an error is added to the nominal value.
-  Parameters that are logical, enumerated, integer-valued, or a string cannot have errors.
 - An error has the same units as the associated parameter. That is, errors are absolute and not relative.
 - The name of a parameter without `ErrorP` always refers to the nominal value. For example, with the above
   element, `q1>MagneticMultipoleP.Kn1` is 0.375 and `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4.
