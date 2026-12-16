@@ -20,6 +20,7 @@ PALS:
   post_expansion:           # [list] Optional post-expansion setup. 
   reminders:                # [list] Optional reminder messages to be printed when file is read.
   version:                  # [string] Version of the PALS schema used in this file.
+  version_lowest:           # [string] Lowest version of the files combined by load. Set by load.
 ```
 The `adjustments` list is documented in section [](#s:adjust).
 The `girders` node is documented with the [`Girder` element](#s:girder) documentation.
@@ -30,7 +31,7 @@ printed (or otherwise communicated to the user) every time the file is read.
 Example:
 ```{code} yaml
 PALS:
-  version: null  # version schema: defined later
+  version: "0.1.0"
 
   notes:
     - "Extraction transfer line will be added to lattice in next iteration."
@@ -62,6 +63,48 @@ to be outside of PALS and will be ignored by a PALS parser.
 
 PALS file `authors` are optional, but recommended to enable data provenance and contacts.
 Per author, the `name` is required; the `orcid`, `affiliation` and `email` fields are optional.
+
+This document describes version `0.1.0` of the PALS standard.
+
+The `version` is a string of the form `MAJOR.MINOR.PATCH`, for example `"1.4.2"`, following
+[Semantic Versioning](https://semver.org). `MAJOR`, `MINOR`, and `PATCH` are non-negative
+integers written without leading zeros, so `1.01.0` is not a valid `version`. Changes to the
+standard increment them as follows:
+- `MAJOR`: A change after which files written for the old version may no longer be valid.
+- `MINOR`: An addition to the standard, such as a new element kind or parameter.
+- `PATCH`: A correction or clarification that does not change what is valid.
+
+While `MAJOR` is `0`, the standard is in initial development and, as in Semantic Versioning,
+a `MINOR` change may also make files written for the old version invalid, in which case a parser
+will not recognize the constructs involved. Two versions are *compatible* if their `MAJOR` parts
+are equal. For example, `1.2.0` and `1.4.1` are compatible, and `1.4.2` and `2.0.1` are not.
+It is an error if the `version` of a file is not compatible with any version that the parser
+implements. A compatible version later than any version the parser implements is accepted: the
+parser reads the file as long as it recognizes every construct in it
+(see [](#s:parser.intro)).
+
+All three parts must be present. A short form such as `1.0` or `1` is not a valid `version`.
+Besides lacking parts, a short form is read by YAML as a number, so that `1.10` becomes `1.1`.
+Quoting the value, as in the examples here, keeps it a string.
+The Semantic Versioning pre-release and build suffixes, as in `1.0.0-rc.1` or `1.0.0+abc`,
+are not part of a PALS `version`.
+
+Versions are ordered by comparing their parts as integers, `MAJOR` first, then `MINOR`, then
+`PATCH`. For example, `1.10.0` is higher than `1.9.3`.
+
+A file may lack a `version`, or have `version: null` or `version: ""`, for example when it is
+written by hand. All three mean the version is missing. A parser reading such a file treats it
+as written for the highest version the parser implements, and may warn that the version is
+missing.
+
+A program that writes a PALS file must write the `version`. If the content it writes has no
+version, as when it was read from a file with a missing version, the program writes the version
+it treated the content as.
+
+The `version_lowest` node records the lowest version of the files combined using
+[`load`](#s:load), when that differs from the combined `version`. It only records where the parts
+of the file came from, and a parser may ignore it except when combining files with `load`. If
+present, it must be lower than `version` and compatible with it.
 
 %---------------------------------------------------------------------------------------------------
 (s:facility)=
@@ -137,7 +180,7 @@ PALS:
 The information in an included file is inserted at the `include` point. In this example,
 the included file `version-and-globals.subpals.yaml` could look like, for example:
 ```{code} yaml
-version: null  # version schema: defined later
+version: "0.1.0"
 ```
 and the file `include-Q-params.subpals.yaml` could look like:
 ```{code} yaml
@@ -244,10 +287,17 @@ are to be combined with the contents of the loaded files. If not present, conten
 file are to be combined at the end. In the above example, the `SELF` line is not needed since it
 is last on the `load` list.
 - Contents from the joiner and loaded files are combined `PALS` subnode by `PALS` subnode. 
-- For the `version` subnode of `PALS`, if the version strings are not the same, the combined version
-will be a comma delimited list of the different versions with duplicates discarded. It is an
-error for the versions to be incompatible, that is, if the major versions are different.
-For example, version `1.4.2` is incompatible with `2.0.1`.
+- For the `version` and `version_lowest` subnodes of `PALS`, the combined `version` is the
+highest of the versions of the files and the combined `version_lowest` is the lowest, where any
+`version_lowest` of the files also counts toward the lowest. For example, combining files with
+versions `1.2.0`, `1.4.1`, and `1.3.5` gives `version: "1.4.1"` and `version_lowest: "1.2.0"`.
+If the lowest version equals the highest, `version_lowest` is not set. A file with a missing
+`version` takes no part in this: the combined values come from the files that state a version,
+and the contents of the file with the missing version are read as written for the combined
+`version`. If no file states a version, the combined file has a missing `version` and is read as
+described in section [](#s:palsroot). It is an error to combine files whose versions, including
+any `version_lowest`, are not all [compatible](#s:palsroot). For example, version `1.4.2` cannot
+be combined with `2.0.1`.
 - For other scalar `PALS` nodes (e.g., [`phase_space_coordinates`](#s:phase.space)) the values
 must be the same.
 - For list type subnodes, the combined list retains the order set by the `load` list and the order

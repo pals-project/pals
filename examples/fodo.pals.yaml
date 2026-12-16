@@ -10,7 +10,7 @@
 #   - repeats a line (fodo_cell) three times
 #
 PALS:
-  version: null # later, we will put the version of the PALS standard here
+  version: "0.1.0"
   facility:
     - drift1:
         kind: Drift
