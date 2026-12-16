@@ -55,7 +55,7 @@ not the file format or language used to write it down.
 In this sense, PALS is language agnostic.
 A lattice can be written in any format that can represent the data structures defined by the schema,
 such as YAML, JSON, or TOML.
-Which formats a given PALS parser actually reads and writes is up to that parser's implementation.
+Which formats a given PALS [parser](#s:parser.intro) actually reads and writes is up to that parser's implementation.
 
 For concreteness, this document uses YAML for all examples and code snippets.
 Readers new to YAML may find this [tutorial](https://learnxinyminutes.com/yaml/) helpful.
