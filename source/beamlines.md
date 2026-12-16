@@ -274,6 +274,8 @@ To adjust the longitudinal placement of an item,
 the `placement` component of an item can be used.
 When there is a `placement` component, figure {numref}`f:superposition` shows how the line item 
 is positioned with respect to a `"base"` line item. 
+Placement is done during [branch expansion](#s:branch.expand), and the resulting position of each
+element is recorded in its [`PlacementP`](#s:placement.params) parameter group.
 
 The components of `placement` are:
 ```{code} yaml
@@ -374,41 +376,124 @@ then the order of tracking will be `markerA` followed by `markerB`.
 (s:superposition)=
 ## Superposition
 
-The superposition construct is used to add elements to a beamline after the beamline has been defined.
-Superposition does not change the length of the beamline.
+The superposition construct is used to add elements to a branch. Superposition is done at the end of
+[branch expansion](#s:branch.expand) for `superimpose` nodes in the `facility` list, and during
+[post expansion](#s:facility) for `superimpose` nodes in the `post_expansion` list.
+A superimposed element is inserted into the branch at the position given
+by the element ordering rules of [branch expansion](#s:branch.expand), and its
+[`PlacementP`](#s:placement.params) parameter group is set from the `placement` of the
+`superimpose` node, with `base_item` set to the matched base element and with `offset` including
+any shift from wrapping (see the discussion of `wrap` below).
+Superposition does not change the placement of the elements already in the branch, except for `branch_end`.
+If the base element of an element already in the branch was the preceding element by default, and the
+superimposed element is inserted before it, its `PlacementP.base_item` is set explicitly to
+the element it was based on.
+Thus superposition does not change the {math}`s`-positions of the elements already in the branch,
+except for `branch_end`. Superposition also does not change the length of the branch
+unless the superimposed element extends past the downstream end of the branch (see the
+discussion of `wrap` below).
 
-A superposition specifies an element to place on the beamline and a [`placement`](#s:placement) construct
-to position the element within the beamline. Example:
+Since `PlacementP` groups are not changed when the length of an element is changed after
+superposition, a superimposed element keeps its position relative to its reference point on its
+base element (see [](#s:placement.params)).
+
+A superposition is defined using a `superimpose` node. The components of this node are:
 ```{code} yaml
-- this_line:
-    kind: BeamLine
-    line:
-      - ...
-      - markerA
-      - ...
+facility:
+  - superimpose:
+      place:            # [string] Element to superimpose
+      placement:        # [struct] Specify where to place the element
+      wrap: false       # [logical] Wrap superposition point?
+      place_after: true # [logical] Place after placement.base_item?
+```
+The superimpose node can only appear under a `facility` or a `post_expansion` node.
+Example:
+```{code} yaml
+facility:
+  - this_line:
+      kind: BeamLine
+      line:
+        - ...
+        - markerA
+        - ...
 
-- superimpose:
-    place: q10w
-    placement:
-      base_item: markerA
-      ...
+  - superimpose:
+      place: q10w
+      placement:
+        base_item: markerA
+        ...
 ```
 In this example, the superposition places an element named `q10w` with respect to the
 element `markerA`. This superposition will apply to any `markerA` elements that exist in
-any beamline. To restrict where the superposition is applied, use the appropriate 
+any branch. To restrict where the superposition is applied, use the appropriate 
 [qualified name](#s:qualified.names). For example:
 ```{code} yaml
-- superimpose:
-    place: q10w
-    placement:
-      base_item: this_line>>markerA
-      ...
+facility:
+  - this_line:
+      kind: BeamLine
+      line:
+        - ...
+        - markerA
+        - ...
+
+  - my_lat:
+      kind: Lattice
+      branches:
+        - first_branch: 
+            inherit: this_line
+
+  - superimpose:
+      place: q10w
+      placement:
+        base_item: first_branch>>markerA
+        ...
 ```
 With this example, superposition would be restricted to `markerA` elements that exist in
-the beamline `this_line`.
+the `first_branch` branch. Note that if the superposition is in the `facility` list,
+the qualified name may refer to a particular `BeamLine` (instead of a `Branch`).
+
+Since superposition is done after the branches are expanded, the `placement.base_item` is
+[matched](#s:name.matching) against the elements of the expanded branches, even for a `superimpose`
+node in the `facility` list. Thus, in the examples above, `markerA` matches the `markerA` line
+items in the expanded branches and not the definition of `markerA`.
+
+The `wrap` component of `superimpose` is used to position elements whose placement is past
+the downstream end of the branch being superimposed on. 
+If set to `false`, the default, the placement of an element past the downstream end of the branch
+results in the branch length being extended to accommodate the superimposed element. If `wrap` is
+set to `true`, the superposition point is shifted by minus the branch length to keep the
+superimposed element within the extent of the branch. For example, if the branch length is 100 meters,
+a superposition whose `placement.base_item` is a `Marker` at 97 meters and whose `placement.offset` is
+7 meters places the element at 4 meters equal to 97 + 7 - 100. Wrapping can be useful when dealing with
+storage rings. There are two restrictions when wrapping: First, it is an error if the superimposed
+element extends past either end of the branch. In the above example, if the center of the
+superimposed element is to be at the placement point, the length of the element cannot be greater
+than 8 meters (equal to 2 * 4 meters) otherwise it will extend past the beginning of the branch.
+The second restriction is that the shifting of the placement point is limited to minus the branch length. 
+For example, in the above example, a `placement.offset` of 107 meters is not allowed since a
+superposition point of 104 meters (equal to 97 + 107 - 100) is outside the bounds of the branch.
+In all cases, it is an error if an element to be superimposed extends past the upstream end of the branch.
+
+If the `placement.base_item` and the element to be superimposed have the same upstream and
+downstream positions, the order in which the two elements are in the `Branch` list is determined
+by the setting of `place_after`. If `true`, the superimposed element is placed just after the
+`placement.base_item` element. If `false`, the superimposed element is placed just before the
+`placement.base_item` element. If the superimposed element has the same upstream and downstream
+positions as other elements but not as the `placement.base_item` element, its order relative to
+those elements in the `Branch` list is arbitrary.
+Note: the [`branch_end`](#s:branch.expand) element will always be adjusted after a superposition to be at
+the end of the `Branch` so it is not possible to end up with any elements after the `branch_end` element.
+Similarly, the `BeginningEle` element is always the first element of the `Branch`, so a superimposed
+element is never placed before it, even if `placement.base_item` is the `BeginningEle` element
+and `place_after` is `false`.
+
+If, and only if, the `placement.base_item` element of a superposition is a [multipass](#c:multipass)
+element, the resulting superimposed elements are marked as multipass. See [](#c:multipass) for how
+these elements form physical element sets and are assigned a `multipass_index`.
 
 Superposition can be used to position elements to physically overlap other elements.
 A common use case is to superimpose a `Marker` element in the middle of another element.
+
 Note: superposition shares the feature of describing elements that overlap physically, 
 together with the [`UnionEle`](#s:unionele) type element and the use of the
 [`placement`](#s:placement) construct in a BeamLine.
