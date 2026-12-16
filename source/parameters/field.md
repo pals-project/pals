@@ -48,7 +48,8 @@ is_on: true             # [logical] Turns this field source on or off.
 
   The `representation` component selects how a given source is represented. The possible settings are:
   ```{code} yaml
-  GRID              # Field tabulated on a grid of points.
+  GRID                  # Field tabulated on a grid of points.
+  GENERALIZED_GRADIENT  # Multipole coefficients as functions of the longitudinal position.
   ```
 
   ```{note}
@@ -366,6 +367,128 @@ be exchanged unambiguously:
 
 The openPMD extension describes field data on a grid only, so `GRID` is the only setting of
 `representation` that has an openPMD equivalent at present.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.gengrad)=
+### GENERALIZED_GRADIENT representation
+
+With `representation` set to `GENERALIZED_GRADIENT`, the field is given by the multipole
+coefficients of the element as functions of the longitudinal position {math}`z`, together with as
+many of their {math}`z` derivatives as are needed to reconstruct the field away from the
+reference curve. This representation, up to the order at which the expansion is truncated,
+satisfies Maxwell's equations. 
+Unlike a field tabulated on a grid, the data is one
+dimensional and so is small enough to be kept in the PALS file itself.
+
+The generalized gradient (GG) representation is appropriate only for static magnetic fields in a
+region free of current and of magnetized material. The `frequency` and `harmonic` components of a
+`GENERALIZED_GRADIENT` source must therefore be zero or not set.
+
+The field is given by the generalized gradient expansion described in the
+[Generalized Gradient Expansion](#s:gengrad) chapter, which defines the functions that are tabulated
+and gives the field in terms of them.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.gengrad.components)=
+#### Generalized Gradient Components
+
+The components of a `GENERALIZED_GRADIENT` source, in addition to the
+[components common to all field sources](#s:field.common), are:
+```{code} yaml
+z0: 0                 # [m] Position of the first table point from the field origin.
+dz: null              # [m] Spacing of the table points.
+z: null               # [m] Table positions. Alternative to z0 and dz.
+terms: null           # [list] The generalized gradients. Must be set.
+```
+The generalized gradients and their derivatives are tabulated at equally spaced longitudinal
+positions starting at `z0` and spaced by `dz`, all measured from the origin of the field source. The
+number of table points is the number of entries in the `derivatives` lists described below, which
+must be the same for all of the `terms`. Alternatively, the `z` component gives the positions
+explicitly as a list in increasing order, one for each table point, in which case `z0` and `dz` are
+not used. The field of the source is zero outside the tabulated range.
+
+Each entry of the `terms` list is one generalized gradient:
+```{code} yaml
+terms:
+  - order: null         # [int] Multipole order N. Not used with LONGITUDINAL.
+    component: null     # [enum] NORMAL, SKEW, or LONGITUDINAL. Must be set.
+    derivatives:        # [list] The function and its derivatives at each table point.
+      - [ ... ]         # Values at the first table point.
+      - [ ... ]         # Values at the second table point.
+```
+The `component` setting selects which function the entry tabulates:
+```{code} yaml
+NORMAL          # The normal generalized gradient b_N.
+SKEW            # The skew generalized gradient a_N.
+LONGITUDINAL    # The longitudinal field b_s on the axis.
+```
+The functions are defined by Eq. [](#gengradfunc). A function that has no entry is zero.
+The `order` component gives the multipole order {math}`N` and is required for the `NORMAL` and
+`SKEW` settings. It is not used with `LONGITUDINAL`.
+
+The `derivatives` component is a list with one entry per table point. Each entry is itself a list of
+the values of the function and its derivatives at that point, for example
+{math}`b_N^{(0)}, b_N^{(1)}, \ldots, b_N^{(M)}`. The index {math}`M` of the highest derivative is thus
+one less than the length of the list. {math}`M` must be the same at all of the table points of a given
+`terms` entry but may differ from one `terms` entry to another. The derivatives are given rather than
+computed from the tabulated values of the function since numerical differentiation of a table
+amplifies the noise of the data, and the higher derivatives are what set the accuracy of the field
+away from the axis.
+
+The field is linear in the generalized gradients, so the field of the source is the sum of the
+fields of its entries. The derivatives that a given entry contributes are, with
+{math}`k = 0, 1, 2, \ldots`:
+- For a `NORMAL` or `SKEW` entry, the derivatives of index {math}`2k` in {math}`B_x` and
+  {math}`B_y`, and of index {math}`2k+1` in {math}`B_z`.
+- For a `LONGITUDINAL` entry, the derivatives of index {math}`2k` in {math}`B_z`, and, for
+  {math}`k \ge 1`, of index {math}`2k-1` in {math}`B_x` and {math}`B_y`.
+
+The field of an entry includes every {math}`k` whose derivatives are supplied, that is
+{math}`k = 0` through {math}`k_{max}`, with
+{math}`k_{max} = \lfloor (M - 1)/2 \rfloor` for a `NORMAL` or `SKEW` entry and
+{math}`k_{max} = \lfloor M/2 \rfloor` for a `LONGITUDINAL` entry. All of the field
+components of an entry are truncated at the same {math}`k`. The field of the entry is then
+curl free, and its divergence involves only derivatives of higher index than those used for the
+field. A field built from more terms in one field component than in another is not curl free.
+Different entries may be truncated at different {math}`k`. A `NORMAL` or `SKEW` entry needs at least
+the first derivative, so {math}`M` must be at least 1 for such an entry.
+
+For a straight axis, the sums over {math}`n` and {math}`j` in Eq. [](#gengradfield) have a finite
+number of terms once {math}`k` is truncated. For a curved axis the sums do not terminate, and the
+number of terms to evaluate is an algorithmic choice. These additional terms are of higher order in
+{math}`\text{g\_ref} \, x` and {math}`\text{g\_ref} \, y` and do not need any additional data.
+
+Since the `derivatives` lists can be long, it is often convenient to keep them in a separate file
+using an [`include`](#s:includefiles). An included file is inserted verbatim at the point of the
+`include`, so in the example below the files `q01w-b1.subpals.yaml` and `q01w-b3.subpals.yaml` each
+hold a `derivatives:` key and its list.
+
+Example of a quadrupole whose field is given through {math}`k = 1`, so that the included files have
+four values, {math}`M = 3`, at each table point. With 81 table points, the table extends from -0.4 m
+to 0.4 m. The {math}`N = 3` entry is needed to represent the end fields:
+```{code} yaml
+q01w:
+  kind: Quadrupole
+  length: 0.6
+  MagneticMultipoleP:
+    Kn1: 0.37
+  FieldP:
+    fields:
+      - field:
+          representation: GENERALIZED_GRADIENT
+          anchor: CENTER
+          master_parameter: MagneticMultipoleP.Kn1
+          master_value: 0.37
+          z0: -0.4
+          dz: 0.01
+          terms:
+            - order: 1
+              component: NORMAL
+              include: "q01w-b1.subpals.yaml"
+            - order: 3
+              component: NORMAL
+              include: "q01w-b3.subpals.yaml"
+```
 
 %---------------------------------------------------------------------------------------------------
 (s:field.sharing)=

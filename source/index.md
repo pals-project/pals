@@ -103,6 +103,7 @@ multipass.md
 :caption: Physics
 
 bend-multipoles.md
+generalized-gradients.md
 dispersion.md
 ```
 
