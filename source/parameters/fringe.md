@@ -15,7 +15,7 @@ A fringe model applies to the fields in the [`MagneticMultipoleP`](#s:mag.mult.p
 The components of this group and their defaults are:
 ```{code} yaml
 FringeP:
-  fringe_at: NO_END        # [enum] Where fringe is applied. Default for Bends is BOTH_ENDS.
+  fringe_at: BOTH_ENDS     # [enum] Where fringe is applied.
   model: HARD_EDGE         # [enum] Fringe model.
   entrance:                # Model parameters for the entrance end.
   exit:                    # Model parameters for the exit end.
@@ -42,10 +42,10 @@ FringeP:
   The `fringe_at` parameter sets which ends of the element have a fringe.
   Possible settings are:
   ```{code} yaml
-  BOTH_ENDS       # Fringe at both ends. Default for a Bend.
+  BOTH_ENDS       # Default. Fringe at both ends.
   ENTRANCE_END    # Fringe at the entrance end only.
   EXIT_END        # Fringe at the exit end only.
-  NO_END          # No fringe at either end. Default for all other elements.
+  NO_END          # No fringe at either end.
   ```
   An end without a fringe is treated as if `model` were `NONE` at that end.
   `fringe_at` is useful, for example, when a magnet is described by more than one element and
