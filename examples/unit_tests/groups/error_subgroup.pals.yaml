@@ -1,8 +1,9 @@
 # Errors in the `ErrorP` subgroup of a parameter group. The actual value of a
-# parameter is the nominal value plus the error, so Kn1 of Qa1 is nominally
-# 0.375 and actually 0.3752. B1 has pole face errors. The sets under
-# `post_expansion` give both copies of Qa2 their own random field error and
-# misalignment. The nominal values do not change.
+# parameter is nominal * (1 + relative error) + absolute error, so Kn1 of Qa1
+# is nominally 0.375 and actually 0.375 * 1.001 + 2.0e-4. B1 has pole face
+# errors. The sets under `post_expansion` give both copies of Qa2 their own
+# random relative field error and misalignment. The nominal values do not
+# change.
 #
 # From the ErrorP section of the standard.
 PALS:
@@ -19,6 +20,7 @@ PALS:
           Kn1: 0.375
           ErrorP:
             Kn1: 2.0e-4
+            Kn1_rel: 1.0e-3
         BodyShiftP:
           x_offset: 0.01
           ErrorP:
@@ -52,8 +54,8 @@ PALS:
     - use: "lat1"
   post_expansion:
     - set:
-        parameter: Qa2>MagneticMultipoleP.ErrorP.Kn1
-        value: 1e-3 * random_gauss() * SELF>MagneticMultipoleP.Kn1
+        parameter: Qa2>MagneticMultipoleP.ErrorP.Kn1_rel
+        value: 1e-3 * random_gauss()
     - set:
         parameter: Qa2>BodyShiftP.ErrorP.x_offset
         value: 1e-4 * random_gauss()

@@ -90,9 +90,9 @@ Parameter       Associated Tapering Parameter
 ```
 Additionally, there are four length integrated tapering parameters corresponding to the four
 length integrated field parameters. The actual (total) field is the sum of the field plus
-the tapering field plus any [error](#s:error.params). For example:
+the tapering field, scaled by any relative [error](#s:error.params), plus any absolute error. For example:
 ```{code} yaml
-Bs2 (actual) = Bs2 + Bs2_taper + ErrorP.Bs2
+Bs2 (actual) = (Bs2 + Bs2_taper) * (1 + ErrorP.Bs2_rel) + ErrorP.Bs2
 ```
 
 Tapering parameters cannot have errors. As with the parameters themselves, the two strength [errors](#s:error.params) of a given order must be of the same type.

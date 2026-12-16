@@ -131,15 +131,22 @@ Example:
     MagneticMultipoleP:
       Kn1: 0.375          # Nominal value.
       ErrorP:
-        Kn1: 2.1e-4       # Error.
+        Kn1: 2.1e-4       # Absolute error.
+        Kn1_rel: 1.0e-3   # Relative error.
 ```
-The value of the parameter in the group is called the **nominal** value. The **actual** value, which is
-the value to be used in simulations, is the sum of the nominal value and the error. In the above example:
+The value of the parameter in the group is called the **nominal** value. A parameter can have
+an **absolute** error, which has the same name as the parameter, and a **relative** error, whose name is
+the parameter name with the suffix `_rel`. The **actual** value, which is the value to be used in
+simulations, is
 ```{code} yaml
-Kn1 (actual) = 0.375 + 2.1e-4
+actual value = nominal value * (1 + relative error) + absolute error
 ```
-For magnetic multipoles, any [tapering](#s:mag.mult.params) is also added. The actual value is not itself a
-lattice parameter.
+In the above example:
+```{code} yaml
+Kn1 (actual) = 0.375 * (1 + 1.0e-3) + 2.1e-4
+```
+For magnetic multipoles, any [tapering](#s:mag.mult.params) is added to the nominal value before the relative
+error is applied. The actual value is not itself a lattice parameter.
 
 Any parameter can have an error except:
 - Parameters that affect the reference orbit, the reference energy, or the length of an element.
@@ -156,19 +163,27 @@ affect the reference orbit and cannot have errors.
 
 Rules for using errors:
 - The default value of an error is zero.
-- An error has the same units as the associated parameter. That is, errors are absolute and not relative.
+- An absolute error has the same units as the associated parameter. A relative error is unitless.
+  A relative error has no effect if the nominal value is zero.
+- A relative error follows the nominal value. If the nominal value is later changed, by a `set` or
+  a controller, the error changes in proportion. An absolute error does not change, even if the
+  expression it was set with uses the nominal value.
 - The name of a parameter without `ErrorP` always refers to the nominal value. For example, with the above
-  element, `q1>MagneticMultipoleP.Kn1` is 0.375 and `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4.
+  element, `q1>MagneticMultipoleP.Kn1` is 0.375, `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4, and
+  `q1>MagneticMultipoleP.ErrorP.Kn1_rel` is 1.0e-3.
 - Setting an error is not a setting of the associated parameter. For example, if an error for `Kn0` is set
   in a `Bend` element and `Kn0` itself is not set, the nominal value of `Kn0` is still determined by
   the [`Kn0_from_g_ref`](#s:bend.params) parameter.
-- Interdependent parameters have interdependent errors. For example, the errors for `Kn1`, `Kn1L`, `Bn1`,
-  and `Bn1L` are related by the same equations that relate the parameters themselves. Only one of these
-  errors should be set and the others are calculated from it. The error that is set does not have to
-  correspond to the nominal parameter that is set. For example, `Kn1L` can be set along with an error
-  for `Bn1`. Parameters that cannot have errors are treated as having zero error in these equations.
-  For example, since `angle_ref` cannot have an error, the error of `e1` in a bend is equal to the error
-  of `e1_rect`.
+- Interdependent parameters have interdependent errors. The actual values are related by the same
+  equations that relate the nominal values. For example, the errors for `Kn1`, `Kn1L`, `Bn1`,
+  and `Bn1L` are related by the same equations that relate the parameters themselves. For each such group
+  of parameters, only one absolute error and one relative error should be set and the others are calculated
+  from them. Since `Kn1`, `Kn1L`, `Bn1`, and `Bn1L` are proportional to one another, their relative errors
+  are equal. The error that is set does not have to correspond to the nominal parameter that is set.
+  For example, `Kn1L` can be set along with an absolute error for `Bn1` and a relative error for `Kn1`.
+  Parameters that cannot have errors are treated as having zero error in these equations.
+  For example, since `angle_ref` cannot have an error, the actual values of `e1` and `e1_rect`
+  in a bend differ by the same amount as the nominal values.
 - The rule that [setting](#s:set) one member of a group of interdependent parameters nullifies
   previous settings of the other members applies separately to nominal values and to errors.
   Setting a nominal value does not change any error, and setting an error does not change any nominal value.
@@ -178,8 +193,9 @@ Rules for using errors:
 The elements of a [multipass](#c:multipass) physical element set represent the same physical element and
 therefore share errors. Setting an error in one element of the set sets it in all of them.
 For field strengths, what is shared is the error in the physical field, such as the error for `Bn1`.
-Errors for normalized strengths, such as `Kn1`, are computed from the shared field error and the reference
-momentum of each element, so they will differ from pass to pass when the reference energy differs.
+Absolute errors for normalized strengths, such as `Kn1`, are computed from the shared field error and the
+reference momentum of each element, so they will differ from pass to pass when the reference energy differs.
+Relative errors for field and normalized strengths are equal, so they are the same for all passes.
 If a `set` matches more than one element of a physical element set, the last error set is the one used.
 
 Errors can be varied using [`set`](#s:set) commands and [controllers](#s:controller) in the same way as
@@ -191,12 +207,11 @@ PALS:
 
   post_expansion:
     - set:
-        parameter: Quadrupole::Qa.*>MagneticMultipoleP.ErrorP.Kn1
-        value: 1e-3 * random_gauss() * SELF>MagneticMultipoleP.Kn1
+        parameter: Quadrupole::Qa.*>MagneticMultipoleP.ErrorP.Kn1_rel
+        value: 1e-3 * random_gauss()
     - set:
         parameter: Quadrupole::Qa.*>BodyShiftP.ErrorP.x_offset
         value: 1e-4 * random_gauss()
 ```
-Here all quadrupoles whose name begins with `Qa` are given a random `Kn1` error, with an RMS of 0.1% of the
-nominal value, and a random horizontal misalignment with an RMS of 100 microns. Since the `set` commands
+Here all quadrupoles whose name begins with `Qa` are given a random relative `Kn1` error, with an RMS of 0.1%, and a random horizontal misalignment with an RMS of 100 microns. Since the `set` commands
 are in the [`post_expansion`](#s:facility) node, each quadrupole in the expanded lattice gets its own errors.

@@ -52,11 +52,12 @@ where `E_tot_ref` is the upstream reference energy.
 
 [Errors](#s:error.params) do not affect `dE_ref` or the reference time.
 The errors of `frequency` and `harmonic_number` are related by `frequency = harmonic_number / t1_ref`
-with `t1_ref` being the nominal change in reference time. Only one of these two errors should be set.
+with `t1_ref` being the nominal change in reference time. Errors should be set for only one of these two
+parameters.
 
 The actual values of `voltage`, `gradient`, and `L_active` satisfy `voltage = gradient * L_active`.
-Only one of the `voltage` and `gradient` errors should be set. The actual value of the parameter whose
-error is set, or, if neither error is set, of the parameter whose nominal value is set, is the
-nominal value plus the error. The actual value of the other is calculated from the actual values
+Errors should be set for only one of `voltage` and `gradient`. The actual value of the parameter that has
+errors set, or, if neither has errors set, of the parameter whose nominal value is set, is computed
+from its nominal value and errors. The actual value of the other is calculated from the actual values
 of the other two parameters. For example, if `gradient` is set and only `L_active` has an error,
 the actual voltage is `gradient * (L_active + ErrorP.L_active)`.

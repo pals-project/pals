@@ -35,7 +35,7 @@ BodyShiftP:
     x_offset: 1.3e-4  # [m] Misalignment.
     z_rot: -2.0e-4    # [rad] Misalignment.
 ```
-Each error is added to the corresponding offset or rotation parameter before the shift transformation
+Each error is applied to the corresponding offset or rotation parameter before the shift transformation
 is calculated. `Fiducial` and `FloorShift` elements cannot have `BodyShiftP` errors since, for these
 elements, `BodyShiftP` affects the reference orbit.
 
