@@ -104,6 +104,7 @@ multipass.md
 
 bend-multipoles.md
 dispersion.md
+fringe-maps.md
 ```
 
 ```{toctree}
