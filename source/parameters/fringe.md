@@ -42,10 +42,10 @@ FringeP:
   The `fringe_at` parameter sets which ends of the element have a fringe.
   Possible settings are:
   ```{code} yaml
-  BOTH_ENDS       # Default. Fringe at both ends.
+  BOTH_ENDS       # Fringe at both ends. Default for a Bend.
   ENTRANCE_END    # Fringe at the entrance end only.
   EXIT_END        # Fringe at the exit end only.
-  NO_END          # No fringe at either end.
+  NO_END          # No fringe at either end. Default for all other elements.
   ```
   An end without a fringe is treated as if `model` were `NONE` at that end.
   `fringe_at` is useful, for example, when a magnet is described by more than one element and
@@ -64,7 +64,10 @@ FringeP:
 
   With `HARD_EDGE`, the fringe kick at an end is the kick in the limit that the longitudinal
   extent of the fringe goes to zero. This kick depends only on the fields of the element, so no
-  further parameters are needed. How accurately the kick is computed is left to the program.
+  further parameters are needed. For an element other than a `Bend`, the kick from the magnetic
+  multipole fields is given by the [hard edge multipole map](#s:hard.edge.mult.fringe) below.
+  For a `Bend`, and for the other fields of any element, how accurately the kick is computed is
+  left to the program.
 
   With `NONE`, there is no fringe effect. The resulting field does not satisfy Maxwell's
   equations at the element ends, but this is how many programs model elements and so
@@ -84,6 +87,50 @@ For comparison with Bmad, the Bmad `fringe_type` settings that have a `FringeP` 
 | `linear_edge` | Bend | `LINEAR` |
 | `full` | Bend | `HARD_EDGE` |
 | `hard_edge_only` | Other | `HARD_EDGE` |
+
+(s:hard.edge.mult.fringe)=
+### Hard edge multipole map
+
+For an element other than a `Bend`, the `HARD_EDGE` model computes the fringe kick of the
+[`MagneticMultipoleP`](#s:mag.mult.params) fields with the map Bmad uses for its magnetic
+multipole hard edge fringe. The map is from Forest {footcite:p}`Forest:BeamDynamics`
+(Eqs. 13.29 and 13.31). It is given in `KINETIC_AND_MOMENTUM`
+[phase space coordinates](#s:phase.space) in body coordinates.
+
+For order {math}`N`, let {math}`C_N` be the coefficient of {math}`(x + i y)^N` in the normalized
+field {math}`(q/P_0) (B_y + i B_x)` of the [`MagneticMultipoleP`](#s:mag.mult.params) group:
+```{math}
+  C_N = \frac{q}{q_0} \, \frac{\text{KnN} + i \, \text{KsN}}{N!} \, e^{-i (N + 1) \, \text{tiltN}}
+```
+where {math}`q` is the charge of the particle and {math}`q_0` the charge of the reference particle.
+The dipole order {math}`N = 0` is not included; only orders {math}`N \ge 1` have a fringe kick
+with this map. With
+```{math}
+  a_N = \mp \frac{C_N}{4 \, (N + 2) \, (1 + p_z)}, \qquad
+  c_N = \frac{N + 3}{N + 1}
+```
+where the upper sign is for the entrance end and the lower sign for the exit end of a particle
+traveling in the {math}`+s` direction, define
+```{math}
+\begin{aligned}
+  f^x &= \sum_{N \ge 1} \text{Re} \left[ a_N \, (x + i y)^{N+1} \, (x - i \, c_N \, y) \right] \\
+  f^y &= \sum_{N \ge 1} \text{Re} \left[ a_N \, (x + i y)^{N+1} \, (y + i \, c_N \, x) \right]
+\end{aligned}
+```
+These are evaluated at the coordinates {math}`(x, y)` before the map. The map is
+```{math}
+\begin{aligned}
+  x_f &= x - f^x, \qquad y_f = y - f^y \\
+  p_{x,f} &= \frac{\left( 1 - \partial_y f^y \right) p_x + \partial_x f^y \, p_y}{D}, \qquad
+  p_{y,f} = \frac{\partial_y f^x \, p_x + \left( 1 - \partial_x f^x \right) p_y}{D} \\
+  z_f &= z + \frac{p_{x,f} \, f^x + p_{y,f} \, f^y}{1 + p_z}
+\end{aligned}
+```
+with
+```{math}
+  D = \left( 1 - \partial_x f^x \right) \left( 1 - \partial_y f^y \right) - \partial_y f^x \, \partial_x f^y
+```
+and {math}`p_z` unchanged. The subscript {math}`f` marks the coordinates after the map.
 
 ### LINEAR fringe model
 
