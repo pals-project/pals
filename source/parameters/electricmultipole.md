@@ -54,5 +54,5 @@ However, the multipole components of different order do not have to be of the sa
 
 With a `Bend` element, the reference line about which the multipoles are referenced to
 may be curved. This is set by the `ref_geometry` parameter of the [`BendP`](#s:bend.params)
-parameter group. If `ref_geometry` is set to `ARC`, the `multipole_geometry` parameter of
+parameter group. If `ref_geometry` is set to `ARC`, the `field_geometry` parameter of
 `BendP` will set how the multipoles are evaluated. See the `BendP` documentation for more details.

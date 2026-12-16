@@ -1,0 +1,404 @@
+%---------------------------------------------------------------------------------------------------
+(s:field.params)=
+## FieldP: Electromagnetic Field Parameters
+
+The `FieldP` parameter group describes the electromagnetic field of a lattice element in cases
+where the longitudinally uniform, hard edge fields of the
+[`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
+[`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params) parameter groups are not sufficient.
+Typical cases are a magnet whose measured three dimensional field has been tabulated on a grid,
+and an element where the variation of the field along the longitudinal direction must be
+represented.
+
+`FieldP` has a single component, `fields`, whose value is a list of **field sources**:
+```{code} yaml
+FieldP:
+  fields:
+    - field:
+        ...             # Components of the first field source.
+    - field:
+        ...             # Components of the second field source.
+```
+A list is used since an element may have more than one field source and since a given
+[parameter group may only appear once](#s:param.groups) in an element.
+Examples where multiple sources are needed are an RF cavity represented by several modes and a
+magnet represented by a measured field along with a separately powered correction coil.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.common)=
+### Components Common to all Field Sources
+
+Independent of the setting of `representation`, every `field` in the `fields` list has the
+following components:
+```{code} yaml
+representation: null    # [enum] How the field is represented. Must be set.
+anchor: CENTER          # [enum] Element point the field is positioned with respect to.
+r_origin: [0, 0, 0]     # [m] Vector from the anchor point to the field origin.
+BodyShiftP: null        # [struct] Orientation of the field source.
+field_scale: 1          # [-] Scale factor applied to the field.
+master_parameter: null  # [string] Element parameter that scales the field.
+master_value: null      # [real] Value of `master_parameter` the field corresponds to.
+frequency: null         # [Hz] Frequency of an oscillating field.
+harmonic: null          # [int] Harmonic of the RF frequency.
+phase: 0                # [rad] Phase offset of an oscillating field.
+is_on: true             # [logical] Turns this field source on or off.
+```
+%
+- **representation**
+
+  The `representation` component selects how a given source is represented. The possible settings are:
+  ```{code} yaml
+  GRID              # Field tabulated on a grid of points.
+  ```
+
+  ```{note}
+  Additional settings of `representation` are expected to be added to the standard.
+  ```
+%
+- **anchor**
+
+  The `anchor` component selects the point of the element that the field source is positioned
+with respect to. Possible settings are:
+  ```{code} yaml
+  ENTRANCE          # Origin of the entrance coordinate frame.
+  CENTER            # Default. Center of the element on the reference curve.
+  EXIT              # Origin of the exit coordinate frame.
+  ```
+The entrance and exit coordinate frames are discussed in the
+[Element Entrance and Exit Coordinates](#s:ent.exi) section. All three points lie on the
+{math}`x = y = 0` curve of the element body coordinates.
+%
+- **r_origin**
+
+  The `r_origin` component is the vector from the `anchor` point to the origin of the field
+source, expressed in [element body coordinates](#s:coords).
+Like all position vectors in PALS, `r_origin` is Cartesian. This is true even when the field
+itself is expressed in a non-Cartesian geometry.
+%
+- **BodyShiftP**
+
+  A field source may be given a [`BodyShiftP`](#s:bodyshift.params) parameter group to orient the
+source with respect to its nominal position. The components have the same meaning as when
+`BodyShiftP` is applied to an element except that the shift is measured with respect to the
+origin of the field source, that is with respect to the point located by `anchor` and `r_origin`,
+and not with respect to the center of the element.
+
+  A `BodyShiftP` group applied to the element as a whole moves the element body and hence moves
+all of the element's field sources along with it. A `BodyShiftP` group applied to a field source
+moves that source alone and can be used to represent, for example, a coil that is misaligned
+within its yoke.
+%
+- **field_scale**
+
+  The `field_scale` component is a dimensionless factor that multiplies the field of the source.
+%
+- **master_parameter**, **master_value**
+
+  The `master_parameter` component names the element parameter that sets the strength of the field
+source. The `master_value` component gives the value of that parameter which corresponds to the
+field as tabulated or as given by the expansion coefficients. The field of the source is scaled by
+the ratio of the two:
+  ```{math}
+  :label: fieldmaster
+  \text{field} = \text{field\_scale} \cdot
+    \frac{\text{value of master\_parameter}}{\text{master\_value}} \cdot \text{tabulated field}
+  ```
+With `master_parameter` set, a simulation program that changes the value of the named parameter
+will scale the field of the source accordingly. This makes it possible to vary the strength of a
+magnet that is represented by a measured field without modifying the field data.
+
+  If `master_parameter` is set, `master_value` must be set as well and must be nonzero.
+If `master_parameter` is not set, the field of the source is `field_scale` times the tabulated
+field and is independent of the element's other parameters.
+
+  Setting `master_parameter` scales the field of the source and nothing else. It does not change
+what the element's other parameter groups contribute. See the
+[Field Superposition](#s:field.superposition) section.
+%
+- **frequency**, **harmonic**
+
+  The frequency at which the field of the source oscillates may be set using either `frequency` or
+`harmonic` but not both. The `frequency` component gives the frequency directly. The `harmonic`
+component gives the frequency in terms of the [`RFP`](#s:rf.params) `frequency` of the element:
+  ```{code} yaml
+  frequency = harmonic * RFP.frequency
+  ```
+The field is static if neither `frequency` nor `harmonic` is set, which is the default, or if the
+one that is set is zero. The field of a static source must be real.
+
+  A nonzero `harmonic` requires the element to have an `RFP` parameter group with the RF
+frequency set. It is an error if this is not the case. There is no such requirement when
+`frequency` is used, so `frequency` can be used with an element that does not have an `RFP` group,
+such as an [`ACKicker`](#s:ackicker), or for a cavity mode whose frequency is not a harmonic of the
+RF frequency.
+%
+- **phase**
+
+  The `phase` component is the phase offset of an oscillating field. With {math}`f` being the
+frequency of the source, the field at time {math}`t` is
+  ```{math}
+  :label: fieldosc
+  {\bf F}({\bf r}, t) = \text{Re} \left[ \widehat{\bf F}({\bf r}) \,
+    e^{i (2 \pi \, f \, t \, + \, \text{phase} \, + \, \phi_{RF})} \right]
+  ```
+where {math}`\widehat{\bf F}` is the complex field of the source and {math}`\phi_{RF}` is the value
+at {math}`t = 0` of the RF phase `phase_RF` of the element as defined in the [`RFP`](#s:rf.params)
+section. If the element does not have an `RFP` group, {math}`\phi_{RF}` is zero. The `phase`
+component of the field source is thus an offset added to the phase of the element as a whole, so
+that the relative phase of several sources of one cavity is preserved when the cavity phase is
+changed.
+%
+- **is_on**
+
+  The `is_on` component turns the individual field source on or off. When off, the source
+contributes no field. This is independent of the element's own
+[`is_on`](#s:non.params) parameter, which turns off all of the fields of the element.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.geometry)=
+### Field Source Coordinates
+
+The field of a source is expressed in {math}`(x, y, z)` coordinates whose origin is the point located
+by `anchor` and `r_origin`. In a [`Bend`](#s:bend), the geometry of the coordinates is the same as for
+multipoles and is set by the `field_geometry` component of [`BendP`](#s:bend.params). In all other
+elements, the longitudinal axis is a straight line in the direction of the {math}`z` axis of the
+element body coordinates. If the source has a `BodyShiftP` group, the coordinates are then shifted
+accordingly.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.superposition)=
+### Field Superposition
+
+The total field of an element at a given point and time is the sum of:
+
+1. The fields of all entries in the `FieldP` `fields` list whose `is_on` is `true`, and
+2. The fields given by the element's other parameter groups, that is by
+   [`MagneticMultipoleP`](#s:mag.mult.params), [`ElectricMultipoleP`](#s:elec.mult.params),
+   [`SolenoidP`](#s:solenoid.params), and [`RFP`](#s:rf.params).
+
+A field source always adds to the fields that the element's other parameter groups give. In
+particular, a parameter named by the `master_parameter` component of a field source scales that
+source as in Eq. [](#fieldmaster) and otherwise contributes exactly as it would if the source
+were not present.
+
+If the element's `is_on` parameter is `false`, all of the fields of the element are zero
+irrespective of the settings of the individual field sources.
+
+Elements may overlap longitudinally, either through a [`UnionEle`](#s:unionele) element or
+through the [`placement`](#s:placement) or [`superposition`](#s:superposition) constructs.
+Where elements overlap, the total field is the sum of the fields of the overlapping elements.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.grid)=
+### GRID: Field Tabulated on a Grid
+
+With `representation` set to `GRID`, the field is given by its values at the points of a
+regularly spaced grid. The recommended way to supply the data is to reference an external
+[openPMD](https://github.com/openPMD/openPMD-standard) file:
+```{code} yaml
+FieldP:
+  fields:
+    - field:
+        representation: GRID
+        file: "q01w-field.h5"           # [string] File holding the field data.
+        path: "/ExternalFieldMesh/01/"  # [string] Path to the field group within the file.
+```
+The `file` component names a file holding an external field mesh group as defined by the
+openPMD [BeamPhysics extension](#s:field.openpmd). The `path` component gives the path of the
+group within that file. As with [included files](#s:includefiles), a relative `file` path is
+interpreted relative to the location of the file that contains the `file` component.
+
+Field data is kept in a separate file, and not in the PALS file itself, since the data for a
+single magnet is commonly many megabytes in size. Keeping the data external also means that a
+field shared by many elements is stored once.
+
+Alternatively, and primarily for small grids such as those used in examples and in test suites,
+the data may be given inline:
+```{code} yaml
+    - field:
+        representation: GRID
+        grid_geometry: RECTANGULAR      # [enum] Geometry of the grid.
+        grid_size: [3, 3, 11]           # [int] Number of points along each axis.
+        grid_lower_bound: [1, 1, 1]     # [int] Index of the first point along each axis.
+        grid_spacing: [0.01, 0.01, 0.05]  # [m] Spacing between grid points.
+        axis_labels: [x, y, z]          # [list] Names of the grid axes.
+        magnetic_field: ...             # [list] [T] Field at the grid points.
+        electric_field: ...             # [list] [V/m] Field at the grid points.
+```
+%
+- **grid_geometry**
+
+  Possible settings are:
+  ```{code} yaml
+  RECTANGULAR       # Default. Field given as a function of (x, y, z).
+  CYLINDRICAL       # Field given as a function of (r, theta, z).
+  ```
+With `CYLINDRICAL`, the components of `grid_spacing` have units of `[m]`, `[rad]`, and `[m]`.
+A `grid_size` of one in the `theta` direction signifies a field that is independent of `theta`.
+%
+- **axis_labels**
+
+  The `axis_labels` component gives the names of the grid axes ordered from the outermost to the
+innermost index of the `magnetic_field` and `electric_field` data. The default is `[x, y, z]` for
+`RECTANGULAR` geometry and `[r, theta, z]` for `CYLINDRICAL` geometry.
+%
+- **magnetic_field**, **electric_field**
+
+  These components give the field at the grid points. The data is nested lists, with the
+outermost list running over the first axis of `axis_labels` and the innermost entry being the
+three field components at a point. The components are
+{math}`(B_x, B_y, B_z)` or {math}`(B_r, B_\theta, B_z)` for `magnetic_field`, and
+{math}`(E_x, E_y, E_z)` or {math}`(E_r, E_\theta, E_z)` for `electric_field`, according to the
+setting of `grid_geometry`. A component that is not present is zero everywhere.
+Where the field is oscillating, each field component is a two element list `[re, im]` giving the
+real and imaginary parts of the complex field of Eq. [](#fieldosc).
+
+The field components of a grid are expressed in the coordinate system of the grid itself, that is
+in {math}`(x, y, z)` for `RECTANGULAR` geometry and in {math}`(r, \theta, z)` for `CYLINDRICAL`
+geometry. The position and the longitudinal axis of that coordinate system are as described in the
+[Field Source Coordinates](#s:field.geometry) section.
+
+Interpolation of the field is a program specific choice and a setting for it belongs in
+[`TrackingP`](#s:tracking.params).
+
+%---------------------------------------------------------------------------------------------------
+(s:field.openpmd)=
+### Correspondence with the openPMD BeamPhysics Extension
+
+External field meshes are also described by the
+[BeamPhysics extension](https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_BeamPhysics.md)
+of the openPMD standard. A PALS `GRID` field source and an openPMD external field mesh group
+describe the same thing and the components correspond as follows:
+
+```{list-table} Correspondence between PALS and openPMD field mesh components
+:width: 100%
+:header-rows: 1
+
+* - PALS
+  - openPMD
+  - Notes
+* - `anchor`
+  - `eleAnchorPt`
+  - `ENTRANCE`, `CENTER`, `EXIT` correspond to `beginning`, `center`, `end`.
+* - `r_origin`
+  - `gridOriginOffset`
+  - Cartesian in both standards.
+* - `field_geometry` of `BendP`
+  - `gridCurvatureRadius`
+  - Not equivalent. See point 2 below.
+* - `field_scale`
+  - `fieldScale`
+  - Dimensionless in both standards.
+* - `frequency`
+  - `harmonic`, `fundamentalFrequency`
+  - `frequency` is the product of the two openPMD attributes. See point 3 below.
+* - `harmonic`
+  - `harmonic`
+  - Zero signifies a static field in both standards.
+* - `phase`
+  - `RFphase`
+  - Different units and sign convention. See point 3 below.
+* - `grid_geometry`
+  - `gridGeometry`
+  - `RECTANGULAR` and `CYLINDRICAL` correspond to `rectangular` and `cylindrical`.
+* - `grid_size`
+  - `gridSize`
+  - Direct correspondence.
+* - `grid_lower_bound`
+  - `gridLowerBound`
+  - Direct correspondence.
+* - `grid_spacing`
+  - `gridSpacing`
+  - Direct correspondence.
+* - `axis_labels`
+  - `axisLabels`
+  - openPMD orders the labels according to the data order of the file.
+* - `magnetic_field`
+  - `magneticField`
+  - Complex valued in both standards.
+* - `electric_field`
+  - `electricField`
+  - Complex valued in both standards.
+* - `master_parameter`, `master_value`
+  - None
+  - No openPMD equivalent.
+```
+
+The openPMD extension leaves several points open that PALS must settle in order for field data to
+be exchanged unambiguously:
+
+1. **Units.** The openPMD extension does not give units for the field values, the grid spacing, or
+   the frequency. PALS uses the units of the [Units](#s:units) section throughout, that is Tesla,
+   Volts/m, meters, and Hz. Field data in an openPMD file is expected to carry the `unitSI` and
+   `unitDimension` attributes of the core openPMD standard, and these must be consistent with the
+   PALS units.
+
+2. **The coordinate system of the field vectors.** The openPMD extension does not state whether
+   the field components of a mesh are expressed in a curvilinear or in a Cartesian frame. In PALS
+   the components are expressed in the coordinate system of the grid, which is described in the
+   [Field Source Coordinates](#s:field.geometry) section. The openPMD `gridCurvatureRadius`
+   attribute covers the case of a grid curved in the {math}`(x, z)` plane only. A grid in a `Bend`
+   whose longitudinal axis follows the reference arc corresponds to a `gridCurvatureRadius` equal to
+   the [`radius_ref`](#s:bend.params) of the bend, and a grid whose longitudinal axis is straight
+   corresponds to a `gridCurvatureRadius` of zero.
+
+3. **Phase and frequency.** The openPMD extension does not state how the oscillation frequency is
+   related to the `harmonic` and `fundamentalFrequency` attributes. PALS takes it to be the product
+   of the two. In a PALS field source, this product is the value of `frequency`. Alternatively,
+   the PALS `harmonic` is equal to the openPMD `harmonic` if `fundamentalFrequency` is equal to the
+   `RFP` `frequency` of the element.
+
+   The two standards use different conventions for the phase of an oscillating field. openPMD
+   takes the physical field to be the real part of
+   {math}`\widehat{\bf F} \, e^{-2 \pi i (f t + \text{RFphase})}` with `RFphase` in units of
+   {math}`2\pi`, while PALS uses Eq. [](#fieldosc) with `phase` in radians. The same physical
+   field is therefore obtained by taking the complex conjugate of the field data and setting
+   ```{code} yaml
+   phase = 2*pi*RFphase - phi_RF
+   ```
+   where `phi_RF` is the {math}`\phi_{RF}` of Eq. [](#fieldosc). Writing data in the other direction
+   reverses both steps. Note that a field read from an openPMD file without conjugating the data
+   will have the wrong sign of its imaginary part, and hence the wrong sign of time dependence,
+   while remaining correct at the phase where the field is purely real.
+
+4. **Point samples.** The openPMD extension does not state whether the tabulated values are field
+   values at the grid points or averages over a cell. In PALS they are the values at the points.
+
+The openPMD extension describes field data on a grid only, so `GRID` is the only setting of
+`representation` that has an openPMD equivalent at present.
+
+%---------------------------------------------------------------------------------------------------
+(s:field.sharing)=
+### Sharing a Field Description
+
+A field description is commonly shared by many elements. For example, all magnets of a given type
+in a storage ring are typically represented by the same measured field. Since `FieldP` is a
+parameter group, it can be [named and inherited](#s:inherit.params) like any other:
+```{code} yaml
+- q_field:
+    kind: FieldP
+    fields:
+      - field:
+          representation: GRID
+          file: "cesr-quad-field.h5"
+          path: "/ExternalFieldMesh/"
+          master_parameter: MagneticMultipoleP.Kn1
+          master_value: 1.0
+
+- q01w:
+    kind: Quadrupole
+    length: 0.6
+    MagneticMultipoleP:
+      Kn1: 0.37
+    FieldP:
+      inherit: q_field
+
+- q02w:
+    kind: Quadrupole
+    length: 0.6
+    MagneticMultipoleP:
+      Kn1: -0.41
+    FieldP:
+      inherit: q_field
+```
+Here both quadrupoles use the same field data, scaled by their own `Kn1`.

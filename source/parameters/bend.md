@@ -15,6 +15,8 @@ BendP:
   e2_rect: null            # [radian] Exit end pole face rotation with respect to a rectangular geometry
   edge1_int: 0             # [m] Entrance end fringe field integral
   edge2_int: 0             # [m] Exit end fringe field integral
+  field_geometry: FOLLOWS_REF_GEOMETRY 
+                           # [enum] Sets the geometry of the fields.
   g_ref: null              # [1/m] Reference bend strength = 1/radius_ref
   h1: 0                    # [1/m] Entrance end pole face curvature
   h2: 0                    # [1/m] Exit end pole face curvature
@@ -22,8 +24,6 @@ BendP:
   L_chord: null            # [m] Chord length. 
   L_sagitta:               # [m] Output parameter. Sagitta length.
   L_rectangle: null        # [m] Rectangular length. 
-  multipole_geometry: FOLLOWS_REF_GEOMETRY 
-                           # [enum] Sets how multipoles are calculated.
   ref_geometry: ARC        # [enum] Reference bend geometry.
   radius_ref: null         # [m] Reference bend radius.
   tilt_ref: 0              # [radian] Reference tilt
@@ -158,6 +158,30 @@ the `e1` and `e2` documentation.
   C_1 = \frac{1}{2 \cdot \text{edge\_int}}
   ```
 %
+- **field_geometry**
+
+  The `field_geometry` parameter sets the geometry used to calculate the fields of the bend. It
+applies to the multipoles of the [`MagneticMultipoleP`](#s:mag.mult.params) and
+[`ElectricMultipoleP`](#s:elec.mult.params) groups and to the field sources of the
+[`FieldP`](#s:field.params) group.
+Possible values of `field_geometry` are:
+  ```{code} yaml
+  FOLLOWS_REF_GEOMETRY  # Default. Use geometry equivalent to the setting of `ref_geometry`.
+  VERTICALLY_PURE       # Vertically pure multipoles with arc geometry
+  HORIZONTALLY_PURE     # Horizontally pure multipoles with arc geometry
+  CHORD                 # Z-axis is the chord connecting the entrance origin point to the exit origin point.
+  ENTRANCE_COORDS       # Rectangular coordinates commensurate with the entrance coordinates.
+  EXIT_COORDS           # Rectangular coordinates commensurate with the exit coordinates.
+  ```
+See the [Exact Multipole Fields in a Bend](#s:bend.multipoles) section for documentation on horizontally
+and vertically pure multipoles. The `FOLLOWS_REF_GEOMETRY` choice means the field geometry
+mirrors the setting of `ref_geometry`. Since `field_geometry` has no `ARC` setting, if 
+`ref_geometry` is set to `ARC`, a setting of `field_geometry` to `FOLLOWS_REF_GEOMETRY` is
+equivalent to `VERTICALLY_PURE`.
+
+  The distinction between `VERTICALLY_PURE` and `HORIZONTALLY_PURE` only concerns multipoles. For the
+field sources of `FieldP`, both settings simply mean arc geometry.
+%
 - **g_ref**
 
   `g_ref` = `1/radius_ref` is the reference "bend strength" which determines the curvature
@@ -206,24 +230,6 @@ The setting of `Kn0_from_g_ref` is irrelevant if either `Kn0` or `Bn0` is set.
   The `L_sagitta` parameter is the sagitta length (The sagitta is the distance
 from the midpoint of the reference arc curve to the midpoint of the chord). 
 `L_sagitta` can be negative and will have the same sign as `g_ref`. 
-%
-- **multipole_geometry**
-
-  The `multipole_geometry` parameter sets the geometry used to calculate multipoles.
-Possible values of `multipole_geometry` are:
-  ```{code} yaml
-  FOLLOWS_REF_GEOMETRY  # Default. Use geometry equivalent to the setting of `ref_geometry`.
-  VERTICALLY_PURE       # Vertically pure multipoles with arc geometry
-  HORIZONTALLY_PURE     # Horizontally pure multipoles with arc geometry
-  CHORD                 # Z-axis is the chord connecting the entrance origin point to the exit origin point.
-  ENTRANCE_COORDS       # Rectangular coordinates commensurate with the entrance coordinates.
-  EXIT_COORDS           # Rectangular coordinates commensurate with the exit coordinates.
-  ```
-See the [Exact Multipole Fields in a Bend](#s:bend.multipoles) section for documentation on horizontally
-and vertically pure multipoles. The `FOLLOWS_REF_GEOMETRY` choice means the multipole geometry
-mirrors the setting of `ref_geometry`. Since `multipole_geometry` has no `ARC` setting, if 
-`ref_geometry` is set to `ARC`, a setting of `multipole_geometry` to `FOLLOWS_REF_GEOMETRY` is
-equivalent to `VERTICALLY_PURE`.
 %
 - **ref_geometry**
 

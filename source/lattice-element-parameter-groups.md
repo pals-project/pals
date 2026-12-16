@@ -30,6 +30,9 @@ See the [Element Parameters](#s:ele.params) section for documentation on element
 ```{include} parameters/electricmultipole.md
 ```
 
+```{include} parameters/field.md
+```
+
 ```{include} parameters/floor.md
 ```
 
