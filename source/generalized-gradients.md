@@ -1,10 +1,11 @@
 (s:gengrad)=
 # Generalized Gradient Expansion
 
-This chapter gives the field of a static magnetic field source whose
-[`representation`](#s:field.params) is `GENERALIZED_GRADIENT`. The data layout of such a source is
-described in the [GENERALIZED_GRADIENT representation](#s:field.gengrad) section of the `FieldP`
-documentation. The expansion holds in a region free of current and of magnetized material.
+A static magnetic field in a region free of current and of magnetized material can be written as an
+expansion about a longitudinal axis whose coefficients are functions of the longitudinal position
+{math}`z`. These functions are the generalized gradients. This chapter defines them and gives the
+field in terms of them. In a lattice, they are tabulated in a [`FieldP`](#s:field.gengrad) field
+source with `representation` set to `GENERALIZED_GRADIENT`.
 
 The formalism is that of Van der Schueren et al. {footcite:p}`VanderSchueren:Field` with the
 restriction that the curvature of the longitudinal axis, which is {math}`h` in the paper and is
