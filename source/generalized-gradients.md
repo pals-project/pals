@@ -43,6 +43,17 @@ the axis is an arc. This is true whether `field_geometry` is `VERTICALLY_PURE` o
 respect to {math}`z`, the units of {math}`a_N^{(i)}` and {math}`b_N^{(i)}` are `[T/m^(N+i)]` and the
 units of {math}`b_s^{(i)}` are `[T/m^i]`.
 
+```{note}
+The generalized gradients here are not the same as the generalized gradients of the expansion in
+cylindrical coordinates formulated by Venturini and Dragt {footcite:p}`Venturini:magmaps`. There,
+each function has a single azimuthal symmetry. Here, the functions are derivatives with respect
+to {math}`x` on the axis, and a field with a given azimuthal symmetry generally needs more than one
+function where it varies with {math}`z`. For example, with a straight axis, a quadrupole field with
+perfect quadrupole symmetry has {math}`b_3 = -b_1''/2`, and an axisymmetric solenoid field has
+{math}`a_1 = -b_s'/2`. Generalized gradients computed for the cylindrical expansion must therefore
+be converted before they are used in a `GENERALIZED_GRADIENT` field source.
+```
+
 The field components, along the local {math}`x`, {math}`y`, and {math}`z` axes at the observation
 point, are
 ```{math}
