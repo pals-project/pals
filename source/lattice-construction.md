@@ -145,7 +145,16 @@ and this process is repeated until there are no new branches to be created.
 
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
-has been set), floor positions, and s-positions.
+has been set), floor positions, and s-positions. Elements of [multipass](#c:multipass)
+physical element sets are an exception: their field and normalized strength conversions are done
+in the next step.
+
+* After the reference parameters of all branches have been calculated, for the elements of
+each multipass physical element set, check that the multipass reference is not ambiguous,
+convert the normalized strengths set before this step (in element definitions or by
+`Controllers`) to the shared fields using the multipass reference, and then calculate the normalized strengths of each element from the
+shared fields using the element's own reference. This is done after all branches are calculated
+since a multipass reference may depend upon the reference of an element in another branch.
 
 * Match each `Girder` to the elements it supports. The `GirderP.elements` of a `Girder` is
 [matched](#s:name.matching) against the elements of the expanded lattice and the other `Girder`
@@ -153,9 +162,13 @@ elements under the `girders` node.
 
 * Using the `post_expansion` list, node-by-node from the list beginning, 
 evaluate any expressions and execute any `set` commands. Controllers are ignored here.
+As in the multipass step above, a normalized strength set in an element of a multipass physical
+element set is converted to the shared field using the multipass reference.
 
 * Apply `ABSOLUTE` `Controllers` from both lists. 
 `RELATIVE` `Controllers` are not involved in lattice expansion.
+As in the multipass step above, a normalized strength that a controller sets in an element of a
+multipass physical element set is converted to the shared field using the multipass reference.
 
 * Recalculate floor and reference parameters as needed.
 
