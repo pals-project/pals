@@ -48,7 +48,8 @@ html_title = ""
 
 # Route the theme search box to Read the Docs' server-side search.
 # See _static/rtd-search-override.js for details.
-html_js_files = ['rtd-search-override.js']
+# sidebar-toggle-fix.js makes the header's sidebar toggle button work (see the file).
+html_js_files = ['rtd-search-override.js', 'sidebar-toggle-fix.js']
 
 # Backdrops for the logo gallery on the Logos page (see _static/logos.css).
 # Site-wide style tweaks (see _static/custom.css).
