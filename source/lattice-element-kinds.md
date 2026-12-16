@@ -798,6 +798,9 @@ Element parameter groups associated with this element kind are:
 
 Additionally, the `UnionEle` element has an `elements` subnode. This is a list of contained elements.
 The order of the list is not important but may give a hint as to how elements are aligned longitudinally.
+Each entry of the list names elements by [name matching](#s:name.matching), including matching to
+a [`MetaP`](#s:meta.params) string component, and the elements it matches are contained in the
+`UnionEle`. A [range or intersection](#s:element.sets) may not be used.
 
 For each element contained in the `UnionEle`, the nominal position of the contained element is
 such that the center of the contained element is at the center of the `UnionEle` with the
