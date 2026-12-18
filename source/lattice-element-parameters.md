@@ -280,11 +280,8 @@ Rules for RMS values:
 - Each element of the expanded lattice gets its own random errors. The exception is the elements of a
   multipass physical element set which share RMS values and random errors. For field strengths, as with
   errors, what is shared is the random error in the physical field.
-- Random misalignments that are common to elements on the same support structure are simulated using the
-  `BodyShiftP` RMS values of a [`Girder`](#s:girder). A random shift of the girder is applied to all the
-  elements it supports in addition to the elements' own random misalignments.
 
-RMS values are generally set for a class of elements rather than individually. This is done using
+RMS values can beset for a class of elements rather than individually by using
 [`set`](#s:set) commands and [name matching](#c:names). Example:
 ```{code} yaml
 - sets:
