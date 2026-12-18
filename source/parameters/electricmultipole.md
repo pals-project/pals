@@ -18,7 +18,7 @@ are needed to specify a multipole.
 However, it is sometimes convenient to use all three. 
 For example, {math}`E_n` and {math}`E_s` with {math}`N=0` can be used to describe 
 an element with independent horizontal and vertical steerings while {math}`T` can be used
-to represent a rotation of the multipole.
+to represent rotational errors.
 
 The components of `ElectricMultipoleP` for specifying a multipolar field of order `N` are:
 ```{code} yaml
@@ -56,5 +56,3 @@ With a `Bend` element, the reference line about which the multipoles are referen
 may be curved. This is set by the `ref_geometry` parameter of the [`BendP`](#s:bend.params)
 parameter group. If `ref_geometry` is set to `ARC`, the `multipole_geometry` parameter of
 `BendP` will set how the multipoles are evaluated. See the `BendP` documentation for more details.
-
-As with the parameters themselves, the two strength [errors](#s:error.params) of a given order must be of the same type.

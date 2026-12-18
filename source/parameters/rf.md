@@ -50,14 +50,6 @@ where `phi0` is a phase determined by the setting of `zero_phase`.
 The reference energy at the downstream end of the RF element will be `E_tot_ref + dE_ref`
 where `E_tot_ref` is the upstream reference energy.
 
-[Errors](#s:error.params) do not affect `dE_ref` or the reference time.
-The errors of `frequency` and `harmonic_number` are related by `frequency = harmonic_number / t1_ref`
-with `t1_ref` being the nominal change in reference time. Errors should be set for only one of these two
-parameters.
-
-The actual values of `voltage`, `gradient`, and `L_active` satisfy `voltage = gradient * L_active`.
-Errors should be set for only one of `voltage` and `gradient`. The actual value of the parameter that has
-errors set, or, if neither has errors set, of the parameter whose nominal value is set, is computed
-from its nominal value and errors. The actual value of the other is calculated from the actual values
-of the other two parameters. For example, if `gradient` is set and only `L_active` has an error,
-the actual voltage is `gradient * (L_active + ErrorP.L_active)`.
+It is not permitted to set an [Error](#s:error.params) for `dE_ref`.
+Errors should be set for only one of `frequency` and `harmonic_number`.
+Similarly, errors should only be set for one of `voltage`, and `gradient`.

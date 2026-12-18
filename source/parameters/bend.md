@@ -83,8 +83,6 @@ BendP:
   ErrorP:
     e1: 2.0e-4      # [radian] Entrance face angle absolute error.
 ```
-An error in the bending field is specified using the `Kn0` or `Bn0` error of
-[`MagneticMultipoleP`](#s:mag.mult.params).
 
 ### `BendP` parameters
 
