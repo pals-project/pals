@@ -50,6 +50,6 @@ where `phi0` is a phase determined by the setting of `zero_phase`.
 The reference energy at the downstream end of the RF element will be `E_tot_ref + dE_ref`
 where `E_tot_ref` is the upstream reference energy.
 
-It is not permitted to set an [Error](#s:error.params) for `dE_ref`.
+It is not permitted to set an [error](#s:error.params) for `dE_ref`.
 Errors should be set for only one of `frequency` and `harmonic_number`.
 Similarly, errors should only be set for one of `voltage`, and `gradient`.

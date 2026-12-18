@@ -18,8 +18,8 @@ The three parameters, {math}`T`, {math}`B_n` and {math}`B_s` are not independent
 are needed to specify a multipole. 
 However, it is sometimes convenient to use all three. 
 For example, {math}`B_n` and {math}`B_s` with {math}`N=0` can be used to describe 
-an element with independent horizontal and vertical steerings while {math}`T` can be used
-to represent a rotation of the multipole.
+an element with independent horizontal and vertical steerings while {math}`T` can be used,
+for example, to represent rotation errors.
 
 The components of `MagneticMultipoleP` for specifying a multipolar field of order `N` are:
 ```{code} yaml
