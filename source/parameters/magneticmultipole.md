@@ -18,8 +18,8 @@ The three parameters, {math}`T`, {math}`B_n` and {math}`B_s` are not independent
 are needed to specify a multipole. 
 However, it is sometimes convenient to use all three. 
 For example, {math}`B_n` and {math}`B_s` with {math}`N=0` can be used to describe 
-an element with independent horizontal and vertical steerings while {math}`T` can be used
-to represent rotational errors.
+an element with independent horizontal and vertical steerings while {math}`T` can be used,
+for example, to represent rotation errors.
 
 The components of `MagneticMultipoleP` for specifying a multipolar field of order `N` are:
 ```{code} yaml
@@ -90,7 +90,9 @@ Parameter       Associated Tapering Parameter
 ```
 Additionally, there are four length integrated tapering parameters corresponding to the four
 length integrated field parameters. The actual (total) field is the sum of the field plus
-the tapering field. For example:
+the tapering field, scaled by any relative [error](#s:error.params), plus any absolute error. For example:
 ```{code} yaml
-Bs2 (actual) = Bs2 + Bs2_taper
+Bs2 (actual) = (Bs2 + Bs2_taper) * (1 + ErrorP.Bs2_rel) + ErrorP.Bs2
 ```
+
+Tapering parameters cannot have errors. As with the parameters themselves, the two strength [errors](#s:error.params) of a given order must be of the same type.

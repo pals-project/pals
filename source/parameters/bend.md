@@ -73,6 +73,17 @@ D) Bend geometry for `ref_geometry` set to `EXIT_COORDS`.
 2. Once the above parameters are computed, `e1_rect` can be computed from `e1` or vice versa
 as appropriate (see below). Similarly for `e2_rect` and `e2`.
 
+Pole face parameters such as `e1` can have [errors](#s:error.params) since they do not affect the reference orbit.
+Since `angle_ref` cannot have an error, the actual values of `e1` and `e1_rect` differ by the same amount as
+the nominal values, and errors should be set for only one of the two. Similarly for `e2` and `e2_rect`. For example:
+```{code} yaml
+BendP:
+  g_ref: 0.1
+  e1: 0.05
+  ErrorP:
+    e1: 2.0e-4      # [radian] Entrance face angle absolute error.
+```
+
 ### `BendP` parameters
 
 **Note:** In the equations below, {math}`q` is the charge of the reference particle 
