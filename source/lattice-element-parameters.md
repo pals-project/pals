@@ -121,24 +121,47 @@ For an element to inherit all parameter groups from another element, just inheri
 (s:error.params)=
 ## ErrorP: Parameter Errors
 
-A parameter group may have an `ErrorP` subgroup which holds the errors of parameters in the group
-and the RMS values of [random errors](#s:rms.errors).
+A parameter group may have an `ErrorP` subgroup which holds errors for the parameters in the group.
 Errors are used to simulate the difference between a machine as designed and a machine as built.
-Example:
+`ErrorP` can hold two kinds of errors:
+- **Errors** with definite values. These are added to the parameter's value to give the value
+  used in simulations.
+- **RMS errors** which give the RMS of random errors. These do not change any parameter's value. They describe
+  the distribution from which a simulation program draws random errors. See [](#s:rms.errors).
+
+Each kind of error can be absolute or relative. Example:
 ```{code} yaml
 - q1:
     kind: Quadrupole
     length: 0.5
     MagneticMultipoleP:
-      Kn1: 0.375          # Nominal value.
+      Kn1: 0.375            # Nominal value.
       ErrorP:
-        Kn1: 2.1e-4       # Absolute error.
-        Kn1_rel: 1.0e-3   # Relative error.
+        Kn1: 2.1e-4         # Absolute error.
+        Kn1_rel: 1.0e-3     # Relative error.
+        Kn1_rms: 1.0e-4     # RMS of the random absolute error.
+        Kn1_rel_rms: 5.0e-4 # RMS of the random relative error.
+        sig_cut: 3          # Random errors are cut off at 3 sigma.
 ```
-The value of the parameter in the group is called the **nominal** value. A parameter can have
-an **absolute** error, which has the same name as the parameter, and a **relative** error, whose name is
-the parameter name with the suffix `_rel`. The **actual** value, which is the value to be used in
-simulations, is
+The name of an error is the parameter name with a suffix:
+```{list-table}
+:header-rows: 1
+
+* - Name
+  - Meaning
+* - `<param>`
+  - Absolute error. Same units as the parameter.
+* - `<param>_rel`
+  - Relative error. Unitless.
+* - `<param>_rms`
+  - RMS of the random absolute error. Same units as the parameter.
+* - `<param>_rel_rms`
+  - RMS of the random relative error. Unitless.
+```
+The optional `sig_cut` sets where the distribution of random errors is cut off.
+
+The value of the parameter in the group is called the **nominal** value. The **actual** value, which is
+the value to be used in simulations, is
 ```{code} yaml
 actual value = nominal value * (1 + relative error) + absolute error
 ```
@@ -146,6 +169,7 @@ In the above example:
 ```{code} yaml
 Kn1 (actual) = 0.375 * (1 + 1.0e-3) + 2.1e-4
 ```
+A simulation program that draws random errors adds them to the relative and absolute errors.
 For magnetic multipoles, any [tapering](#s:mag.mult.params) is added to the nominal value before the relative
 error is applied. The actual value is not itself a lattice parameter.
 
@@ -164,8 +188,7 @@ affect the reference orbit and cannot have errors.
 
 Rules for using errors:
 - The default value of an error is zero.
-- An absolute error has the same units as the associated parameter. A relative error is unitless.
-  A relative error has no effect if the nominal value is zero.
+- A relative error has no effect if the nominal value is zero.
 - A relative error follows the nominal value. If the nominal value is later changed, by a `set` or
   a controller, the error changes in proportion. An absolute error does not change, even if the
   expression it was set with uses the nominal value.
@@ -223,7 +246,7 @@ leave the drawing of random errors to a simulation program, use RMS values as de
 (s:rms.errors)=
 ### RMS Errors
 
-Besides the errors described above, `ErrorP` can hold the RMS values of random errors.
+Besides errors with definite values, `ErrorP` can hold RMS errors which are the RMS values of random errors.
 The RMS of a random absolute error has the suffix `_rms` and the RMS of a random relative error has
 the suffix `_rel_rms`. The optional `sig_cut` parameter of `ErrorP` sets where the distribution of random
 errors is cut off. Example:
