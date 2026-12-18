@@ -3,7 +3,8 @@
 # is nominally 0.375 and actually 0.375 * 1.001 + 2.0e-4. B1 has pole face
 # errors. The sets under `post_expansion` give both copies of Qa2 their own
 # random relative field error and misalignment. The nominal values do not
-# change.
+# change. The `sets` give all quadrupoles RMS values for random errors to be
+# drawn by a simulation program. These do not change any actual value.
 #
 # From the ErrorP section of the standard.
 PALS:
@@ -59,3 +60,7 @@ PALS:
     - set:
         parameter: Qa2>BodyShiftP.ErrorP.x_offset
         value: 1e-4 * random_gauss()
+    - sets:
+        - Quadrupole::.*>BodyShiftP.ErrorP.y_offset_rms: 5.0e-5
+        - Quadrupole::.*>BodyShiftP.ErrorP.sig_cut: 3
+        - Quadrupole::.*>MagneticMultipoleP.ErrorP.Kn1_rel_rms: 1.0e-3

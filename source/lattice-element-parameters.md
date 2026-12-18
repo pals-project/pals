@@ -121,7 +121,8 @@ For an element to inherit all parameter groups from another element, just inheri
 (s:error.params)=
 ## ErrorP: Parameter Errors
 
-A parameter group may have an `ErrorP` subgroup which holds the errors of parameters in the group.
+A parameter group may have an `ErrorP` subgroup which holds the errors of parameters in the group
+and the RMS values of [random errors](#s:rms.errors).
 Errors are used to simulate the difference between a machine as designed and a machine as built.
 Example:
 ```{code} yaml
@@ -215,3 +216,72 @@ PALS:
 ```
 Here all quadrupoles whose name begins with `Qa` are given a random relative `Kn1` error, with an RMS of 0.1%, and a random horizontal misalignment with an RMS of 100 microns. Since the `set` commands
 are in the [`post_expansion`](#s:facility) node, each quadrupole in the expanded lattice gets its own errors.
+This puts one set of random errors in the lattice. To instead describe the distribution of errors and
+leave the drawing of random errors to a simulation program, use RMS values as described below.
+
+%---------------------------------------------------------------------------------------------------
+(s:rms.errors)=
+### RMS Errors
+
+Besides the errors described above, `ErrorP` can hold the RMS values of random errors.
+The RMS of a random absolute error has the suffix `_rms` and the RMS of a random relative error has
+the suffix `_rel_rms`. The optional `sig_cut` parameter of `ErrorP` sets where the distribution of random
+errors is cut off. Example:
+```{code} yaml
+- q1:
+    kind: Quadrupole
+    length: 0.5
+    MagneticMultipoleP:
+      Kn1: 0.375
+      ErrorP:
+        Kn1_rel_rms: 5.0e-4   # RMS of the random relative error.
+    BodyShiftP:
+      ErrorP:
+        x_offset: 1.3e-4      # [m] Absolute error.
+        x_offset_rms: 1.0e-4  # [m] RMS of the random absolute error.
+        sig_cut: 3            # Random errors are cut off at 3 sigma.
+```
+
+RMS values do not change the actual value of any parameter. They describe a distribution of errors for
+programs that simulate machines with random errors, such as in error and tolerance studies. Such a program
+draws random errors from a Gaussian distribution with zero mean and a sigma equal to the RMS value.
+The drawn errors are added to the errors in `ErrorP`:
+```{code} yaml
+actual value = nominal value * (1 + relative error + random relative error)
+                 + absolute error + random absolute error
+```
+For magnetic multipoles, any tapering is added to the nominal value before the relative errors are applied.
+How random errors are drawn, including how many sets of random errors are drawn and what the random
+seed is, is up to the program. Errors in `ErrorP` that are set using [random functions](#s:functions),
+as in the example in the previous section, are not random errors in this sense. They are drawn once,
+when the lattice is constructed, and are part of the errors to which random errors are added.
+
+Rules for RMS values:
+- Any parameter that can have an error can have RMS values. The default value of an RMS value is zero.
+- An `_rms` value has the same units as the associated parameter. A `_rel_rms` value is unitless.
+  RMS values cannot be negative.
+- `sig_cut` applies to all random errors drawn for the parameters of the group. If `sig_cut` is set, the
+  distribution of random errors is a Gaussian cut off at `sig_cut` sigmas as with the
+  [`random_gauss(sig_cut)`](#s:functions) function. The RMS values are the sigma of the Gaussian before the
+  cut. The default of `sig_cut` is `null` which means the distribution is not cut off.
+- For each group of interdependent parameters, only one `_rms` value and one `_rel_rms` value should be set.
+  The random error is drawn for the parameter whose RMS value is set and the actual values of the other
+  parameters are calculated from the relations between the parameters.
+- Each element of the expanded lattice gets its own random errors. The exception is the elements of a
+  multipass physical element set which share RMS values and random errors. For field strengths, as with
+  errors, what is shared is the random error in the physical field.
+- Random misalignments that are common to elements on the same support structure are simulated using the
+  `BodyShiftP` RMS values of a [`Girder`](#s:girder). A random shift of the girder is applied to all the
+  elements it supports in addition to the elements' own random misalignments.
+
+RMS values are generally set for a class of elements rather than individually. This is done using
+[`set`](#s:set) commands and [name matching](#c:names). Example:
+```{code} yaml
+- sets:
+    - Quadrupole::.*>BodyShiftP.ErrorP.x_offset_rms: 100e-6
+    - Quadrupole::.*>BodyShiftP.ErrorP.y_offset_rms: 50e-6
+    - Quadrupole::.*>BodyShiftP.ErrorP.sig_cut: 3
+    - Quadrupole::.*>MagneticMultipoleP.ErrorP.Kn1_rel_rms: 1e-3
+```
+Here all quadrupoles are given RMS misalignments of 100 microns horizontally and 50 microns vertically,
+cut off at 3 sigma, and an RMS relative `Kn1` error of 0.1%.
