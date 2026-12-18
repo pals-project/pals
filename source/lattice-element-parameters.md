@@ -124,10 +124,10 @@ For an element to inherit all parameter groups from another element, just inheri
 A parameter group may have an `ErrorP` subgroup which holds errors for the parameters in the group.
 Errors are used to simulate the difference between a machine as designed and a machine as built.
 `ErrorP` can hold two kinds of errors:
-- **Errors** with definite values. These are added to the parameter's value to give the value
-  used in simulations.
-- **RMS errors** which give the RMS of random errors. These do not change any parameter's value. They describe
-  the distribution from which a simulation program draws random errors. See [](#s:rms.errors).
+- **Errors**: These are added to the parameter's nominal (error free) value to give the value
+  that can be used in a simulation.
+- **RMS errors**: These describe the distribution from which a simulation
+  program can generate new error values. See [](#s:rms.errors).
 
 Each kind of error can be absolute or relative. Example:
 ```{code} yaml
@@ -154,11 +154,14 @@ The name of an error is the parameter name with a suffix:
 * - `<param>_rel`
   - Relative error. Unitless.
 * - `<param>_rms`
-  - RMS of the random absolute error. Same units as the parameter.
+  - RMS of the random absolute error. Same units as the parameter. Must be non-negative
 * - `<param>_rel_rms`
-  - RMS of the random relative error. Unitless.
+  - RMS of the random relative error. Unitless. Must be non-negative.
 ```
+The default value any error parameter is zero.
 The optional `sig_cut` sets where the distribution of random errors is cut off.
+In the above example, The absolute error, `q1>MagneticMultipoleP.ErrorP.Kn1`, has a value 2.1e-4, 
+and the relative error, `q1>MagneticMultipoleP.ErrorP.Kn1_rel` is 1.0e-3.
 
 The value of the parameter in the group is called the **nominal** value. The **actual** value, which is
 the value to be used in simulations, is
@@ -169,35 +172,26 @@ In the above example:
 ```{code} yaml
 Kn1 (actual) = 0.375 * (1 + 1.0e-3) + 2.1e-4
 ```
-A simulation program that draws random errors adds them to the relative and absolute errors.
-For magnetic multipoles, any [tapering](#s:mag.mult.params) is added to the nominal value before the relative
-error is applied. The actual value is not itself a lattice parameter.
 
-Any parameter can have an error except:
+For magnetic multipoles, any [tapering](#s:mag.mult.params) is added to the nominal value before the relative
+error is applied.
+
+Any real-valued (that is, not logical, enumerated, integer-valued, or string) parameter 
+can be assigned an error except:
 - Parameters that affect the reference orbit, the reference energy, or the length of an element.
-- Parameters that are not real-valued, since an error is added to the nominal value.
-  Parameters that are logical, enumerated, integer-valued, or a string cannot have errors.
+  The reason why length is not allowed to have an associated error is due to the problem of defining
+  exactly how variations in length are to be handled. For example, does a length change affect
+  the upstream edge position, downstream edge position, or both?
 - Output parameters and [tapering](#s:mag.mult.params) parameters.
 
-Thus errors never affect the [`FloorP`](#s:floor.params) or [`ReferenceP`](#s:ref.params)
-parameters, nor the `s_position`, of any element.
+The above limitations means that errors never affect the [`FloorP`](#s:floor.params) or 
+[`ReferenceP`](#s:ref.params) parameters, nor the `s_position`, of any element.
 This is why `BodyShiftP` errors are not allowed for `Fiducial` and `FloorShift` elements.
 For a bend, an error in the bending field is specified using the `Kn0` or `Bn0` error of
 `MagneticMultipoleP` since the `BendP` parameters that set the bend strength, such as `g_ref`,
 affect the reference orbit and cannot have errors.
 
 Rules for using errors:
-- The default value of an error is zero.
-- A relative error has no effect if the nominal value is zero.
-- A relative error follows the nominal value. If the nominal value is later changed, by a `set` or
-  a controller, the error changes in proportion. An absolute error does not change, even if the
-  expression it was set with uses the nominal value.
-- The name of a parameter without `ErrorP` always refers to the nominal value. For example, with the above
-  element, `q1>MagneticMultipoleP.Kn1` is 0.375, `q1>MagneticMultipoleP.ErrorP.Kn1` is 2.1e-4, and
-  `q1>MagneticMultipoleP.ErrorP.Kn1_rel` is 1.0e-3.
-- Setting an error is not a setting of the associated parameter. For example, if an error for `Kn0` is set
-  in a `Bend` element and `Kn0` itself is not set, the nominal value of `Kn0` is still determined by
-  the [`Kn0_from_g_ref`](#s:bend.params) parameter.
 - Interdependent parameters have interdependent errors. The actual values are related by the same
   equations that relate the nominal values. For example, the errors for `Kn1`, `Kn1L`, `Bn1`,
   and `Bn1L` are related by the same equations that relate the parameters themselves. For each such group
@@ -237,8 +231,10 @@ PALS:
         parameter: Quadrupole::Qa.*>BodyShiftP.ErrorP.x_offset
         value: 1e-4 * random_gauss()
 ```
-Here all quadrupoles whose name begins with `Qa` are given a random relative `Kn1` error, with an RMS of 0.1%, and a random horizontal misalignment with an RMS of 100 microns. Since the `set` commands
-are in the [`post_expansion`](#s:facility) node, each quadrupole in the expanded lattice gets its own errors.
+Here all quadrupoles whose name begins with `Qa` are given a random relative `Kn1` error, 
+with an RMS of 0.1%, and a random horizontal misalignment with an RMS of 100 microns. 
+Since the `set` commands here are in the [`post_expansion`](#s:facility) node,
+each quadrupole in the expanded lattice gets its own errors.
 This puts one set of random errors in the lattice. To instead describe the distribution of errors and
 leave the drawing of random errors to a simulation program, use RMS values as described below.
 
@@ -265,24 +261,15 @@ errors is cut off. Example:
         sig_cut: 3            # Random errors are cut off at 3 sigma.
 ```
 
-RMS values do not change the actual value of any parameter. They describe a distribution of errors for
-programs that simulate machines with random errors, such as in error and tolerance studies. Such a program
-draws random errors from a Gaussian distribution with zero mean and a sigma equal to the RMS value.
-The drawn errors are added to the errors in `ErrorP`:
-```{code} yaml
-actual value = nominal value * (1 + relative error + random relative error)
-                 + absolute error + random absolute error
-```
+RMS errors describe a distribution of errors with zero mean and a sigma equal to the RMS value.
+RMS errors and can be used by a program to generate multiple error distributions to be used in simulations.
+
 For magnetic multipoles, any tapering is added to the nominal value before the relative errors are applied.
 How random errors are drawn, including how many sets of random errors are drawn and what the random
-seed is, is up to the program. Errors in `ErrorP` that are set using [random functions](#s:functions),
-as in the example in the previous section, are not random errors in this sense. They are drawn once,
-when the lattice is constructed, and are part of the errors to which random errors are added.
+seed is, is up to the program.
 
 Rules for RMS values:
 - Any parameter that can have an error can have RMS values. The default value of an RMS value is zero.
-- An `_rms` value has the same units as the associated parameter. A `_rel_rms` value is unitless.
-  RMS values cannot be negative.
 - `sig_cut` applies to all random errors drawn for the parameters of the group. If `sig_cut` is set, the
   distribution of random errors is a Gaussian cut off at `sig_cut` sigmas as with the
   [`random_gauss(sig_cut)`](#s:functions) function. The RMS values are the sigma of the Gaussian before the
