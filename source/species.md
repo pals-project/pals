@@ -1,6 +1,34 @@
 (c:species)=
 # Particle Species 
 
+%---------------------------------------------------------------------------------------------------
+(s:species.version)=
+## Version
+
+**Particle Species Naming, version 1.0**
+
+The species names in this chapter are versioned separately from the rest of PALS, so that other
+standards, such as [openPMD](https://github.com/openPMD/openPMD-standard), can refer to a fixed
+version of them. Each version is tagged in the PALS repository as `species-vMAJOR.MINOR`, for
+example `species-v1.0`. A reference to this chapter from outside PALS **should** name the version
+or the tag.
+
+A version number has the form `MAJOR.MINOR`. The rules for changing it are:
+
+- A change that only adds to this chapter, such as a new particle name or a new notation, raises
+  `MINOR`. Every name that was valid in the earlier version **must** still be valid and **must**
+  still name the same species.
+- A change that removes a name, makes a valid name invalid, or changes which species a name
+  refers to raises `MAJOR` and resets `MINOR` to zero.
+- A change to wording that leaves every name and its meaning as it was does not change the version.
+
+These rules apply to this chapter only. The rest of PALS is not bound by them.
+
+Changes:
+
+- 1.0: First version.
+
+%---------------------------------------------------------------------------------------------------
 ## Elementary Particles
 
 Namings for fundamental fermions and their anti-matter particles.
@@ -103,8 +131,11 @@ Isomers, which have the same atoms arranged differently, are not distinguished.
 ## Charge State
 
 The charge of an atom or molecule is written after it as `+` or `-` followed
-the size of the charge in units of the elementary charge or can be written
-as a number of pluses or minuses. 
+by the size of the charge in units of the elementary charge. For a charge of
+one, the number can be left out, so `"Cl-"` and `"Cl-1"` are the same. For a
+charge of up to three, the sign can be repeated instead, so `"He++"` and `"He+2"`
+are the same. An atom or molecule written without a charge is neutral.
+
 Examples:
 - `"He++"` or `"He+2"` for a doubly charged `He` ion
 - `"Cl-"` or `"Cl-1"` for a singly charged `Cl` ion
