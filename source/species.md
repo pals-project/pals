@@ -11,7 +11,11 @@ The species names in this chapter are versioned separately from the rest of PALS
 standards, such as [openPMD](https://github.com/openPMD/openPMD-standard), can refer to a fixed
 version of them. Each version is tagged in the PALS repository as `species-vMAJOR.MINOR.PATCH`, for
 example `species-v1.0.0`. A reference to this chapter from outside PALS **should** name the version
-or the tag. Standard versioning rules apply.
+or the tag.
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org): `MAJOR` is raised when a name is
+removed, becomes invalid, or changes which species it names; `MINOR` when names or notation are
+added; `PATCH` for changes to wording only.
 
 Changes:
 
