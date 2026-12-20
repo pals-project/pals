@@ -1,6 +1,27 @@
 (c:species)=
 # Particle Species 
 
+%---------------------------------------------------------------------------------------------------
+(s:species.version)=
+## Version
+
+**Particle Species Naming, version 1.0.0**
+
+The species names in this chapter are versioned separately from the rest of PALS, so that other
+standards, such as [openPMD](https://github.com/openPMD/openPMD-standard), can refer to a fixed
+version of them. Each version is tagged in the PALS repository as `species-vMAJOR.MINOR.PATCH`, for
+example `species-v1.0.0`. A reference to this chapter from outside PALS **should** name the version
+or the tag.
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org): `MAJOR` is raised when a name is
+removed, becomes invalid, or changes which species it names; `MINOR` when names or notation are
+added; `PATCH` for changes to wording only.
+
+Changes:
+
+- 1.0.0: First version.
+
+%---------------------------------------------------------------------------------------------------
 ## Elementary Particles
 
 Namings for fundamental fermions and their anti-matter particles.
@@ -103,8 +124,11 @@ Isomers, which have the same atoms arranged differently, are not distinguished.
 ## Charge State
 
 The charge of an atom or molecule is written after it as `+` or `-` followed
-the size of the charge in units of the elementary charge or can be written
-as a number of pluses or minuses. 
+by the size of the charge in units of the elementary charge. For a charge of
+one, the number can be left out, so `"Cl-"` and `"Cl-1"` are the same.
+The sign can be repeated instead, so `"He++"` and `"He+2"`
+are the same. An atom or molecule written without a charge is neutral.
+
 Examples:
 - `"He++"` or `"He+2"` for a doubly charged `He` ion
 - `"Cl-"` or `"Cl-1"` for a singly charged `Cl` ion
