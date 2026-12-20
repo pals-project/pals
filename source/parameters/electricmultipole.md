@@ -56,3 +56,27 @@ With a `Bend` element, the reference line about which the multipoles are referen
 may be curved. This is set by the `ref_geometry` parameter of the [`BendP`](#s:bend.params)
 parameter group. If `ref_geometry` is set to `ARC`, the `multipole_geometry` parameter of
 `BendP` will set how the multipoles are evaluated. See the `BendP` documentation for more details.
+
+%---------------------------------------------------------------------------------------------------
+(s:elec.mult.profiles)=
+### Longitudinal Profiles
+
+The optional `profiles` component gives the field of Eq. [](#exiey) a longitudinal variation. It
+is a list of `profile` structures, described in the
+[Longitudinal Field Profiles](#s:field.profiles) section, each of which multiplies the field of the
+multipoles of the orders it applies to, normal and skew alike, by a profile function
+{math}`g(z)`. Example:
+```{code} yaml
+ek1:
+  kind: Kicker
+  length: 1.2
+  ElectricMultipoleP:
+    En0: 2.0e6
+    profiles:
+      - profile:
+          function: TANH
+          entrance:
+            C: [0.03]
+          exit:
+            C: [0.03]
+```

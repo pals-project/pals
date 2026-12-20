@@ -94,3 +94,40 @@ the tapering field. For example:
 ```{code} yaml
 Bs2 (actual) = Bs2 + Bs2_taper
 ```
+
+%---------------------------------------------------------------------------------------------------
+(s:mag.mult.profiles)=
+### Longitudinal Profiles
+
+The optional `profiles` component gives the field of Eq. [](#bbmult) a longitudinal variation. It
+is a list of `profile` structures, described in the
+[Longitudinal Field Profiles](#s:field.profiles) section, each of which multiplies the field of the
+multipoles of the orders it applies to, normal and skew alike, by a profile function {math}`g(z)`. 
+The function {math}`g(z)` scales the whole field including any tapering shift.
+
+Example of a quadrupole with an Enge profile at both ends, and a faster fall off for its order 5
+component:
+```{code} yaml
+q01w:
+  kind: Quadrupole
+  length: 0.6
+  MagneticMultipoleP:
+    Kn1: 0.37
+    Kn5: 1.2e3
+    profiles:
+      - profile:
+          function: ENGE
+          entrance:
+            C: [0, 8.3]
+          exit:
+            C: [0, 8.3]
+      - profile:
+          order: 5
+          function: ENGE
+          entrance:
+            C: [0, 14.0]
+          exit:
+            C: [0, 14.0]
+```
+Here the first profile applies to order 1 and the second to order 5.
+The `z_edge` components are not given, so each transition is centered on an end of the element.
