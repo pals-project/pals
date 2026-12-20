@@ -144,6 +144,7 @@ the `e1` and `e2` documentation.
 
   Note: In Bmad and MAD, these integrals are represented by the product of `fint * hgap`.
 
+  `edge1_int` and `edge2_int` are used by the [`HWANG_LEE`](#s:fringe.params) fringe model.
   `edge1_int` and `edge2_int` can be related to the Enge function which is sometimes used to model the
   fringe field. The Enge function is of the form
   ```{math}
