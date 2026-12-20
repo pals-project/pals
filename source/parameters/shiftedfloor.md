@@ -2,7 +2,7 @@
 ## ShiftedFloorP: Shifted Floor Parameters
 
 The `ShiftedFloorP` parameter group holds parameters that describe the position and orientation,
-taking into account any `BodyShiftP` and/or `Girder` shifts,
+taking into account any `BodyShiftP` and/or `Girder` shifts (including [errors](#s:error.params)),
 of the upstream end of a lattice element in the [global coordinate system](#s:floor).
 Unlike `FloorP`, whose parameters can be user set, all of the `ShiftedFloorP` parameters are output parameters.
 
