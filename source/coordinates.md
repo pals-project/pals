@@ -2,6 +2,28 @@
 # Coordinates
 
 %---------------------------------------------------------------------------------------------------
+(s:coords.version)=
+## Version
+
+**Coordinates, version 1.0.0**
+
+The coordinate systems and transformations in this chapter are versioned separately from the
+rest of PALS, so that other standards, such as the
+[BeamPhysics extension](https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_BeamPhysics.md)
+of openPMD, can refer to a fixed version of them. Each version is tagged in the PALS repository as
+`coordinates-vMAJOR.MINOR.PATCH`, for example `coordinates-v1.0.0`. A reference to this chapter
+from outside PALS **should** name the version or the tag.
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org): `MAJOR` is raised when a
+coordinate system, coordinate or transformation is removed or its definition changes; `MINOR` when
+one is added; `PATCH` for changes to wording only.
+
+Changes:
+
+- 1.0.0: First version.
+
+%---------------------------------------------------------------------------------------------------
+%---------------------------------------------------------------------------------------------------
 (s:phase.space)=
 ## Phase Space Coordinate Systems
 
