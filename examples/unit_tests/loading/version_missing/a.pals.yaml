@@ -1,0 +1,5 @@
+# Loaded by joiner.pals.yaml; states no version, so it takes no part in
+# combining versions.
+PALS:
+  notes:
+    - "a"
