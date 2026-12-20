@@ -95,7 +95,8 @@ lattice-element-parameter-groups.md
 beamlines.md
 lattice-construction.md
 multipass.md
-beam-physics.md
+particle-group.md
+field-mesh.md
 ```
 
 ```{toctree}
