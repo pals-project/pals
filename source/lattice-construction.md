@@ -1,15 +1,21 @@
 (c:lattice-construct)=
 # Lattice Construction
 
+A "lattice" is the root structure in PALS holding the information about a
+"machine". A machine may be as simple as a line of elements (like the elements of a Linac) or
+as complicated as an entire accelerator complex with multiple storage rings, Linacs, transfer
+lines, etc.
+
 %---------------------------------------------------------------------------------------------------
 (s:lattice.construct)=
 ## Constructing a Lattice
 
-A `Lattice` contains a set of branches. The component of `Lattice` is:
-```{code} yaml
-branches:       # [list] List of branches.
-```
-Each branch is instantiated from a `BeamLine` that is called the `root BeamLine`.
+A lattice contains a set of "branches". 
+A branch holds an ordered array of lattice elements
+that gives the sequence of elements to be tracked through. 
+A branch can represent something like a storage ring, transfer line or Linac.
+
+A lattice is instantiated using `Lattice` as a `kind` with a `branches` list of branches.
 Example:
 ```{code} yaml
 - my_lattice:
@@ -20,6 +26,7 @@ Example:
           inherit: that_ring    # Inherit from that_ring BeamLine
           periodic: true
 ```
+Each branch is instantiated from a [`BeamLine`](#s:beamline.components) that is called the `root BeamLine`.
 In this example, two `Branches` named `line1` and `line2` will be created when the lattice
 is [expanded](#s:expansion.intro). The root beamline of `line1` is the `BeamLine` named `line1`
 and the root beamline of `line2` is the `BeamLine` named `that_ring`.
@@ -55,10 +62,11 @@ in its [`PlacementP`](#s:placement.params) parameter group.
 The {math}`s`-positions of the elements are calculated when needed for superposition or any
 other calculation.
 
-The first lattice element of a branch must be a `BeginningEle` element and the 
-branch line may only contain this one `BeginningEle` element. When expanding to form a branch,
-if a subline contains a `BeginningEle`
-element, this element is dropped from the branch line. The one exception that a `BeginningEle` 
+The first element of a branch must be a `BeginningEle` element, with the one exception given
+below, and the expanded branch contains at most this one `BeginningEle`. When expanding to form a
+branch, a `BeginningEle` that ends up as the first element of the branch is kept, whether it comes from the root `BeamLine` or from a
+subline. Every other `BeginningEle` is dropped.
+The one exception that a `BeginningEle` 
 element must be at the start of a branch is if there is a `Fork` element forking to the beginning of the
 branch and `ForkP.propagate_reference` of the fork element is `true`. In this case, a `BeginningEle`
 element is not needed to set the beginning reference parameters of the branch but the first element
@@ -66,7 +74,7 @@ must be an element that can be pointed to by a `Fork` element (see [](#s:forking
 
 A PALS compliant parser will place a `Placeholder` element at the
 end to hold the final floor position and reference parameters (energy, species, etc.).
-This element will be called `branch_end`. This element exists before any superpositions so that
+This element will be named `branch_end`. This element exists before any superpositions so that
 a superposition can reference this element. If a superimposed element has its downstream end
 extending past the extent of the branch, the `branch_end` element is repositioned to the new end
 of the branch. That is, the `branch_end` element is always at the end of the branch list of 
@@ -109,16 +117,24 @@ energy is not set, the reference energy throughout the lattice cannot be compute
 calculations depending upon the reference energy cannot be done. A PALS compliant parser will flag
 such problems.
 
-The steps used for lattice expansion are:
+The lattice expansion procedure is:
 
 * Start with the root PALS file and construct an information tree that contains all the data from
 any [`include`](#s:includefiles) and [`load`](#s:load) files.
 This is the base tree for the lattice expansion.
 
-* Go through the `facility` list in order and evaluate any expressions and execute any `set` commands.
-There is no distinction here between delayed evaluation and immediate evaluation [expressions](#s:expressions). 
-Both are evaluated. Controllers are ignored here. Any `superimpose` nodes are not applied here
-but are applied at the end of [branch expansion](#s:branch.expand).
+* Go through the `facility` list in order and evaluate 
+  [immediate expressions](#s:expressions) and execute any `set` commands.
+  [Deferred expressions](#s:expressions) (including controller expressions) are not evaluated
+  as part of this walk. Instead, they are evaluated lazily: a deferred expression is evaluated
+  only when its value is needed, for example by an immediate expression that names a variable or
+  element parameter defined with a deferred expression. Such an evaluation sees the lattice as
+  it stands at that point in the walk (see [](#s:expressions)).
+  Controllers are evaluated together with deferred expressions. When a parameter controlled
+  by `ABSOLUTE` controllers is used, the controllers defined up to that point that control it
+  are evaluated and the parameter is set from them (see [controlled parameters](#s:controlled.use)).
+  Any `superimpose` nodes are not applied here but are applied at the end of
+  [branch expansion](#s:branch.expand).
 
   Set commands can only act on the parameters that have been defined up to that point in the 
   `facility` list. For example:
@@ -166,16 +182,15 @@ new beamlines and branch expansion is performed on these new lines.
 The new branches may themselves have `Fork` elements that fork to new beamlines
 and this process is repeated until there are no new branches to be created.
 
-* Apply the `ABSOLUTE` `Controllers` from the `facility` list.
-`RELATIVE` `Controllers` are not involved in lattice expansion.
-
 * For each branch, element-by-element, starting at the beginning, the reference parameters (energy, 
 species, time, etc.) are calculated along with dependent parameters (e.g., multipole `Ks1` if `Bs1`
 has been set), and floor positions.
+Any deferred expression whose value is needed for these calculations or for branch expansion
+is evaluated at the point it is needed. Likewise, the `ABSOLUTE` controllers of any controlled
+parameter that is needed are evaluated at that point.
 
 * Using the `post_expansion` list, node-by-node from the list beginning, 
-evaluate any expressions and execute any `set` commands, and superimpose elements.
-Controllers are ignored here.
+evaluate any immediate expressions, execute any `set` commands, and superimpose elements.
 
 * Remove all `Placeholder` elements from the branches except the `branch_end` elements.
 This is done after the `post_expansion` list is processed so that a `Placeholder` can be used
@@ -192,19 +207,45 @@ default would otherwise refer to the element preceding the element being rebased
 elements under the `girders` node. This is done after the `post_expansion` list is processed
 so that elements superimposed during post expansion can be supported by a `Girder`.
 
-* Apply `ABSOLUTE` `Controllers` from both lists. 
-`RELATIVE` `Controllers` are not involved in lattice expansion.
+* Evaluate all deferred expressions. These need not be evaluated in the order they appear
+in the `facility` and `post_expansion` lists. A deferred expression is evaluated after any
+deferred expressions it depends upon. This includes the expressions of any `ABSOLUTE` controller
+that controls a parameter it uses, or that controls a parameter [interdependent](#s:set) with one
+it uses. For example, if a controller controls `Ks2L` of an element, an expression that uses `Ks2`
+of that element is evaluated after the controller's expressions, since `Ks2` is calculated from
+`Ks2L`. Since [circular dependencies](#s:circular) are forbidden, and deferred
+expressions may not use random number functions (see [](#s:random.seed)), any such order gives
+the same results.
+Evaluating the expressions of an `ABSOLUTE` [controller](#s:controller) sets each parameter
+it controls to the value of the corresponding expression (summed over all `ABSOLUTE` controllers
+that control that parameter). Parameters interdependent with a controlled parameter are
+recalculated at the same time. The expressions of a `RELATIVE` controller are evaluated, which gives
+the baseline that later changes of the controller's variables are measured from, but they do
+not change the parameters they control.
 
-* Recalculate floor and reference parameters as needed.
+* Recalculate floor and reference parameters as needed. If this changes the value of any
+reference parameter, dependent parameter, floor position, or s-position that a deferred expression
+depends upon, re-evaluate that expression and every deferred expression that depends on it, then
+recalculate again. Repeat until no value changes. A PALS compliant parser will flag a circular
+dependency.
 
 Notes:
 - All branches must have unique names. However, different branches may use the same root `BeamLine`.
 - As detailed in [](#s:forking), some `Fork` elements may connect to an existing branch.
-These `Fork` elements will not trigger new branch creation. 
+  These `Fork` elements will not trigger new branch creation. 
 - PALS does not mandate how branches should be stored in memory after expansion.
-For example, branches could be stored using an array or a tree. 
-In any case, the root branches must be marked as such.
-
+  For example, branches could be stored using an array or a tree. 
+  In any case, the root branches must be marked as such.
+- Nothing in the `facility` list may reference constructs in the `post_expansion` list.
+- A deferred expression may name constructs defined later in the list it is in.
+  Thus controller `expression`s and [variables](#s:constants) that are defined with deferred
+  expressions may name constructs defined after them. A controller's variable initial values
+  are immediate expressions, so apart from the controller's own variables, they may only name
+  constructs defined before the controller (see [](#s:controller)). However, it is an error
+  if a deferred expression is evaluated during the walk, because some value depends upon it,
+  and a construct that it names is not yet defined.
+  Additionally, an immediate expression that names a construct must still come after the definition
+  of that construct (see [](#s:expressions)).
 
 %---------------------------------------------------------------------------------------------------
 (s:forking)=
